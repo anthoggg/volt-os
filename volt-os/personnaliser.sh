@@ -17,6 +17,8 @@ echo Europe/Paris > /etc/timezone
 # --- Nom du système. ID reste « debian » : Steam, distrobox et les pilotes en ont besoin.
 if [ ! -e /usr/lib/os-release.debian ]; then
   dpkg-divert --quiet --local --rename --divert /usr/lib/os-release.debian --add /usr/lib/os-release
+fi
+if [ -e /usr/lib/os-release.debian ]; then
   sed -e 's/^PRETTY_NAME=.*/PRETTY_NAME="@NOM@ @VERSION@ (Debian 13)"/' /usr/lib/os-release.debian > /usr/lib/os-release
 fi
 

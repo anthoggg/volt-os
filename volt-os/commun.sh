@@ -47,7 +47,7 @@ preparer_systeme() { # dossier de destination
   nommer "$1"
 }
 nommer() { # remplace @NOM@ et @VERSION@ dans les fichiers texte
-  grep -rlIE '@NOM@|@VERSION@' "$1" | while read -r f; do
-    sed -i -e "s/@NOM@/$NOM/g" -e "s/@VERSION@/$VERSION/g" "$f"
+  grep -rlIE '@NOM@|@VERSION@|@DEPOT@' "$1" | while read -r f; do
+    sed -i -e "s/@NOM@/$NOM/g" -e "s/@VERSION@/$VERSION/g" -e "s|@DEPOT@|$DEPOT|g" "$f"
   done || true
 }

@@ -423,12 +423,12 @@
     "html": "<p class=\"alerte\">Un mot de passe, une clé API ou un fichier <code>.env</code> envoyé sur un dépôt public est repéré par des robots en quelques minutes. Le supprimer ensuite ne suffit pas, il reste dans l'historique : change la clé tout de suite.</p>"
    },
    {
-    "t": "Fabriquer ton système avec GitHub Actions",
+    "t": "Faire évoluer ton système",
     "liste": [
-     "Ton dépôt contient <code>volt-os.zip</code> et le fichier <code>.github/workflows/iso.yml</code>.",
-     "Pour changer quelque chose : modifie les fichiers sur ton PC, refais le zip, envoie-le. La fabrication repart toute seule.",
-     "Suis-la dans l'onglet Actions, ou avec <code>gh run watch</code>.",
-     "Croix rouge ? Ouvre l'étape en rouge et lis les dernières lignes."
+     "Ton projet est sur GitHub. À chaque modification, l'onglet Actions refabrique l'ISO tout seul.",
+     "Sur un PC déjà installé, pas besoin de l'ISO : tape <code>volt-maj</code>, lis ce qui a changé, accepte.",
+     "Active la double authentification sur GitHub : celui qui contrôle ce dépôt peut modifier ton système.",
+     "Croix rouge dans Actions ? Ouvre l'étape en rouge et lis les dernières lignes."
     ]
    }
   ]

@@ -4,13 +4,15 @@ Ton système Linux : léger, en français, disposé comme Windows, avec bureauti
 
 **À savoir avant de commencer.** Les scripts ont été vérifiés un par un, mais l'ISO n'a encore jamais été fabriquée ni démarrée. La première fabrication peut échouer sur un détail. Garde alors le message d'erreur : c'est lui qui permet de corriger.
 
-## 1. Fabriquer l'ISO avec GitHub (gratuit, possible depuis un téléphone)
+## 1. Télécharger l'ISO
 
-1. Crée un compte sur github.com, puis un dépôt **public** (New repository). En public, la fabrication est gratuite et illimitée.
-2. Dans le dépôt : Add file → Upload files → envoie `volt-os.zip` → Commit changes.
-3. Add file → Create new file. Nom du fichier, exactement : `.github/workflows/iso.yml`. Colle le contenu de `iso.yml` → Commit changes.
-4. Onglet **Actions** : la fabrication démarre seule. Compte une à deux heures.
-5. Ouvre-la une fois terminée. En bas de la page, télécharge **photos-et-journal** (des photos du système en train de démarrer), puis **iso** depuis ton PC.
+L'ISO se fabrique toute seule à chaque modification du projet, en une à deux heures.
+
+1. Sur ton PC, connecte-toi à GitHub et ouvre l'onglet **Actions** du dépôt.
+2. Ouvre la fabrication la plus récente marquée d'une coche verte.
+3. En bas de la page, regarde d'abord **photos-et-journal** : ce sont des photos du système en train de démarrer. Télécharge ensuite **iso**.
+
+L'ISO reste disponible 90 jours au plus. Pour en refaire une : Actions → Fabriquer mon ISO → Run workflow.
 
 Le dépôt est public : n'y mets aucun mot de passe ni fichier personnel.
 
@@ -69,4 +71,4 @@ Tu obtiens le même système. C'est aussi la solution si la fabrication bloque.
 | Le fond d'écran | `systeme/usr/share/volt/fond.png` |
 | La barre des tâches | `systeme/etc/skel/.config/xfce4/…/xfce4-panel.xml` |
 
-Refais ensuite le zip du dossier `volt-os` et renvoie-le sur GitHub sous le même nom.
+Une fois la modification sur GitHub, tape `volt-maj` sur ton PC : il montre ce qui a changé, puis l'applique après ton accord. Pas besoin de réinstaller.

@@ -18,6 +18,12 @@ place() { # Go libres nécessaires
   libre=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
   if [ "$libre" -lt "$1" ]; then echo "Il faut environ $1 Go libres, il t'en reste $libre."; exit 1; fi
 }
+sources_completes() { # l'installateur de Debian peut oublier les sections contrib et non-free
+  apt-cache policy | grep -q 'c=non-free,' && return 0
+  cle=/usr/share/keyrings/debian-archive-keyring.gpg; [ -e $cle ] || cle=${cle%.gpg}.pgp
+  printf 'Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie trixie-updates\nComponents: contrib non-free\nSigned-By: %s\n' "$cle" \
+    | sudo tee /etc/apt/sources.list.d/volt.sources >/dev/null
+}
 flathub_systeme() { sudo flatpak remote-add --if-not-exists flathub "$FLATHUB"; }
 relance() { echo; echo "Ferme ta session puis rouvre-la : l'application sera dans le menu."; }
 
@@ -42,7 +48,7 @@ pilote_nvidia() {
   id=$(lspci -nn | grep -iE '(vga|3d|display)' | grep -oiE '10de:[0-9a-f]{4}' | cut -d: -f2 | sort | tail -1)
   [ -n "$id" ] || { echo "Aucune carte NVIDIA trouvée : tu n'as rien à installer."; exit 0; }
   dire "Carte trouvée"; lspci | grep -iE '(vga|3d|display)' | grep -i nvidia
-  sudo apt-get update; sudo apt-get install -y linux-headers-amd64 dkms wget
+  sources_completes; sudo apt-get update; sudo apt-get install -y linux-headers-amd64 dkms wget
   if [ $((16#$id)) -ge $((16#1e00)) ]; then
     dire "Pilote récent, depuis le dépôt officiel de NVIDIA pour Debian 13"
     tmp=$(mktemp -d)
@@ -74,7 +80,7 @@ fi
 
 case $quoi in
   maj)
-    dire "Mise à jour du système"; sudo apt-get update; sudo apt-get full-upgrade -y
+    dire "Mise à jour du système"; sources_completes; sudo apt-get update; sudo apt-get full-upgrade -y
     dire "Mise à jour des applications Flatpak"; flatpak update -y ;;
   nvidia) pilote_nvidia ;;
   steam)

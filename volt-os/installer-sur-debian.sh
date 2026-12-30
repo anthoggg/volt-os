@@ -1,18 +1,24 @@
 #!/bin/bash
 # Plan B, sans fabriquer d'ISO : transforme un Debian 13 (Xfce) déjà installé.
-#   sudo ./installer-sur-debian.sh
+#   sudo bash installer-sur-debian.sh
+# Avec --maj (utilisé par « volt-maj ») : applique les nouveautés sans toucher aux réglages personnels.
 set -euo pipefail
+mode=${1:-}
 . "$(dirname "$0")/commun.sh"
 [ "$(id -u)" = 0 ] || erreur "lance : sudo ./installer-sur-debian.sh"
 [ "$(codename)" = trixie ] || erreur "ce script est prévu pour Debian 13 (trixie) seulement"
-qui=${SUDO_USER:-}; [ -n "$qui" ] && [ "$qui" != root ] || erreur "lance-le depuis ta session normale, avec sudo"
-maison=$(getent passwd "$qui" | cut -d: -f6)
+if [ "$mode" != --maj ]; then
+  qui=${SUDO_USER:-}; [ -n "$qui" ] && [ "$qui" != root ] || erreur "lance-le depuis ta session normale, avec sudo"
+  maison=$(getent passwd "$qui" | cut -d: -f6)
+fi
 
+if [ "$mode" != --maj ]; then
 titre "Sources de logiciels"
 s=/root/volt-sauvegarde-$(date +%Y%m%d-%H%M%S); mkdir -p "$s"
 cp -a /etc/apt/sources.list /etc/apt/sources.list.d "$s/" 2>/dev/null || true
 [ -s /etc/apt/sources.list ] && mv /etc/apt/sources.list /etc/apt/sources.list.avant-volt
 sources_debian /etc/apt/sources.list.d/debian.sources
+fi
 apt-get update
 
 titre "Installation des logiciels"
@@ -27,12 +33,14 @@ tmp=$(mktemp -d); preparer_systeme "$tmp"
 rm -rf "$tmp/etc/calamares" "$tmp/etc/default/keyboard"
 # --no-overwrite-dir : ne change jamais les droits des dossiers existants comme / ou /etc
 tar -C "$tmp" -cf - . | tar -C / --no-overwrite-dir -xf -; rm -rf "$tmp"
+if [ "$mode" != --maj ]; then
 if [ -d "$maison/.config/xfce4" ]; then cp -a "$maison/.config/xfce4" "$s/xfce4-de-$qui"; rm -rf "$maison/.config/xfce4"; fi
 install -d -o "$qui" -g "$qui" "$maison/.config"
 cp -r /etc/skel/.config/xfce4 "$maison/.config/"; chown -R "$qui:$qui" "$maison/.config/xfce4"
 pkill -u "$qui" xfconfd || true
+fi
 p=$(mktemp); cp "$ICI/personnaliser.sh" "$p"
 sed -i -e "s/@NOM@/$NOM/g" -e "s/@VERSION@/$VERSION/g" "$p"; bash "$p"; rm -f "$p"
 update-grub || true
 titre "Terminé"
-echo "Redémarre le PC. Tes anciens réglages sont dans $s"
+[ "$mode" = --maj ] || echo "Redémarre le PC. Tes anciens réglages sont dans $s"

@@ -85,6 +85,7 @@ last ¦ Historique des connexions (paquet wtmpdb sur Debian récent). ¦ last | 
 ## Installer et mettre à jour des logiciels
 apt update ¦ Actualise la liste des logiciels disponibles. À faire avant d'installer. ¦ sudo apt update ¦ Ne change rien à tes logiciels
 apt upgrade ¦ Installe les mises à jour disponibles. ¦ sudo apt upgrade ¦ Met tout à jour
+volt-maj ¦ Récupère les modifications de ton projet sur GitHub et les applique, après ton accord. Tes fichiers et réglages restent. ¦ volt-maj ¦ Montre d'abord ce qui a changé
 apt install ¦ Installe un logiciel. ¦ sudo apt install vlc ¦ Installe VLC
 apt remove ¦ Désinstalle en gardant les réglages. ¦ sudo apt remove vlc ¦ Retire VLC
 apt purge ¦ Désinstalle avec les réglages du système. ¦ sudo apt purge vlc ¦ Retire tout

@@ -5,6 +5,7 @@ while true; do
     --text="Que veux-tu faire ? Internet est nécessaire." \
     --column="code" --column="Action" --column="Détail" --hide-column=1 --print-column=1 \
     maj       "Mettre le système à jour"   "À faire en premier" \
+    projet    "Récupérer les modifications" "Ce qui a été changé dans ton projet GitHub" \
     nvidia    "Installer le pilote NVIDIA" "Pour jouer sur un PC avec une carte GeForce" \
     steam     "Installer Steam"            "Depuis Flathub" \
     geforce   "Installer GeForce NOW"      "Application officielle NVIDIA" \
@@ -17,6 +18,7 @@ while true; do
   case $choix in
     "") ;;
     bilan) xfce4-terminal --title="Bilan de sécurité" -x bash -c 'bilan; read -rp "Entrée pour fermer."' ;;
+    projet) xfce4-terminal --title="Modifications" -x bash -c 'volt-maj; read -rp "Entrée pour fermer."' ;;
     *) xfce4-terminal --title="Centre @NOM@" -x volt-installer "$choix" --pause ;;
   esac
 done

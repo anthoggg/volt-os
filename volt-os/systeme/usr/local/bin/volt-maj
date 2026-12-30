@@ -1,0 +1,24 @@
+#!/bin/bash
+# Récupère les modifications du projet @NOM@ sur GitHub et les applique, après ton accord.
+set -euo pipefail
+DEPOT=@DEPOT@
+D=/var/lib/volt/projet
+fait=/var/lib/volt/applique      # dernière version appliquée jusqu'au bout
+sudo mkdir -p "${D%/*}"
+[ -d "$D/.git" ] || sudo git clone -q --depth 50 "$DEPOT" "$D"
+sudo git -C "$D" fetch -q origin main
+nouveau=$(sudo git -C "$D" rev-parse FETCH_HEAD)
+ancien=$(cat "$fait" 2>/dev/null || true)
+[ "$nouveau" = "$ancien" ] && { echo "Rien de nouveau : ton système est à jour."; exit 0; }
+if [ -n "$ancien" ] && sudo git -C "$D" cat-file -e "$ancien" 2>/dev/null; then
+  echo; echo "Nouveautés :"; sudo git -C "$D" log "$ancien..$nouveau" --format='  - %s (%cd)' --date=format:'%d/%m/%Y'
+  echo; echo "Fichiers modifiés :"; sudo git -C "$D" diff --stat "$ancien" "$nouveau" | sed 's/^/  /'
+else
+  echo; echo "Dernières modifications :"; sudo git -C "$D" log -5 "$nouveau" --format='  - %s (%cd)' --date=format:'%d/%m/%Y'
+fi
+echo; echo "Si tu n'as demandé aucune modification, réponds non et vérifie ton compte GitHub."
+read -rp "Appliquer ? [o/N] " r; [[ $r == [oOyY]* ]] || { echo "Rien n'a été changé."; exit 0; }
+sudo git -C "$D" reset -q --hard "$nouveau"
+sudo bash "$D/volt-os/installer-sur-debian.sh" --maj
+echo "$nouveau" | sudo tee "$fait" >/dev/null
+echo; echo "Modifications appliquées. Redémarre si l'apparence n'a pas changé."
