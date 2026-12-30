@@ -46,7 +46,9 @@ essaie systemctl enable unattended-upgrades
 for f in /etc/xdg/autostart/org.gnome.Software.desktop /etc/xdg/autostart/gnome-software-service.desktop; do
   [ -f "$f" ] && ! grep -q '^Hidden=true' "$f" && sed -i '/^\[Desktop Entry\]/a Hidden=true' "$f"
 done
-essaie systemctl disable NetworkManager-wait-online
+for service in NetworkManager-wait-online smartmontools cups-browsed; do
+  systemctl disable "$service" >/dev/null 2>&1 || true   # inutiles au quotidien ; cups-browsed a déjà eu des failles graves
+done
 
 # --- Logithèque : ajoute Flathub (adresse et clé viennent de flathub.org)
 if command -v flatpak >/dev/null; then

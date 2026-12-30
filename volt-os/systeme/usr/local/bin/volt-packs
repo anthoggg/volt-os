@@ -1,0 +1,42 @@
+#!/bin/bash
+# Installe des applications à la carte.  volt-packs : fenêtre avec cases à cocher
+#   volt-packs GIMP Audacity : par leur nom      volt-packs --liste : tout voir      volt-packs --tout : tout installer
+L=${VOLT_APPS:-/usr/share/volt/tuto/applications.tsv}
+if [ $# -eq 0 ]; then
+  mapfile -t lignes < <(awk -F'\t' '{print "FALSE"; print $2; print $1; print $3}' "$L")
+  choix=$(zenity --list --checklist --title="Choisir des applications" --width=1000 --height=680 --ok-label="Installer" --cancel-label="Annuler" \
+    --text="Coche ce que tu veux. Une application fermée n'utilise pas de mémoire, seulement de la place sur le disque." \
+    --separator=$'\n' --print-column=2 --column="" --column="Application" --column="Pack" --column="À quoi ça sert" "${lignes[@]}" 2>/dev/null) || exit 0
+  [ -n "$choix" ] || exit 0
+  mapfile -t noms <<< "$choix"
+  exec xfce4-terminal --title="Installation" -x volt-packs --pause "${noms[@]}"
+fi
+case $1 in
+  --liste) awk -F'\t' '$1!=p{printf "\n%s\n",$1; p=$1} {printf "  %-20s %s\n",$2,$3}' "$L"; exit 0 ;;
+  --tout) mapfile -t noms < <(cut -f2 "$L") ;;
+  --pause) shift; trap 'read -rp "Entrée pour fermer."' EXIT; noms=("$@") ;;
+  *) noms=("$@") ;;
+esac
+apt=(); flat=(); rate=()
+for n in "${noms[@]}"; do
+  IFS=$'\t' read -r _ nom _ type ids < <(awk -F'\t' -v n="$n" 'tolower($2)==tolower(n)' "$L")
+  if [ -z "$nom" ]; then rate+=("$n (inconnue : volt-packs --liste)")
+  elif [ "$type" = flatpak ]; then flat+=("$ids|$nom")
+  else
+    bons=(); for p in $ids; do [ -n "$(apt-cache show "$p" 2>/dev/null)" ] && bons+=("$p"); done
+    if [ ${#bons[@]} -eq 0 ]; then rate+=("$nom (absente de Debian 13)"); else apt+=("${bons[@]}"); fi
+  fi
+done
+libre=$(df --output=avail -BG / | tail -1 | tr -dc 0-9); besoin=$((3 + (${#apt[@]} + ${#flat[@]}) / 2))
+[ "$libre" -ge "$besoin" ] || { echo "Prévois environ $besoin Go libres. Il t'en reste $libre."; exit 1; }
+if [ ${#apt[@]} -gt 0 ]; then
+  sudo apt-get update; sudo apt-get install -y "${apt[@]}" || rate+=("les paquets Debian : ${apt[*]}")
+fi
+if [ ${#flat[@]} -gt 0 ]; then
+  sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+  for f in "${flat[@]}"; do sudo flatpak install -y flathub "${f%%|*}" || rate+=("${f#*|}"); done
+fi
+echo
+if [ ${#rate[@]} -eq 0 ]; then echo "Tout est installé."; else printf 'Pas installé : %s\n' "${rate[@]}"; fi
+[ ${#flat[@]} -eq 0 ] || echo "Ferme ta session puis rouvre-la pour voir les nouvelles applications dans le menu."
+[ ${#rate[@]} -eq 0 ]

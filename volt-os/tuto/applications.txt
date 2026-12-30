@@ -1,0 +1,63 @@
+# Format : nom ¦ à quoi ça sert ¦ apt ou flatpak ¦ identifiant(s)
+# Chaque section devient un pack, installable en une fois.
+## Création (images, vidéo, son)
+GIMP ¦ Retouche photo, l'équivalent libre de Photoshop ¦ apt ¦ gimp
+Krita ¦ Dessin et illustration, idéal avec une tablette ¦ apt ¦ krita krita-l10n
+Inkscape ¦ Logos et dessin vectoriel, l'équivalent d'Illustrator ¦ apt ¦ inkscape
+Darktable ¦ Développement de photos RAW, l'équivalent de Lightroom ¦ apt ¦ darktable
+Kdenlive ¦ Montage vidéo complet ¦ apt ¦ kdenlive
+Shotcut ¦ Montage vidéo plus simple ¦ apt ¦ shotcut
+OBS Studio ¦ Enregistre l'écran et diffuse en direct ¦ apt ¦ obs-studio
+HandBrake ¦ Convertit et allège des vidéos ¦ apt ¦ handbrake
+Audacity ¦ Enregistre et monte du son ¦ apt ¦ audacity
+Blender ¦ Animation et objets en 3D ¦ apt ¦ blender
+## Électricité et automatisme
+QElectroTech ¦ Schémas électriques : commande, puissance, borniers ¦ apt ¦ qelectrotech
+KiCad ¦ Circuits électroniques et cartes à graver ¦ apt ¦ kicad
+FreeCAD ¦ Conception mécanique en 3D ¦ apt ¦ freecad
+LibreCAD ¦ Plans en 2D, proche d'AutoCAD ¦ apt ¦ librecad
+OpenSCAD ¦ Pièces 3D décrites par du code ¦ apt ¦ openscad
+Arduino IDE ¦ Programme les cartes Arduino et ESP32 ¦ flatpak ¦ cc.arduino.IDE2
+Qucs-S ¦ Simule des circuits électriques ¦ apt ¦ qucs-s
+QModMaster ¦ Dialogue avec un automate en Modbus ¦ apt ¦ qmodmaster mbpoll
+## Programmation
+VSCodium ¦ Éditeur de code complet, VS Code sans le suivi de Microsoft ¦ flatpak ¦ com.vscodium.codium
+Visual Studio Code ¦ L'éditeur de Microsoft, avec toutes ses extensions ¦ flatpak ¦ com.visualstudio.code
+GitHub Desktop ¦ GitHub avec des boutons, sans commandes ¦ flatpak ¦ io.github.shiftey.Desktop
+Android Studio ¦ Crée des applications Android. Très lourd : 16 Go de mémoire conseillés ¦ flatpak ¦ com.google.AndroidStudio
+Node.js ¦ Fait tourner du JavaScript hors du navigateur ¦ apt ¦ nodejs npm
+DB Browser ¦ Ouvre et modifie des bases de données SQLite ¦ apt ¦ sqlitebrowser
+Godot ¦ Crée des jeux vidéo ¦ flatpak ¦ org.godotengine.Godot
+## Jeux
+Heroic ¦ Jeux Epic Games, GOG et Amazon ¦ flatpak ¦ com.heroicgameslauncher.hgl
+Lutris ¦ Rassemble tous tes jeux et installe des jeux Windows ¦ apt ¦ lutris
+Bottles ¦ Fait tourner beaucoup de logiciels Windows (.exe) ¦ flatpak ¦ com.usebottles.bottles
+ProtonUp-Qt ¦ Ajoute des versions de Proton pour les jeux difficiles ¦ flatpak ¦ net.davidotek.pupgui2
+RetroArch ¦ Émulateur pour tes anciens jeux ¦ flatpak ¦ org.libretro.RetroArch
+Minecraft ¦ Le lanceur officiel. Compte Microsoft nécessaire ¦ flatpak ¦ com.mojang.Minecraft
+## Internet et téléphone
+Thunderbird ¦ Mails et agenda, l'équivalent d'Outlook ¦ apt ¦ thunderbird thunderbird-l10n-fr
+Chromium ¦ La base libre de Chrome. Utile pour les sites qui refusent Firefox ¦ apt ¦ chromium chromium-l10n
+Discord ¦ Discussion vocale et écrite ¦ flatpak ¦ com.discordapp.Discord
+Signal ¦ Messagerie chiffrée ¦ flatpak ¦ org.signal.Signal
+Spotify ¦ Musique ¦ flatpak ¦ com.spotify.Client
+Teams ¦ Réunions Microsoft Teams (version non officielle) ¦ flatpak ¦ com.github.IsmaelMartinez.teams_for_linux
+KDE Connect ¦ Relie ton téléphone Android : fichiers, notifications, presse-papiers ¦ apt ¦ kdeconnect
+scrcpy ¦ Affiche et contrôle ton téléphone Android depuis le PC, par USB ¦ apt ¦ scrcpy adb
+qBittorrent ¦ Téléchargement par torrent, par exemple des images Linux ¦ apt ¦ qbittorrent
+FileZilla ¦ Envoie des fichiers sur un site web ¦ apt ¦ filezilla
+Remmina ¦ Prend la main sur un autre PC à toi ¦ apt ¦ remmina
+## Sécurité et vie privée
+OpenSnitch ¦ Te demande ton accord quand un programme veut aller sur Internet ¦ apt ¦ opensnitch python3-opensnitch-ui
+Zulucrypt ¦ Crée des coffres chiffrés, lit ceux de VeraCrypt ¦ apt ¦ zulucrypt-gui
+Kleopatra ¦ Chiffre et signe des fichiers et des mails ¦ apt ¦ kleopatra
+OnionShare ¦ Envoie un fichier directement à quelqu'un, par Tor ¦ apt ¦ onionshare
+ClamTk ¦ Antivirus à la demande, surtout utile pour des fichiers venus de Windows ¦ apt ¦ clamtk
+Flatseal ¦ Choisit ce que chaque application Flatpak a le droit de faire ¦ flatpak ¦ com.github.tchx84.Flatseal
+GNOME Boxes ¦ Machines virtuelles : essaie un fichier ou un système sans risque ¦ apt ¦ gnome-boxes
+## Études et bureau
+OnlyOffice ¦ Bureautique très proche de Word et Excel ¦ flatpak ¦ org.onlyoffice.desktopeditors
+Anki ¦ Cartes mémoire, très efficace pour le vocabulaire ¦ flatpak ¦ net.ankiweb.Anki
+Xournal++ ¦ Annote des PDF, notes au stylet ¦ apt ¦ xournalpp
+Calibre ¦ Gère tes livres numériques et ta liseuse ¦ apt ¦ calibre
+Stellarium ¦ Carte du ciel ¦ apt ¦ stellarium

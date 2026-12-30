@@ -27,7 +27,7 @@ Tester un site web	sslscan	Vérifie la qualité du chiffrement HTTPS d'un serveu
 Tester un site web	sqlmap	Détecte les failles d'injection SQL.	sqlmap -hh	Apprends d'abord ce qu'est une injection SQL sur le site d'entraînement DVWA.	sqlmap	3
 Tester un site web	commix	Détecte les failles d'injection de commandes.	commix --help	Même règle : site d'entraînement seulement.	commix	3
 Chercher des vulnérabilités	gvm	Greenbone (ex-OpenVAS) : scanner complet avec rapports.	gvm-start	Lourd : réglage long et beaucoup de mémoire. Il a besoin de services système, donc une machine virtuelle Kali lui convient mieux.	gvm	3
-Chercher des vulnérabilités	lynis	Audite la sécurité de ton propre Linux et donne des conseils.	sudo lynis audit system	Installe-le aussi sur ton système principal (sudo apt install lynis) pour l'auditer lui.	lynis	1
+Chercher des vulnérabilités	lynis	Audite la sécurité de ton propre Linux et donne des conseils.	sudo lynis audit system	Il est aussi installé sur ton système principal : lance-le là pour l'auditer lui.	lynis	1
 Chercher des vulnérabilités	nuclei	Vérifie des milliers de failles connues à partir de modèles.	nuclei -h	Sur tes propres serveurs.	nuclei	2
 Chercher des vulnérabilités	searchsploit	Cherche dans une base publique de failles, hors ligne.	searchsploit --help	Sert à savoir si une version de logiciel est connue comme vulnérable.	exploitdb	2
 Mots de passe	john	Mesure la solidité de mots de passe à partir de leur empreinte.	john --test=5 --format=raw-md5	Voir l'atelier 3 pour tester tes propres mots de passe.	john	2

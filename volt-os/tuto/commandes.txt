@@ -249,3 +249,24 @@ gh repo create ¦ Crée un dépôt sur GitHub depuis ton dossier. ¦ gh repo cre
 gh repo clone ¦ Copie un de tes dépôts, même privé. ¦ gh repo clone mon-jeu ¦ Pas besoin de l'adresse complète
 gh run watch ¦ Suit une fabrication automatique (Actions) en direct. ¦ gh run watch ¦ Par exemple celle de ton ISO
 gh run download ¦ Télécharge ce qu'une fabrication a produit. ¦ gh run download -n iso ¦ Récupère ton ISO sans le navigateur
+## Outils pratiques déjà installés
+btop ¦ Gestionnaire des tâches très visuel : processeur, mémoire, disque, réseau. ¦ btop ¦ q pour quitter
+ncdu ¦ Trouve ce qui remplit ton disque. ¦ ncdu ~ ¦ Flèches pour naviguer, d pour supprimer
+rg ¦ Cherche un texte dans tous les fichiers d'un dossier, bien plus vite que grep. ¦ rg "facture" ~/Documents ¦ Ignore les fichiers cachés
+fdfind ¦ Cherche des fichiers par nom, plus simple que find. ¦ fdfind rapport ~ ¦ Tous les fichiers contenant « rapport »
+batcat ¦ Comme cat, avec les couleurs du code et les numéros de ligne. ¦ batcat jeu.py ¦ q pour quitter
+fzf ¦ Filtre une liste en tapant quelques lettres. ¦ history | fzf ¦ Retrouve une vieille commande
+jq ¦ Lit et trie des données JSON. ¦ jq . donnees.json ¦ Affiche joliment le fichier
+tmux ¦ Plusieurs terminaux dans un seul, qui survivent à la fermeture. ¦ tmux ¦ Ctrl+B puis % coupe l'écran en deux
+ffmpeg ¦ Convertit à peu près toutes les vidéos et tous les sons. ¦ ffmpeg -i film.mkv film.mp4 ¦ Convertit en mp4
+magick ¦ Transforme des images en série. ¦ magick photo.png -resize 50% petite.jpg ¦ Réduit de moitié et convertit
+yt-dlp ¦ Télécharge une vidéo depuis un site. Seulement ce que tu as le droit de copier. ¦ yt-dlp -F "adresse" ¦ Liste les qualités disponibles
+mat2 ¦ Efface les informations cachées d'un fichier : lieu, auteur, appareil. ¦ mat2 photo.jpg ¦ Crée photo.cleaned.jpg
+lynis ¦ Audit de sécurité complet de ton PC. ¦ sudo lynis audit system ¦ Lis les « Suggestions » à la fin
+smartctl ¦ État de santé d'un disque. ¦ sudo smartctl -H /dev/nvme0 ¦ PASSED = bon état
+gamemoderun ¦ Donne la priorité à un jeu. ¦ gamemoderun %command% ¦ À mettre dans les options de lancement Steam
+mangohud ¦ Affiche les images par seconde et les températures dans un jeu. ¦ mangohud %command% ¦ Avec Steam en Flatpak, installe aussi son extension MangoHud
+speedtest-cli ¦ Mesure ta connexion Internet. ¦ speedtest-cli ¦ Débit montant et descendant
+qrencode ¦ Crée un QR code. ¦ qrencode -o code.png "https://exemple.fr" ¦ Image à partager
+timeshift ¦ Crée des points de restauration du système, comme sous Windows. ¦ sudo timeshift --create ¦ Se règle aussi avec des boutons, depuis le menu
+volt-packs ¦ Installe des applications à la carte. ¦ volt-packs GIMP Audacity ¦ « volt-packs --liste » montre tout

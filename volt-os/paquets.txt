@@ -184,6 +184,44 @@ dosfstools
 btrfs-progs
 systemd-zram-generator
 
+# --- Outils en plus : légers, et aucun ne tourne en arrière-plan
+timeshift
+baobab
+bleachbit
+qalculate-gtk
+simple-scan
+flameshot
+pdfarranger
+hardinfo
+thonny
+geany
+geany-plugins
+meld
+build-essential
+sqlite3
+adb
+gamemode
+mangohud
+btop
+ncdu
+ripgrep
+fd-find
+bat
+fzf
+jq
+tmux
+ffmpeg
+imagemagick
+yt-dlp
+mat2
+lynis
+testdisk
+smartmontools
+nvme-cli
+stress-ng
+speedtest-cli
+qrencode
+
 # --- Installation sur le PC, à côté de Windows si besoin
 !calamares
 !calamares-settings-debian

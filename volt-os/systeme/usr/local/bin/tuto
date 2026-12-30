@@ -46,6 +46,9 @@ def main():
     for c in d["kali"]:
         s = score(c["n"], " ".join((c["d"], c["c"])))
         if s: res.append((s, f"{v}{c['n']}{f}  {g}(outil Kali, {c['s']}){f}\n  {c['d']}\n  Dans Kali : {c['e']}\n  {c['c']}\n"))
+    for a in d.get("apps", []):
+        s = score(a["n"], a["d"])
+        if s: res.append((s, f"{v}{a['n']}{f}  {g}(application, {a['s']}){f}\n  {a['d']}\n  À installer : Centre, puis « Choisir des applications »\n"))
     for gd in d["guides"]:
         for b in gd["blocs"]:
             t = nu(b.get("html", "")) + "\n".join("- " + nu(x) for x in b.get("liste", []))
