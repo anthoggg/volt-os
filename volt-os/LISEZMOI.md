@@ -55,11 +55,18 @@ Ouvre **Centre Volt OS** sur le Bureau : mise à jour, puis pilote NVIDIA (et re
 
 ## Plan B, sans fabriquer d'ISO
 
-1. Installe Debian 13 avec le bureau Xfce (debian.org, image « live » Xfce).
-2. Copie le dossier `volt-os` dessus et ouvre un terminal dedans.
-3. Lance `sudo bash installer-sur-debian.sh`, puis redémarre.
+1. Télécharge l'image « live » Xfce de Debian 13 sur debian.org, mets-la sur une clé USB (partie 2), puis essaie et installe comme aux parties 3 et 4.
+2. Une fois Debian installé et connecté à Internet, ouvre un terminal et tape ces lignes une par une :
 
-Tu obtiens le même système. C'est aussi la solution si la fabrication bloque.
+```
+sudo apt update
+sudo apt install -y git
+git clone https://github.com/anthoggg/volt-os
+cd volt-os/volt-os
+sudo bash installer-sur-debian.sh
+```
+
+3. Redémarre. Tu obtiens le même système, avec les mises à jour par `volt-maj`.
 
 ## Personnaliser
 
