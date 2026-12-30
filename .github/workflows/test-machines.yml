@@ -1,0 +1,14 @@
+name: Test des machines
+# Essai manuel : montre quelles machines GitHub répondent. Ne fabrique rien.
+on: workflow_dispatch
+permissions: {}
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [ubuntu-24.04, ubuntu-22.04, ubuntu-26.04, ubuntu-slim]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 5
+    steps:
+      - run: uname -a; df -h /
