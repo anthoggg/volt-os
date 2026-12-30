@@ -1,0 +1,50 @@
+#!/bin/bash
+# Bilan de sécurité : vérifie les protections importantes et dit quoi corriger.
+ok=0; total=0
+bon()   { total=$((total+1)); ok=$((ok+1)); printf '  \033[1;32mOK\033[0m        %s\n' "$1"; }
+mal()   { total=$((total+1)); printf '  \033[1;31mÀ FAIRE\033[0m   %s\n            → %s\n' "$1" "$2"; }
+info()  { printf '  \033[1;34mINFO\033[0m      %s\n' "$1"; }
+printf '\n\033[1mBilan de sécurité\033[0m\n\n'
+
+if grep -qs '^ENABLED=yes' /etc/ufw/ufw.conf && systemctl is-active -q ufw; then bon "Pare-feu actif"
+else mal "Pare-feu inactif" "sudo ufw enable"; fi
+
+if grep -qs 'Unattended-Upgrade "1"' /etc/apt/apt.conf.d/20auto-upgrades && [ -x /usr/bin/unattended-upgrade ]; then
+  bon "Mises à jour de sécurité automatiques"
+else mal "Mises à jour automatiques désactivées" "sudo apt install unattended-upgrades"; fi
+
+n=$(apt list --upgradable 2>/dev/null | grep -c /)
+if [ "$n" -eq 0 ]; then bon "Logiciels à jour (d'après la dernière vérification)"
+else mal "$n mises à jour en attente" "volt-installer maj"; fi
+
+if [ -d /run/live/medium ]; then info "Mode essai : le chiffrement du disque se choisit pendant l'installation"
+elif lsblk -nso TYPE "$(findmnt -nvo SOURCE /)" 2>/dev/null | grep -q crypt; then bon "Disque chiffré"
+else mal "Disque non chiffré : un voleur peut lire tes fichiers" "se choisit à l'installation. Sauvegarde, réinstalle, coche « Chiffrer le système »"; fi
+
+sb=$(mokutil --sb-state 2>/dev/null)
+case $sb in
+  *enabled*)  bon "Secure Boot actif" ;;
+  *disabled*) mal "Secure Boot désactivé" "à activer dans le BIOS du PC, si tout démarre bien ensuite" ;;
+  *)          info "Secure Boot : état inconnu sur ce PC" ;;
+esac
+
+if [ "$(cat /proc/sys/kernel/kptr_restrict 2>/dev/null)" = 2 ]; then bon "Noyau durci"
+else mal "Réglages de durcissement non chargés" "sudo sysctl --system"; fi
+
+ports=$(ss -tlnH 2>/dev/null | awk '{print $4}' | grep -vE '^(127\.|\[::1\])' | sed 's/.*://' | sort -nu | tr '\n' ' ')
+if [ -z "$ports" ]; then bon "Aucun programme n'attend de connexion extérieure"
+else info "Ports à l'écoute : ${ports}(filtrés par le pare-feu ; détail : sudo ss -tlnp)"; fi
+
+if ip -br link 2>/dev/null | grep -qiE '^(proton|wg|tun|pvpn)'; then info "VPN connecté"
+else info "VPN non connecté. Utile surtout sur un Wi-Fi public"; fi
+
+printf '\n  Résultat : %s sur %s\n\n' "$ok" "$total"
+cat <<FIN
+  Ce que je ne peux pas vérifier à ta place :
+   - un mot de passe différent partout, dans KeePassXC
+   - la double authentification sur ta boîte mail, Steam et ta banque
+   - une sauvegarde récente sur un disque débranché
+
+  Même avec tout au vert, aucun PC n'est impiratable. Tuto complet : tuto securite
+
+FIN

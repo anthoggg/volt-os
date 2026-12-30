@@ -1,0 +1,13 @@
+#!/bin/bash
+# S'exécute DANS Kali : lance un outil, et propose de l'installer s'il manque.
+outil=$1; paquet=$2; shift 2
+if ! command -v "$outil" >/dev/null 2>&1; then
+  read -rp "« $outil » n'est pas installé. L'installer (paquet $paquet) ? [o/N] " r
+  [[ $r == [oOyY]* ]] || exit 1
+  sudo apt-get update && sudo apt-get install -y "$paquet" || exit 1
+fi
+if ! command -v "$outil" >/dev/null 2>&1; then
+  echo "Installé, mais la commande « $outil » est introuvable. Entre dans Kali et tape : dpkg -L $paquet | grep bin/"
+  exit 1
+fi
+exec "$outil" "$@"

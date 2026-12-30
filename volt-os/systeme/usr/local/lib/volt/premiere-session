@@ -1,0 +1,27 @@
+#!/bin/bash
+# Au tout premier démarrage de session : fond d'écran, tuto et icônes sur le Bureau.
+marque="$HOME/.config/volt/premiere-session"
+[ -e "$marque" ] && exit 0
+mkdir -p "${marque%/*}"
+bureau=$(xdg-user-dir DESKTOP 2>/dev/null); [ -d "$bureau" ] || { bureau="$HOME/Bureau"; mkdir -p "$bureau"; }
+
+cp -f /usr/share/volt/tuto/tuto.html "$bureau/tuto.html"
+for a in volt-centre volt-kali; do
+  cp -f "/usr/share/applications/$a.desktop" "$bureau/" && chmod +x "$bureau/$a.desktop"
+  # Marque l'icône comme sûre, sinon Xfce demande une confirmation
+  gio set -t string "$bureau/$a.desktop" metadata::xfce-exe-checksum \
+    "$(sha256sum "$bureau/$a.desktop" | cut -d' ' -f1)" 2>/dev/null
+done
+
+# Le nom de l'écran change d'un PC à l'autre : on attend que le Bureau l'ait détecté
+for _ in $(seq 20); do
+  mapfile -t fonds < <(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$')
+  [ ${#fonds[@]} -gt 0 ] && break
+  sleep 1
+done
+ecran=$(xrandr 2>/dev/null | awk '/ connected/{print $1; exit}')
+[ ${#fonds[@]} -eq 0 ] && [ -n "$ecran" ] && fonds=("/backdrop/screen0/monitor$ecran/workspace0/last-image")
+for f in "${fonds[@]}"; do
+  xfconf-query -c xfce4-desktop -p "$f" -n -t string -s /usr/share/volt/fond.png
+done
+touch "$marque"

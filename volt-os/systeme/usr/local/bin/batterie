@@ -1,0 +1,14 @@
+#!/bin/bash
+# Limite la charge pour ménager la batterie d'un portable toujours branché.  Exemples : batterie 80 / batterie 100
+b=$(ls -d /sys/class/power_supply/BAT* 2>/dev/null | head -1)
+[ -n "$b" ] || { echo "Aucune batterie trouvée."; exit 1; }
+f="$b/charge_control_end_threshold"
+if [ $# -eq 0 ]; then
+  echo "Charge : $(cat "$b/capacity") %"
+  [ -r "$f" ] && echo "Limite : $(cat "$f") %" || echo "Ce PC ne permet pas de limiter la charge."
+  echo "Pour changer : batterie 80"; exit 0
+fi
+[[ $1 =~ ^[0-9]+$ ]] && [ "$1" -ge 40 ] && [ "$1" -le 100 ] || { echo "Donne un nombre entre 40 et 100."; exit 2; }
+[ -e "$f" ] || { echo "Ce PC ne permet pas de limiter la charge."; exit 1; }
+echo "$1" | sudo tee "$f" >/dev/null && \
+  echo "w $f - - - - $1" | sudo tee /etc/tmpfiles.d/volt-batterie.conf >/dev/null && echo "Charge limitée à $1 %, même après un redémarrage."

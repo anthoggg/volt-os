@@ -1,0 +1,8 @@
+#!/bin/bash
+# Affiche la fiche d'un outil Kali, puis ouvre un terminal Kali.
+IFS=$'\t' read -r cat outil desc exemple conseil page niveau < <(awk -F'\t' -v o="$1" '$2==o' /usr/share/volt/tuto/kali.tsv)
+[ -n "$outil" ] || { echo "Outil inconnu : $1"; read -r; exit 1; }
+printf '\n\033[1;36m%s\033[0m  (%s, niveau %s sur 3)\n\n%s\n\n' "$outil" "$cat" "$niveau" "$desc"
+printf 'Pour commencer, tape :\n    \033[1m%s\033[0m\n\n%s\n\n' "$exemple" "$conseil"
+printf 'Page officielle : https://www.kali.org/tools/%s/\n\n' "$page"
+exec kali

@@ -1,0 +1,16 @@
+#!/bin/bash
+# Entre dans l'espace Kali, ou y lance un outil.  Exemples : kali   /   kali wireshark
+if [ ! -e "$HOME/Kali/.pret" ]; then
+  echo "L'espace Kali n'est pas encore installé."
+  read -rp "L'installer maintenant ? [o/N] " r
+  [[ $r == [oOyY]* ]] || exit 1
+  volt-installer kali || exit 1
+fi
+if [ $# -eq 0 ]; then
+  echo "Tu entres dans Kali. Tape « exit » pour revenir."
+  echo "Rappel : seulement sur ton matériel, ou avec un accord écrit."
+  exec distrobox enter --root kali
+fi
+outil=$1; shift
+paquet=$(awk -F'\t' -v o="$outil" '$2==o{print $6; exit}' /usr/share/volt/tuto/kali.tsv 2>/dev/null)
+exec distrobox enter --root kali -- bash /run/host/usr/local/lib/volt/kali-outil "$outil" "${paquet:-$outil}" "$@"

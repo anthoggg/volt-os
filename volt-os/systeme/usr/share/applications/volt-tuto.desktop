@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=tuto
+Comment=Toutes les commandes et le mode d'emploi des outils
+Exec=xdg-open /usr/share/volt/tuto/tuto.html
+Icon=volt-tuto
+Terminal=false
+Categories=Education;Documentation;
+StartupNotify=false

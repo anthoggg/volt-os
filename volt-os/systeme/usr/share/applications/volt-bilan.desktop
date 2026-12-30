@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Bilan de sécurité
+Comment=Vérifie les protections du PC
+Exec=xfce4-terminal --title=Bilan --hold -x bilan
+Icon=volt-bilan
+Terminal=false
+Categories=System;Security;
+StartupNotify=false

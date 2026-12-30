@@ -1,0 +1,499 @@
+[
+ {
+  "id": "debuter",
+  "titre": "Premiers pas",
+  "blocs": [
+   {
+    "t": "Les 5 choses à faire en premier",
+    "liste": [
+     "Connecte-toi au Wi-Fi : clique sur l'icône réseau en bas à droite, choisis ta box, entre le mot de passe.",
+     "Ouvre <b>Centre @NOM@</b> sur le Bureau et choisis « Mettre le système à jour ».",
+     "Toujours dans le Centre, installe ce que tu veux : Steam, GeForce NOW, outils Kali, VPN.",
+     "Ferme ta session puis rouvre-la : les nouvelles applications apparaissent dans le menu.",
+     "Ouvre un terminal (Ctrl+Alt+T) et tape <code>tuto wifi</code> pour essayer ce guide."
+    ]
+   },
+   {
+    "t": "Tu viens de Windows : où est passé…",
+    "table": [
+     [
+      "Sous Windows",
+      "Ici"
+     ],
+     [
+      "Menu Démarrer",
+      "Bouton en bas à gauche, ou touche Windows"
+     ],
+     [
+      "Explorateur de fichiers",
+      "Fichiers (Windows+E)"
+     ],
+     [
+      "Gestionnaire des tâches",
+      "Ctrl+Maj+Échap, ou <code>htop</code>"
+     ],
+     [
+      "Panneau de configuration",
+      "Paramètres (Windows+I)"
+     ],
+     [
+      "Microsoft Store",
+      "Logiciels"
+     ],
+     [
+      "Word, Excel, PowerPoint",
+      "LibreOffice Writer, Calc, Impress"
+     ],
+     [
+      "C:\\Utilisateurs\\Toi",
+      "/home/toi, qui s'écrit aussi <code>~</code>"
+     ],
+     [
+      "Clé USB D:\\",
+      "Icône sur le Bureau, ou /media/toi/…"
+     ],
+     [
+      "Fichier .exe",
+      "Ne marche pas directement : cherche le logiciel dans « Logiciels »"
+     ]
+    ]
+   },
+   {
+    "t": "Raccourcis clavier",
+    "table": [
+     [
+      "Touches",
+      "Action"
+     ],
+     [
+      "Windows",
+      "Ouvre le menu"
+     ],
+     [
+      "Windows+E",
+      "Fichiers"
+     ],
+     [
+      "Windows+D",
+      "Montre le Bureau"
+     ],
+     [
+      "Windows+L",
+      "Verrouille l'écran"
+     ],
+     [
+      "Windows+I",
+      "Paramètres"
+     ],
+     [
+      "Windows+flèche gauche ou droite",
+      "Fenêtre sur une moitié d'écran"
+     ],
+     [
+      "Windows+flèche haut",
+      "Agrandit la fenêtre"
+     ],
+     [
+      "Alt+Tab",
+      "Passe d'une fenêtre à l'autre"
+     ],
+     [
+      "Alt+F4",
+      "Ferme la fenêtre"
+     ],
+     [
+      "Ctrl+Alt+T",
+      "Ouvre un terminal"
+     ],
+     [
+      "Impr. écran",
+      "Capture d'écran"
+     ]
+    ]
+   },
+   {
+    "t": "Lire une commande",
+    "html": "<p>Une commande se lit de gauche à droite : le <b>programme</b>, ses <b>options</b> (souvent avec un tiret), puis la <b>cible</b>.</p><pre>ls  -lh  ~/Documents</pre><p>Ici : « liste, avec détails et tailles lisibles, mon dossier Documents ». Linux distingue les majuscules : <code>Photo.jpg</code> et <code>photo.jpg</code> sont deux fichiers différents. Un nom avec des espaces se met entre guillemets.</p>"
+   },
+   {
+    "t": "Trois commandes à ne jamais lancer sans réfléchir",
+    "liste": [
+     "<code>rm -rf</code> supprime un dossier entier, sans question et sans corbeille.",
+     "<code>dd</code> et <code>mkfs</code> effacent un disque si tu te trompes de nom. Vérifie avec <code>lsblk</code>.",
+     "Toute commande copiée d'Internet qui commence par <code>sudo</code> et que tu ne comprends pas."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "quotidien",
+  "titre": "Wi-Fi, logiciels, jeux",
+  "blocs": [
+   {
+    "t": "Se connecter au Wi-Fi",
+    "liste": [
+     "Clique sur l'icône réseau en bas à droite.",
+     "Choisis ton réseau, entre le mot de passe, valide. Il sera retenu.",
+     "Rien n'apparaît ? Ouvre un terminal : <code>nmcli radio wifi on</code>, puis <code>nmcli device wifi list</code>.",
+     "Toujours rien ? <code>lspci | grep -i network</code> donne le modèle de ta carte Wi-Fi, utile pour chercher de l'aide."
+    ]
+   },
+   {
+    "t": "Installer un logiciel",
+    "liste": [
+     "Le plus simple : ouvre <b>Logiciels</b>, cherche, clique sur Installer.",
+     "Au terminal : <code>sudo apt install nom</code>.",
+     "Pour un fichier .deb téléchargé : <code>sudo apt install ./fichier.deb</code>.",
+     "Prends toujours un logiciel dans « Logiciels » ou sur le site officiel de l'éditeur."
+    ]
+   },
+   {
+    "t": "PC ASUS ROG et carte NVIDIA",
+    "liste": [
+     "Centre @NOM@ → « Installer le pilote NVIDIA », puis redémarre. Fais-le avant d'installer Steam.",
+     "Si un écran bleu « Perform MOK management » apparaît au redémarrage : Enroll MOK → Continue → Yes → ton mot de passe → Reboot.",
+     "Vérifie avec <code>nvidia-smi</code>, puis tape <code>flatpak update</code> pour que Steam reçoive le pilote.",
+     "Un jeu tourne sur la petite puce graphique ? Dans Steam : clic droit sur le jeu → Propriétés → Options de lancement, et colle <code>__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia %command%</code>.",
+     "Clic sur l'icône de batterie pour choisir entre économie, équilibré et performance. <code>batterie 80</code> ménage la batterie si le PC reste branché.",
+     "Armoury Crate n'existe pas sous Linux, et son équivalent <code>asusctl</code> n'est pas prévu pour Debian. Certains réglages, comme les effets de lumière du clavier, peuvent manquer."
+    ]
+   },
+   {
+    "t": "Steam",
+    "liste": [
+     "Centre @NOM@ → « Steam ». Ferme puis rouvre ta session.",
+     "Dans Steam : Paramètres → Compatibilité → active Steam Play pour tous les titres. Les jeux Windows se lancent alors avec Proton.",
+     "Le site protondb.com indique si un jeu marche bien sous Linux.",
+     "Certains jeux en ligne refusent Linux à cause de leur anti-triche. GeForce NOW permet d'en lancer une partie."
+    ]
+   },
+   {
+    "t": "GeForce NOW",
+    "liste": [
+     "Centre @NOM@ → « GeForce NOW ». C'est l'application officielle de NVIDIA.",
+     "NVIDIA ne garantit l'application que sur Ubuntu 24.04 et plus récent. Elle fonctionne en général ailleurs, sans garantie.",
+     "En secours, le site play.geforcenow.com marche dans un navigateur comme Chromium.",
+     "Le câble réseau ou le Wi-Fi 5 GHz évite les saccades."
+    ]
+   },
+   {
+    "t": "Word et Excel",
+    "liste": [
+     "LibreOffice ouvre et enregistre les .docx, .xlsx et .pptx.",
+     "Pour envoyer un fichier à quelqu'un sous Windows : Fichier → Enregistrer sous → Word ou Excel.",
+     "Pour un affichage en onglets comme Microsoft Office : Affichage → Interface utilisateur → Onglets.",
+     "Les macros Excel compliquées et certaines mises en page peuvent changer. Vérifie avant un envoi important, ou envoie un PDF."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "securite",
+  "titre": "Sécurité, VPN, Tor",
+  "blocs": [
+   {
+    "t": "La vérité sur « intraçable »",
+    "html": "<p>Aucun outil ne rend intraçable. Un VPN cache ton adresse à un site et tes visites à ton fournisseur d'accès, mais le service VPN, lui, peut les voir. Et dès que tu te connectes à ton compte Google, Steam ou TikTok, ils savent que c'est toi.</p><p>Surtout, <b>un VPN ne protège pas du piratage</b>. Les pirates entrent presque toujours par un mot de passe volé, un faux message ou un logiciel pas à jour. C'est là que tu gagnes le plus.</p>"
+   },
+   {
+    "t": "Déjà actif sur ton système",
+    "liste": [
+     "Pare-feu : il refuse les connexions venues de l'extérieur.",
+     "Mises à jour de sécurité installées automatiquement.",
+     "Firefox strict : HTTPS obligatoire, pisteurs bloqués, aucune statistique envoyée, bloqueur uBlock Origin.",
+     "Noyau durci : les programmes ne peuvent pas lire les informations internes du système.",
+     "Adresse Wi-Fi différente pour chaque réseau, pour limiter le pistage.",
+     "Aucun service d'accès à distance installé."
+    ]
+   },
+   {
+    "t": "Vérifie ta protection en une commande",
+    "html": "<p>Tape <code>bilan</code> dans un terminal, ou ouvre <b>Bilan de sécurité</b> dans le menu. Chaque point est noté OK ou À FAIRE, avec la marche à suivre. Relance-le une fois par mois.</p>"
+   },
+   {
+    "t": "À faire toi-même, par ordre d'importance",
+    "liste": [
+     "Un mot de passe différent partout, rangé dans <b>KeePassXC</b> (déjà installé).",
+     "La double authentification sur ta boîte mail, Steam et ta banque.",
+     "Le chiffrement du disque : coche « Chiffrer le système » pendant l'installation. Sans lui, un voleur lit tout ton PC.",
+     "Une copie de tes documents sur un disque externe débranché.",
+     "Ne clique pas sur un lien reçu par SMS ou mail : va toi-même sur le site."
+    ]
+   },
+   {
+    "t": "Quel outil pour quel besoin",
+    "table": [
+     [
+      "Tu veux…",
+      "Utilise"
+     ],
+     [
+      "Un Wi-Fi public plus sûr",
+      "VPN"
+     ],
+     [
+      "Cacher tes visites à ton fournisseur d'accès",
+      "VPN"
+     ],
+     [
+      "Naviguer sans donner ton identité à un site",
+      "Navigateur Tor, sans te connecter à un compte"
+     ],
+     [
+      "Protéger tes fichiers en cas de vol",
+      "Chiffrement du disque"
+     ],
+     [
+      "Ne pas te faire voler un compte",
+      "KeePassXC et double authentification"
+     ]
+    ]
+   },
+   {
+    "t": "VPN",
+    "html": "<p>Centre @NOM@ → « Proton VPN ». Il existe une offre gratuite, et un compte est nécessaire. Active le <b>kill switch</b> dans ses réglages : si le VPN tombe, Internet se coupe au lieu de révéler ton adresse. Évite les VPN gratuits inconnus : beaucoup vivent de la revente de tes données. Coupe le VPN pour jouer, il ajoute du délai.</p>"
+   },
+   {
+    "t": "Tor",
+    "html": "<p>Centre @NOM@ → « Navigateur Tor ». Il est lent, c'est normal : ta connexion passe par plusieurs relais. N'y agrandis pas la fenêtre, n'ajoute pas d'extension et ne t'y connecte pas à tes comptes habituels.</p>"
+   },
+   {
+    "t": "Le niveau maximum : Tails",
+    "html": "<p>Si un jour tu as vraiment besoin d'anonymat, n'utilise pas ce système : il contient tes comptes, tes jeux et tes fichiers. Prends <b>Tails</b> (tails.net), gratuit. Il démarre depuis une clé USB, fait tout passer par Tor et oublie tout à l'extinction.</p><p>Même là, une seule connexion à un compte à ton nom suffit à te relier à ce que tu fais.</p>"
+   }
+  ]
+ },
+ {
+  "id": "kali-guide",
+  "titre": "Débuter avec Kali",
+  "blocs": [
+   {
+    "t": "La règle avant tout",
+    "html": "<p class=\"alerte\">Utilise ces outils seulement sur <b>ton</b> matériel ou avec l'accord écrit du propriétaire. En France, entrer sans droit dans un système informatique est puni de trois ans de prison et 100 000 € d'amende (article 323-1 du Code pénal), même sans rien abîmer. Le Wi-Fi du voisin et le réseau de ton travail comptent.</p>"
+   },
+   {
+    "t": "Comment ça marche ici",
+    "liste": [
+     "Centre @NOM@ → « Outils Kali ». L'ensemble courant suffit pour apprendre. « Tous les outils » demande beaucoup de place.",
+     "Kali vit dans un espace séparé. Si tu le casses, tu le supprimes et tu recommences : ton système ne bouge pas.",
+     "Attention : cette séparation évite les pannes, ce n'est pas un coffre-fort. Un logiciel malveillant lancé dans Kali pourrait atteindre tes fichiers. Étudie les fichiers douteux dans une machine virtuelle.",
+     "Pour entrer : icône <b>Outils Kali</b>, ou <code>kali</code> dans un terminal. Pour sortir : <code>exit</code>.",
+     "Pour lancer un seul outil : <code>kali wireshark</code>.",
+     "Tes fichiers Kali sont dans le dossier <code>~/Kali</code>.",
+     "Pour repartir de zéro : <code>volt-installer kali-retirer</code>, puis réinstalle depuis le Centre."
+    ]
+   },
+   {
+    "t": "Atelier 1 — La carte de ton réseau",
+    "liste": [
+     "Trouve l'adresse de ta box : <code>ip route</code>. Par exemple 192.168.1.1.",
+     "Entre dans Kali : <code>kali</code>.",
+     "Lance <code>nmap -sn 192.168.1.0/24</code> (adapte le début à ta box).",
+     "Reconnais chaque appareil. Un inconnu ? Change le mot de passe de ta box."
+    ]
+   },
+   {
+    "t": "Atelier 2 — Voir passer Internet",
+    "liste": [
+     "Lance <code>kali wireshark</code> et double-clique sur ta carte Wi-Fi.",
+     "Tape <code>dns</code> dans la barre de filtre, puis ouvre un site dans Firefox.",
+     "Tu vois les noms des sites demandés par ton PC. Le contenu des pages HTTPS, lui, reste illisible : c'est tout l'intérêt du chiffrement."
+    ]
+   },
+   {
+    "t": "Atelier 3 — Un mot de passe faible tient combien de temps ?",
+    "liste": [
+     "Dans Kali, prépare la liste : <code>sudo gunzip -k /usr/share/wordlists/rockyou.txt.gz</code>.",
+     "Fabrique l'empreinte d'un mot de passe inventé : <code>echo -n 'soleil123' | md5sum | cut -d' ' -f1 &gt; essai.txt</code>.",
+     "Teste-la : <code>john --format=raw-md5 --wordlist=/usr/share/wordlists/rockyou.txt essai.txt</code>.",
+     "Recommence avec une phrase de quatre mots sans rapport : elle ne sera pas trouvée. N'essaie pas avec un vrai mot de passe, il resterait dans l'historique."
+    ]
+   },
+   {
+    "t": "Atelier 4 — Un site fait pour être attaqué",
+    "liste": [
+     "Hors de Kali, lance le site d'entraînement : <code>sudo podman run --rm -p 127.0.0.1:3000:3000 docker.io/bkimminich/juice-shop</code>.",
+     "Ouvre http://127.0.0.1:3000 dans Firefox. Il n'est visible que depuis ton PC.",
+     "Dans Kali : <code>whatweb http://127.0.0.1:3000</code>, puis <code>zaproxy</code>.",
+     "Le site contient des défis classés par difficulté. Ctrl+C l'arrête."
+    ]
+   },
+   {
+    "t": "Pour progresser",
+    "liste": [
+     "tryhackme.com : parcours guidés pour débutants (en anglais).",
+     "root-me.org : défis en français, légaux et gratuits.",
+     "kali.org/tools : la page officielle de chaque outil."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "github",
+  "titre": "GitHub pas à pas",
+  "blocs": [
+   {
+    "t": "Git et GitHub, c'est quoi ?",
+    "html": "<p><b>Git</b> est un programme sur ton PC. Il garde l'historique de tes fichiers : tu peux toujours revenir en arrière. <b>GitHub</b> est un site qui héberge ces projets, pour les sauvegarder, les partager ou travailler à plusieurs.</p>"
+   },
+   {
+    "t": "Le vocabulaire",
+    "table": [
+     [
+      "Mot",
+      "Ce que ça veut dire"
+     ],
+     [
+      "Repository, ou dépôt",
+      "Un projet : un dossier et son historique"
+     ],
+     [
+      "Commit",
+      "Une étape enregistrée, avec une phrase"
+     ],
+     [
+      "Push / Pull",
+      "Envoyer vers GitHub / récupérer depuis GitHub"
+     ],
+     [
+      "Branch (branche)",
+      "Une copie de travail pour essayer sans risque"
+     ],
+     [
+      "Fork",
+      "Ta propre copie du projet de quelqu'un d'autre"
+     ],
+     [
+      "Pull request",
+      "Tu proposes tes modifications à l'auteur"
+     ],
+     [
+      "Issue",
+      "Un problème signalé, ou une idée"
+     ],
+     [
+      "Release",
+      "Une version prête à télécharger"
+     ],
+     [
+      "README",
+      "La notice du projet, à lire en premier"
+     ],
+     [
+      "Actions",
+      "Des robots qui fabriquent ou testent ton projet"
+     ]
+    ]
+   },
+   {
+    "t": "Publier ton premier projet",
+    "liste": [
+     "Crée un compte sur github.com et active la double authentification.",
+     "Relie ton PC : <code>gh auth login</code>, puis suis les questions.",
+     "Présente-toi à Git : <code>git config --global user.name \"Ton pseudo\"</code>, puis la même chose avec <code>user.email</code>. GitHub propose une adresse qui cache la tienne : Settings → Emails.",
+     "Va dans ton projet : <code>cd ~/Documents/mon-jeu</code>, puis <code>git init -b main</code>.",
+     "Enregistre une première étape : <code>git add .</code>, puis <code>git commit -m \"Première version\"</code>.",
+     "Envoie : <code>gh repo create mon-jeu --private --source=. --push</code>. Remplace <code>--private</code> par <code>--public</code> pour le montrer à tout le monde."
+    ]
+   },
+   {
+    "t": "Tous les jours, quatre commandes",
+    "html": "<pre>git pull\ngit add .\ngit commit -m \"Ce que j'ai changé\"\ngit push</pre><p>En cas de doute, <code>git status</code> dit où tu en es et propose la suite.</p>"
+   },
+   {
+    "t": "Installer un outil trouvé sur GitHub",
+    "liste": [
+     "Cherche-le d'abord dans « Logiciels » ou avec <code>apt search</code> : c'est plus sûr et mis à jour tout seul.",
+     "Sinon, ouvre l'onglet <b>Releases</b> du projet : un fichier .deb s'installe avec <code>sudo apt install ./fichier.deb</code>.",
+     "Sinon, copie le projet avec <code>git clone</code> et suis son README.",
+     "Projet Python : <code>python3 -m venv env</code>, <code>source env/bin/activate</code>, puis <code>pip install -r requirements.txt</code>."
+    ]
+   },
+   {
+    "t": "Reconnaître un projet louche",
+    "liste": [
+     "Compte créé il y a peu, peu d'activité, aucun problème signalé.",
+     "Une archive protégée par mot de passe, ou un .exe seul sans code.",
+     "Une promesse trop belle : triche de jeu, logiciel payant gratuit, piratage de compte. C'est un piège classique pour voler tes mots de passe.",
+     "Un script lancé avec <code>curl … | sudo bash</code> : télécharge-le et lis-le d'abord."
+    ]
+   },
+   {
+    "t": "Ne publie jamais",
+    "html": "<p class=\"alerte\">Un mot de passe, une clé API ou un fichier <code>.env</code> envoyé sur un dépôt public est repéré par des robots en quelques minutes. Le supprimer ensuite ne suffit pas, il reste dans l'historique : change la clé tout de suite.</p>"
+   },
+   {
+    "t": "Fabriquer ton système avec GitHub Actions",
+    "liste": [
+     "Ton dépôt contient <code>volt-os.zip</code> et le fichier <code>.github/workflows/iso.yml</code>.",
+     "Pour changer quelque chose : modifie les fichiers sur ton PC, refais le zip, envoie-le. La fabrication repart toute seule.",
+     "Suis-la dans l'onglet Actions, ou avec <code>gh run watch</code>.",
+     "Croix rouge ? Ouvre l'étape en rouge et lis les dernières lignes."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "depannage",
+  "titre": "Dépannage",
+  "blocs": [
+   {
+    "t": "Un problème, une solution",
+    "table": [
+     [
+      "Ça ne va pas",
+      "Essaie"
+     ],
+     [
+      "Écran noir après une mise à jour",
+      "Au démarrage : « Advanced options », choisis la version précédente, puis relance l'installation du pilote NVIDIA"
+     ],
+     [
+      "Le Wi-Fi a disparu",
+      "<code>nmcli radio wifi on</code> puis <code>sudo systemctl restart NetworkManager</code>"
+     ],
+     [
+      "Le clavier est en qwerty",
+      "<code>setxkbmap fr</code>, puis Paramètres → Clavier"
+     ],
+     [
+      "Pas de son",
+      "Clic droit sur le haut-parleur → Mélangeur audio, vérifie la sortie"
+     ],
+     [
+      "Une fenêtre est figée",
+      "<code>xkill</code> puis clique dessus"
+     ],
+     [
+      "Une application Flatpak n'est pas dans le menu",
+      "Ferme ta session et rouvre-la"
+     ],
+     [
+      "« Impossible d'obtenir le verrou » avec apt",
+      "Une mise à jour tourne déjà : attends quelques minutes"
+     ],
+     [
+      "apt parle de paquets cassés",
+      "<code>sudo apt --fix-broken install</code>"
+     ],
+     [
+      "Disque plein",
+      "<code>df -h</code>, puis <code>sudo apt autoremove</code> et <code>flatpak uninstall --unused</code>"
+     ],
+     [
+      "Windows n'apparaît plus au démarrage",
+      "<code>sudo update-grub</code>, puis redémarre"
+     ],
+     [
+      "L'horloge est décalée sous Windows",
+      "<code>timedatectl set-local-rtc 1</code>"
+     ],
+     [
+      "Le PC chauffe ou rame",
+      "<code>htop</code> : regarde ce qui est en haut de la liste"
+     ]
+    ]
+   }
+  ]
+ }
+]

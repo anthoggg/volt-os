@@ -1,0 +1,22 @@
+#!/bin/bash
+# Centre @NOM@ : installe les grosses applications en un clic.
+while true; do
+  choix=$(zenity --list --title="Centre @NOM@" --width=820 --height=520 --ok-label="Lancer" --cancel-label="Fermer" \
+    --text="Que veux-tu faire ? Internet est nécessaire." \
+    --column="code" --column="Action" --column="Détail" --hide-column=1 --print-column=1 \
+    maj       "Mettre le système à jour"   "À faire en premier" \
+    nvidia    "Installer le pilote NVIDIA" "Pour jouer sur un PC avec une carte GeForce" \
+    steam     "Installer Steam"            "Depuis Flathub" \
+    geforce   "Installer GeForce NOW"      "Application officielle NVIDIA" \
+    kali      "Installer les outils Kali"  "Ensemble courant, prévois 25 Go libres" \
+    kali-tout "Installer TOUS les outils Kali" "Très long, prévois 60 Go libres" \
+    vpn       "Installer Proton VPN"       "Offre gratuite, compte nécessaire" \
+    tor       "Installer le navigateur Tor" "Navigation plus anonyme, mais lente" \
+    bilan     "Vérifier ma sécurité"       "Pare-feu, mises à jour, chiffrement" \
+    2>/dev/null) || exit 0
+  case $choix in
+    "") ;;
+    bilan) xfce4-terminal --title="Bilan de sécurité" -x bash -c 'bilan; read -rp "Entrée pour fermer."' ;;
+    *) xfce4-terminal --title="Centre @NOM@" -x volt-installer "$choix" --pause ;;
+  esac
+done

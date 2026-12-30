@@ -1,0 +1,109 @@
+#!/bin/bash
+# Installe un élément.  Usage : volt-installer {maj|nvidia|steam|geforce|kali|kali-tout|kali-retirer|vpn|tor}
+quoi=${1:-}; pause=${2:-}
+FLATHUB=https://dl.flathub.org/repo/flathub.flatpakrepo
+
+dire() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
+fin() {
+  code=$?
+  if [ $code -eq 0 ]; then printf '\n\033[1;32mTerminé.\033[0m\n'
+  else printf '\n\033[1;31mÇa n'\''a pas marché.\033[0m Lis le message au-dessus. Vérifie Internet, puis réessaie.\n'; fi
+  [ "$pause" = --pause ] && read -rp "Entrée pour fermer."
+  exit $code
+}
+trap fin EXIT
+set -e
+
+place() { # Go libres nécessaires
+  libre=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+  if [ "$libre" -lt "$1" ]; then echo "Il faut environ $1 Go libres, il t'en reste $libre."; exit 1; fi
+}
+flathub_systeme() { sudo flatpak remote-add --if-not-exists flathub "$FLATHUB"; }
+relance() { echo; echo "Ferme ta session puis rouvre-la : l'application sera dans le menu."; }
+
+espace_kali() { # nom du métapaquet Kali
+  mkdir -p "$HOME/Kali"
+  if ! sudo podman container exists kali; then
+    dire "Création de l'espace Kali (image officielle)"
+    distrobox create --root --yes --name kali --hostname kali \
+      --image docker.io/kalilinux/kali-rolling:latest --home "$HOME/Kali"
+    echo "Si on te demande un mot de passe pour Kali, tu peux reprendre le tien."
+  fi
+  dire "Préparation"
+  distrobox enter --root kali -- sudo apt-get update
+  dire "Installation des outils ($1). C'est long : laisse le PC branché."
+  distrobox enter --root kali -- sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "$1"
+  touch "$HOME/Kali/.pret"
+  echo; echo "Ouvre « Outils Kali » dans le menu, ou tape : kali"
+}
+
+pilote_nvidia() {
+  # Cartes NVIDIA présentes : le numéro de modèle dit la génération (1e00 et plus = GTX 16, RTX 20 et suivantes)
+  id=$(lspci -nn | grep -iE '(vga|3d|display)' | grep -oiE '10de:[0-9a-f]{4}' | cut -d: -f2 | sort | tail -1)
+  [ -n "$id" ] || { echo "Aucune carte NVIDIA trouvée : tu n'as rien à installer."; exit 0; }
+  dire "Carte trouvée"; lspci | grep -iE '(vga|3d|display)' | grep -i nvidia
+  sudo apt-get update; sudo apt-get install -y linux-headers-amd64 dkms wget
+  if [ $((16#$id)) -ge $((16#1e00)) ]; then
+    dire "Pilote récent, depuis le dépôt officiel de NVIDIA pour Debian 13"
+    tmp=$(mktemp -d)
+    wget -q -O "$tmp/cle.deb" https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64/cuda-keyring_1.1-1_all.deb
+    sudo dpkg -i "$tmp/cle.deb"; rm -r "$tmp"
+    sudo apt-get update; sudo apt-get install -y nvidia-driver nvidia-kernel-open-dkms
+  else
+    dire "Carte plus ancienne : pilote de Debian"
+    sudo apt-get install -y nvidia-driver firmware-misc-nonfree
+  fi
+  echo "options nvidia-drm modeset=1" | sudo tee /etc/modprobe.d/volt-nvidia.conf >/dev/null
+  for s in nvidia-suspend nvidia-resume nvidia-hibernate; do sudo systemctl enable "$s" 2>/dev/null || true; done
+  sudo update-initramfs -u
+  dkms status | grep -i nvidia | grep -q installed || { echo "Le pilote ne s'est pas compilé pour ton noyau. Ne redémarre pas : lis les messages au-dessus."; exit 1; }
+  if mokutil --sb-state 2>/dev/null | grep -q enabled; then
+    dire "Secure Boot actif : il faut autoriser le pilote"
+    echo "Choisis un mot de passe simple (lettres seulement, il sert une seule fois)."
+    sudo mokutil --import /var/lib/dkms/mok.pub
+    echo; echo "Au redémarrage, un écran bleu apparaît : Enroll MOK, Continue, Yes, ton mot de passe, Reboot."
+    echo "Sans cette étape, la carte NVIDIA ne marchera pas."
+  fi
+  echo; echo "Redémarre, puis vérifie avec : nvidia-smi. Ensuite, tape : flatpak update"
+}
+
+if [ -d /run/live/medium ] && [ "$quoi" != maj ]; then
+  echo "Tu es en mode essai, depuis la clé USB : ce que tu installes sera perdu à l'extinction."
+  read -rp "Continuer quand même ? [o/N] " r; [[ $r == [oOyY]* ]] || exit 1
+fi
+
+case $quoi in
+  maj)
+    dire "Mise à jour du système"; sudo apt-get update; sudo apt-get full-upgrade -y
+    dire "Mise à jour des applications Flatpak"; flatpak update -y ;;
+  nvidia) pilote_nvidia ;;
+  steam)
+    dire "Installation de Steam"; flathub_systeme
+    sudo flatpak install -y flathub com.valvesoftware.Steam; relance ;;
+  geforce)
+    dire "Installation de GeForce NOW"
+    flatpak remote-add --user --if-not-exists flathub "$FLATHUB"
+    flatpak remote-add --user --if-not-exists GeForceNOW \
+      https://international.download.nvidia.com/GFNLinux/flatpak/geforcenow.flatpakrepo
+    flatpak install --user -y GeForceNOW com.nvidia.geforcenow; relance ;;
+  kali)      place 25; espace_kali kali-linux-default ;;
+  kali-tout) place 60; espace_kali kali-linux-everything ;;
+  kali-retirer)
+    read -rp "Supprimer l'espace Kali ? Tes fichiers de ~/Kali restent. [o/N] " r; [[ $r == [oOyY]* ]] || exit 1
+    distrobox rm --root --force kali; rm -f "$HOME/Kali/.pret" ;;
+  vpn)
+    dire "Installation de Proton VPN (dépôt officiel)"
+    base=https://repo.protonvpn.com/debian/dists/stable/main/binary-all
+    tmp=$(mktemp -d); trouve=
+    for v in 1.0.10 1.0.8; do
+      if wget -q -O "$tmp/proton.deb" "$base/protonvpn-stable-release_${v}_all.deb"; then trouve=1; break; fi
+    done
+    [ -n "$trouve" ] || { echo "Adresse changée : suis le guide sur https://protonvpn.com/support/official-linux-vpn-debian"; exit 1; }
+    sudo dpkg -i "$tmp/proton.deb"; rm -r "$tmp"
+    sudo apt-get update; sudo apt-get install -y proton-vpn-gnome-desktop
+    echo; echo "Ouvre Proton VPN dans le menu, crée ton compte, puis active le kill switch." ;;
+  tor)
+    dire "Installation du navigateur Tor"; flathub_systeme
+    sudo flatpak install -y flathub org.torproject.torbrowser-launcher; relance ;;
+  *) echo "Usage : volt-installer {maj|nvidia|steam|geforce|kali|kali-tout|kali-retirer|vpn|tor}"; exit 2 ;;
+esac

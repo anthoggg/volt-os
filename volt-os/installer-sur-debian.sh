@@ -1,0 +1,38 @@
+#!/bin/bash
+# Plan B, sans fabriquer d'ISO : transforme un Debian 13 (Xfce) déjà installé.
+#   sudo ./installer-sur-debian.sh
+set -euo pipefail
+. "$(dirname "$0")/commun.sh"
+[ "$(id -u)" = 0 ] || erreur "lance : sudo ./installer-sur-debian.sh"
+[ "$(codename)" = trixie ] || erreur "ce script est prévu pour Debian 13 (trixie) seulement"
+qui=${SUDO_USER:-}; [ -n "$qui" ] && [ "$qui" != root ] || erreur "lance-le depuis ta session normale, avec sudo"
+maison=$(getent passwd "$qui" | cut -d: -f6)
+
+titre "Sources de logiciels"
+s=/root/volt-sauvegarde-$(date +%Y%m%d-%H%M%S); mkdir -p "$s"
+cp -a /etc/apt/sources.list /etc/apt/sources.list.d "$s/" 2>/dev/null || true
+[ -s /etc/apt/sources.list ] && mv /etc/apt/sources.list /etc/apt/sources.list.avant-volt
+sources_debian /etc/apt/sources.list.d/debian.sources
+apt-get update
+
+titre "Installation des logiciels"
+filtrer_paquets > /tmp/paquets
+! grep '^INDISPENSABLE:' /tmp/paquets || erreur "un paquet indispensable n'existe pas"
+# L'installateur et le démarreur sont déjà réglés sur un système installé : on n'y touche pas
+grep -vE '^(calamares|grub-|shim-|efibootmgr)' /tmp/paquets > /tmp/paquets2
+xargs -a /tmp/paquets2 apt-get install -y
+
+titre "Bureau et réglages"
+tmp=$(mktemp -d); preparer_systeme "$tmp"
+rm -rf "$tmp/etc/calamares" "$tmp/etc/default/keyboard"
+# --no-overwrite-dir : ne change jamais les droits des dossiers existants comme / ou /etc
+tar -C "$tmp" -cf - . | tar -C / --no-overwrite-dir -xf -; rm -rf "$tmp"
+if [ -d "$maison/.config/xfce4" ]; then cp -a "$maison/.config/xfce4" "$s/xfce4-de-$qui"; rm -rf "$maison/.config/xfce4"; fi
+install -d -o "$qui" -g "$qui" "$maison/.config"
+cp -r /etc/skel/.config/xfce4 "$maison/.config/"; chown -R "$qui:$qui" "$maison/.config/xfce4"
+pkill -u "$qui" xfconfd || true
+p=$(mktemp); cp "$ICI/personnaliser.sh" "$p"
+sed -i -e "s/@NOM@/$NOM/g" -e "s/@VERSION@/$VERSION/g" "$p"; bash "$p"; rm -f "$p"
+update-grub || true
+titre "Terminé"
+echo "Redémarre le PC. Tes anciens réglages sont dans $s"

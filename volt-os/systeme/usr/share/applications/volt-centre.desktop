@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Centre @NOM@
+Comment=Installer Steam, GeForce NOW, Kali et le VPN
+Exec=volt-centre
+Icon=volt-centre
+Terminal=false
+Categories=System;
+StartupNotify=false

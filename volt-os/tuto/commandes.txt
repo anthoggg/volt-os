@@ -1,0 +1,250 @@
+# Format : commande ¦ explication ¦ exemple ¦ ce que fait l'exemple
+## Se repérer et se déplacer
+pwd ¦ Affiche le dossier où tu te trouves. ¦ pwd ¦ Répond par exemple /home/anthony
+ls ¦ Liste le contenu d'un dossier. -l donne les détails, -a montre les fichiers cachés, -h rend les tailles lisibles. ¦ ls -lah ¦ Liste tout, avec détails et tailles lisibles
+cd ¦ Change de dossier. « cd .. » remonte d'un cran, « cd » seul revient chez toi, « cd - » revient au dossier précédent. ¦ cd ~/Téléchargements ¦ Va dans tes téléchargements
+tree ¦ Affiche un dossier sous forme d'arbre. -L limite la profondeur. ¦ tree -L 2 ¦ Montre deux niveaux de dossiers
+file ¦ Dit de quel type est un fichier, sans se fier à son extension. ¦ file photo.jpg ¦ Confirme si c'est vraiment une image
+stat ¦ Donne la taille, les droits et les dates exactes d'un fichier. ¦ stat rapport.odt ¦ Montre quand il a été modifié
+du ¦ Mesure la place prise par des dossiers. ¦ du -sh * ¦ Taille de chaque élément du dossier actuel
+df ¦ Montre la place libre sur les disques. ¦ df -h ¦ Place utilisée et libre, en Go
+realpath ¦ Donne le chemin complet d'un fichier. ¦ realpath notes.txt ¦ Affiche /home/toi/notes.txt
+basename ¦ Garde seulement le nom d'un fichier dans un chemin. ¦ basename /home/toi/a.txt ¦ Répond a.txt
+dirname ¦ Garde seulement le dossier dans un chemin. ¦ dirname /home/toi/a.txt ¦ Répond /home/toi
+xdg-open ¦ Ouvre un fichier ou un site avec l'application habituelle, comme un double-clic. ¦ xdg-open facture.pdf ¦ Ouvre le PDF
+## Créer, copier, déplacer, supprimer
+mkdir ¦ Crée un dossier. -p crée aussi les dossiers parents manquants. ¦ mkdir -p projets/python ¦ Crée projets, puis python dedans
+touch ¦ Crée un fichier vide, ou met à jour la date d'un fichier existant. ¦ touch essai.txt ¦ Crée essai.txt
+cp ¦ Copie. -r est obligatoire pour un dossier, -i demande avant d'écraser. ¦ cp -r photos /media/toi/cle/ ¦ Copie le dossier photos sur une clé USB
+mv ¦ Déplace ou renomme. ¦ mv ancien.txt nouveau.txt ¦ Renomme le fichier
+rm ¦ Supprime définitivement, sans corbeille. -r pour un dossier, -i demande confirmation. ¦ rm -i brouillon.txt ¦ Supprime après confirmation
+rmdir ¦ Supprime un dossier, seulement s'il est vide. ¦ rmdir vieux ¦ Plus sûr que rm -r
+gio trash ¦ Envoie à la corbeille au lieu de détruire. ¦ gio trash brouillon.txt ¦ Tu pourras le récupérer
+ln ¦ Crée un lien. -s fait un raccourci (lien symbolique). ¦ ln -s ~/Documents/travail ~/Bureau/travail ¦ Met un raccourci sur le Bureau
+shred ¦ Écrase le contenu d'un fichier avant de le supprimer. Peu fiable sur un SSD : préfère le chiffrement du disque. ¦ shred -u secret.txt ¦ Écrase puis supprime
+truncate ¦ Vide un fichier ou lui donne une taille précise. ¦ truncate -s 0 journal.log ¦ Vide le fichier sans le supprimer
+## Lire et modifier du texte
+cat ¦ Affiche tout le contenu d'un fichier. ¦ cat notes.txt ¦ Affiche les notes
+less ¦ Lit un long fichier page par page. Espace pour avancer, / pour chercher, q pour quitter. ¦ less journal.log ¦ Lecture confortable
+head ¦ Affiche le début d'un fichier. ¦ head -n 20 journal.log ¦ Les 20 premières lignes
+tail ¦ Affiche la fin. -f suit le fichier en direct. ¦ tail -f journal.log ¦ Voit arriver les nouvelles lignes
+nano ¦ Éditeur de texte simple dans le terminal. Ctrl+O enregistre, Ctrl+X quitte. ¦ nano script.sh ¦ Ouvre ou crée script.sh
+vim ¦ Éditeur puissant mais déroutant au début. Pour sortir : Échap puis :q! ¦ vim fichier.txt ¦ Ouvre le fichier
+echo ¦ Affiche un texte ou une variable. ¦ echo "Bonjour $USER" ¦ Te dit bonjour
+printf ¦ Affiche un texte avec un format précis. ¦ printf "%.2f\n" 3.14159 ¦ Affiche 3,14 (deux décimales)
+wc ¦ Compte les lignes (-l), les mots (-w) ou les octets (-c). ¦ wc -l liste.txt ¦ Nombre de lignes
+sort ¦ Trie des lignes. -n par valeur numérique, -r à l'envers, -u sans doublons. ¦ sort -u noms.txt ¦ Trie et retire les doublons
+uniq ¦ Fusionne les lignes identiques qui se suivent. -c les compte. Trie toujours avant. ¦ sort noms.txt | uniq -c ¦ Compte chaque nom
+cut ¦ Garde certaines colonnes. -d est le séparateur, -f le numéro de colonne. ¦ cut -d';' -f1 clients.csv ¦ Première colonne du fichier CSV
+paste ¦ Colle deux fichiers côte à côte. ¦ paste noms.txt ages.txt ¦ Une ligne = un nom et un âge
+tr ¦ Remplace ou supprime des caractères. ¦ echo salut | tr a-z A-Z ¦ Affiche SALUT
+sed ¦ Cherche et remplace dans un texte. -i modifie le fichier lui-même. ¦ sed 's/chat/chien/g' texte.txt ¦ Affiche le texte avec « chien » partout
+awk ¦ Traite un texte colonne par colonne. ¦ df -h | awk '{print $1, $5}' ¦ Garde le disque et son pourcentage
+diff ¦ Montre les différences entre deux fichiers. -u donne un format lisible. ¦ diff -u v1.txt v2.txt ¦ Lignes ajoutées (+) et retirées (-)
+nl ¦ Affiche un fichier avec des numéros de ligne. ¦ nl script.sh ¦ Pratique pour repérer une erreur
+tac ¦ Comme cat, mais de la dernière ligne à la première. ¦ tac journal.log ¦ Le plus récent en premier
+rev ¦ Inverse chaque ligne. ¦ echo radar | rev ¦ Affiche radar
+column ¦ Aligne du texte en colonnes. ¦ column -t -s';' clients.csv ¦ Affiche un CSV bien aligné
+tee ¦ Affiche ET enregistre en même temps. ¦ ls | tee liste.txt ¦ Voit la liste et la garde dans un fichier
+split ¦ Découpe un gros fichier en morceaux. ¦ split -b 100M film.mkv part_ ¦ Morceaux de 100 Mo
+## Chercher
+grep ¦ Cherche un mot dans des fichiers. -i ignore les majuscules, -r fouille un dossier, -n donne la ligne. ¦ grep -rin "facture" ~/Documents ¦ Trouve « facture » dans tes documents texte
+find ¦ Cherche des fichiers par nom, taille ou date. ¦ find ~ -iname "*.pdf" -mtime -7 ¦ PDF modifiés depuis moins de 7 jours
+locate ¦ Cherche très vite grâce à un index. Lance « sudo updatedb » pour l'actualiser (paquet plocate). ¦ locate rapport.odt ¦ Réponse immédiate
+which ¦ Dit quel programme est lancé par une commande. ¦ which python3 ¦ Répond /usr/bin/python3
+whereis ¦ Trouve le programme et sa documentation. ¦ whereis nmap ¦ Emplacements connus
+type ¦ Dit si une commande est un programme, un alias ou une fonction. ¦ type ll ¦ Utile quand une commande surprend
+xargs ¦ Transforme une liste en arguments pour une autre commande. ¦ find . -name "*.tmp" -print0 | xargs -0 ls -l ¦ Détaille chaque fichier trouvé
+## Trouver de l'aide
+man ¦ Le manuel complet d'une commande. / pour chercher, q pour quitter. ¦ man cp ¦ Toutes les options de cp
+--help ¦ Ajouté à presque toutes les commandes, donne un résumé des options. ¦ ls --help ¦ Résumé rapide
+tuto ¦ Cherche dans ce guide depuis le terminal. ¦ tuto wifi ¦ Affiche tout ce qui parle du Wi-Fi
+tldr ¦ Exemples courts pour une commande (en anglais, paquet tealdeer). ¦ tldr tar ¦ Les usages les plus courants
+apropos ¦ Trouve une commande à partir d'un mot (souvent en anglais). ¦ apropos partition ¦ Commandes liées aux partitions
+whatis ¦ Une phrase pour dire à quoi sert une commande. ¦ whatis chmod ¦ Définition courte
+history ¦ Liste tes commandes précédentes. Ctrl+R permet d'y chercher. ¦ history | tail ¦ Les 10 dernières
+clear ¦ Nettoie l'écran. Raccourci : Ctrl+L. ¦ clear ¦ Écran vide
+alias ¦ Crée un raccourci de commande. À écrire dans ~/.bashrc pour le garder. ¦ alias maj='sudo apt update && sudo apt upgrade' ¦ Il suffit ensuite de taper maj
+compgen ¦ Liste absolument toutes les commandes présentes sur ton PC. ¦ compgen -c | sort -u | less ¦ La vraie liste complète
+## Droits et utilisateurs
+sudo ¦ Lance une commande en administrateur. Demande ton mot de passe, qui ne s'affiche pas quand tu le tapes. ¦ sudo apt update ¦ Autorise la mise à jour
+su ¦ Devient un autre utilisateur. ¦ su - marie ¦ Ouvre une session marie
+whoami ¦ Dit quel utilisateur tu es. ¦ whoami ¦ Ton nom d'utilisateur
+id ¦ Montre ton numéro d'utilisateur et tes groupes. ¦ id ¦ Vérifie que tu es dans le groupe sudo
+groups ¦ Liste tes groupes. ¦ groups ¦ Par exemple : toi sudo audio
+chmod ¦ Change les droits d'un fichier. r = lire, w = écrire, x = exécuter. ¦ chmod +x script.sh ¦ Rend le script exécutable
+chown ¦ Change le propriétaire. ¦ sudo chown -R toi:toi dossier/ ¦ Le dossier est à toi
+chgrp ¦ Change seulement le groupe. ¦ sudo chgrp famille photos/ ¦ Donne le dossier au groupe famille
+umask ¦ Droits retirés par défaut aux nouveaux fichiers. ¦ umask ¦ Affiche la valeur actuelle
+passwd ¦ Change ton mot de passe. ¦ passwd ¦ Demande l'ancien, puis le nouveau
+adduser ¦ Crée un utilisateur en posant les questions utiles. ¦ sudo adduser marie ¦ Crée le compte marie
+deluser ¦ Supprime un utilisateur. ¦ sudo deluser marie ¦ Le compte disparaît, ses fichiers restent
+usermod ¦ Modifie un compte. -aG ajoute à un groupe. N'oublie jamais le « a ». ¦ sudo usermod -aG sudo marie ¦ Donne les droits d'administrateur
+who ¦ Montre qui est connecté. ¦ who ¦ Sessions ouvertes
+last ¦ Historique des connexions (paquet wtmpdb sur Debian récent). ¦ last | head ¦ Dernières connexions
+## Installer et mettre à jour des logiciels
+apt update ¦ Actualise la liste des logiciels disponibles. À faire avant d'installer. ¦ sudo apt update ¦ Ne change rien à tes logiciels
+apt upgrade ¦ Installe les mises à jour disponibles. ¦ sudo apt upgrade ¦ Met tout à jour
+apt install ¦ Installe un logiciel. ¦ sudo apt install vlc ¦ Installe VLC
+apt remove ¦ Désinstalle en gardant les réglages. ¦ sudo apt remove vlc ¦ Retire VLC
+apt purge ¦ Désinstalle avec les réglages du système. ¦ sudo apt purge vlc ¦ Retire tout
+apt autoremove ¦ Retire les paquets devenus inutiles. ¦ sudo apt autoremove ¦ Libère de la place
+apt search ¦ Cherche un logiciel. ¦ apt search "lecteur vidéo" ¦ Liste des résultats
+apt show ¦ Décrit un logiciel avant de l'installer. ¦ apt show gimp ¦ Taille, version, description
+apt list ¦ Liste des paquets. ¦ apt list --installed | less ¦ Tout ce qui est installé
+dpkg -i ¦ Installe un fichier .deb. « sudo apt install ./fichier.deb » est préférable, car il ajoute ce qui manque. ¦ sudo apt install ./appli.deb ¦ Installe un .deb téléchargé
+dpkg -L ¦ Liste les fichiers installés par un paquet. ¦ dpkg -L nano ¦ Où nano a posé ses fichiers
+flatpak search ¦ Cherche une application sur Flathub. ¦ flatpak search discord ¦ Donne son identifiant
+flatpak install ¦ Installe une application Flatpak. ¦ flatpak install flathub com.discordapp.Discord ¦ Installe Discord
+flatpak update ¦ Met à jour les applications Flatpak. ¦ flatpak update ¦ Steam et les autres
+flatpak list ¦ Liste les applications Flatpak. ¦ flatpak list --app ¦ Sans les composants internes
+flatpak uninstall ¦ Désinstalle. --unused nettoie les restes. ¦ flatpak uninstall --unused ¦ Libère de la place
+## Programmes et mémoire
+ps ¦ Liste les programmes en cours. ¦ ps aux | grep firefox ¦ Trouve Firefox et son numéro (PID)
+top ¦ Gestionnaire des tâches en direct. q pour quitter. ¦ top ¦ Processeur et mémoire
+htop ¦ Version plus claire de top, utilisable à la souris. ¦ htop ¦ F9 pour arrêter un programme
+free ¦ Mémoire vive utilisée. Regarde la colonne « disponible ». ¦ free -h ¦ Mémoire en Go
+uptime ¦ Durée depuis l'allumage et charge du PC. ¦ uptime ¦ Trois nombres : charge sur 1, 5 et 15 minutes
+kill ¦ Demande à un programme de s'arrêter, avec son PID. -9 force l'arrêt. ¦ kill 4321 ¦ Arrêt propre du programme 4321
+killall ¦ Arrête un programme par son nom. ¦ killall firefox-esr ¦ Ferme Firefox
+pkill ¦ Comme killall, mais accepte un morceau de nom. ¦ pkill fire ¦ Arrête ce qui contient « fire »
+xkill ¦ Ferme de force la fenêtre sur laquelle tu cliques. ¦ xkill ¦ Clic droit pour annuler
+jobs ¦ Liste les tâches lancées depuis ce terminal. ¦ jobs ¦ Tâches en pause ou en arrière-plan
+bg ¦ Continue en arrière-plan une tâche mise en pause avec Ctrl+Z. ¦ bg ¦ Libère le terminal
+fg ¦ Ramène une tâche au premier plan. ¦ fg ¦ Reprend la dernière tâche
+nohup ¦ Laisse tourner une commande après la fermeture du terminal. ¦ nohup ./sauvegarde.sh & ¦ Continue sans toi
+nice ¦ Lance un programme avec une priorité basse. ¦ nice -n 15 ./calcul.sh ¦ Le PC reste fluide
+time ¦ Mesure la durée d'une commande. ¦ time ls -R / > /dev/null ¦ Donne le temps réel écoulé
+timeout ¦ Arrête une commande après un délai. ¦ timeout 10s ping debian.org ¦ Stoppe au bout de 10 secondes
+watch ¦ Relance une commande en boucle. ¦ watch -n 2 free -h ¦ Mémoire rafraîchie toutes les 2 secondes
+sleep ¦ Attend. ¦ sleep 5 && echo fini ¦ Attend 5 secondes
+## Connaître ton PC
+fastfetch ¦ Résumé joli de ton PC et de ton système. ¦ fastfetch ¦ Processeur, mémoire, version
+uname ¦ Version du noyau Linux. ¦ uname -r ¦ Par exemple 6.12…
+hostnamectl ¦ Nom du PC et version du système. ¦ sudo hostnamectl set-hostname monpc ¦ Renomme le PC
+lscpu ¦ Détails du processeur. ¦ lscpu ¦ Modèle et nombre de cœurs
+lsblk ¦ Liste les disques, partitions et clés USB. ¦ lsblk -f ¦ Avec le format de chacun
+lsusb ¦ Appareils branchés en USB. ¦ lsusb ¦ Souris, clé, webcam
+lspci ¦ Cartes internes. ¦ lspci | grep -iE "vga|3d|network" ¦ Carte graphique et carte Wi-Fi
+sensors ¦ Températures (paquet lm-sensors). ¦ sensors ¦ Température du processeur
+upower ¦ État de la batterie. ¦ upower -i $(upower -e | grep BAT) ¦ Charge et usure
+batterie ¦ Limite la charge de la batterie, pour la ménager si le PC reste branché. ¦ batterie 80 ¦ S'arrête à 80 %. « batterie 100 » annule
+nvidia-smi ¦ État de la carte NVIDIA : pilote, température, programmes qui l'utilisent. ¦ nvidia-smi ¦ Si elle répond, le pilote marche
+powerprofilesctl ¦ Mode du PC : performance, balanced ou power-saver. ¦ powerprofilesctl set performance ¦ À utiliser branché, pour jouer
+date ¦ Date et heure. ¦ date "+%d/%m/%Y %H:%M" ¦ 30/12/2026 19:42
+cal ¦ Calendrier (paquet ncal). ¦ cal 2027 ¦ Toute l'année
+timedatectl ¦ Règle l'heure et le fuseau. ¦ sudo timedatectl set-timezone Europe/Paris ¦ Heure française
+localectl ¦ Langue et clavier du système. ¦ localectl status ¦ Vérifie français et azerty
+setxkbmap ¦ Change le clavier tout de suite, pour la session. ¦ setxkbmap fr ¦ Dépannage si tu te retrouves en qwerty
+xrandr ¦ Écrans et résolutions. ¦ xrandr ¦ Liste les résolutions possibles
+env ¦ Liste les variables d'environnement. ¦ env | sort ¦ Réglages de la session
+export ¦ Crée une variable utilisable par les programmes lancés ensuite. ¦ export EDITOR=nano ¦ Nano devient l'éditeur par défaut
+## Démarrage, services et journaux
+systemctl status ¦ État d'un service. ¦ systemctl status NetworkManager ¦ Le réseau tourne-t-il ?
+systemctl start ¦ Démarre un service maintenant. stop l'arrête, restart le relance. ¦ sudo systemctl restart NetworkManager ¦ Répare souvent un Wi-Fi bloqué
+systemctl enable ¦ Démarre un service à chaque allumage. disable fait l'inverse. ¦ sudo systemctl disable bluetooth ¦ Plus de Bluetooth au démarrage
+systemd-analyze ¦ Temps de démarrage. ¦ systemd-analyze blame ¦ Ce qui ralentit l'allumage
+journalctl ¦ Journal du système. ¦ journalctl -p err -b ¦ Erreurs depuis l'allumage
+dmesg ¦ Messages du matériel. ¦ sudo dmesg | tail ¦ Juste après avoir branché un appareil
+crontab ¦ Programme une commande à heure fixe. ¦ crontab -e ¦ Ouvre ta liste de tâches planifiées
+reboot ¦ Redémarre. ¦ sudo reboot ¦ Enregistre ton travail avant
+poweroff ¦ Éteint le PC. ¦ sudo poweroff ¦ Extinction immédiate
+shutdown ¦ Éteint à une heure donnée. -c annule. ¦ sudo shutdown +30 ¦ Extinction dans 30 minutes
+## Disques et clés USB
+mount ¦ Rend un disque accessible dans un dossier. En général, le bureau le fait tout seul. ¦ sudo mount /dev/sdb1 /mnt ¦ Le disque apparaît dans /mnt
+umount ¦ Détache un disque avant de le débrancher. ¦ sudo umount /mnt ¦ Évite de perdre des données
+blkid ¦ Identifiants et formats des partitions. ¦ sudo blkid ¦ Liste des UUID
+sync ¦ Attend que tout soit bien écrit sur les disques. ¦ sync ¦ À faire avant de retirer une clé
+fdisk ¦ Affiche ou modifie les partitions. Avec -l, il ne fait qu'afficher. ¦ sudo fdisk -l ¦ Sans danger
+gparted ¦ Outil graphique pour les partitions. ¦ sudo gparted ¦ Plus simple que fdisk
+mkfs ¦ Formate une partition. TOUT est effacé : vérifie deux fois le nom du disque avec lsblk. ¦ sudo mkfs.exfat /dev/sdX1 ¦ Remplace sdX1 par ta clé
+fsck ¦ Répare une partition non montée. ¦ sudo fsck /dev/sdX1 ¦ Jamais sur un disque en cours d'utilisation
+dd ¦ Copie brute d'un disque. Une erreur de cible (of=) efface le mauvais disque. ¦ sudo dd if=image.iso of=/dev/sdX bs=4M status=progress ¦ Crée une clé USB démarrable
+## Archives
+tar -czf ¦ Crée une archive compressée. ¦ tar -czf sauvegarde.tar.gz Documents/ ¦ Archive tout le dossier
+tar -xf ¦ Extrait une archive tar, quel que soit son type. ¦ tar -xf sauvegarde.tar.gz ¦ Extrait ici
+tar -tf ¦ Regarde le contenu sans extraire. ¦ tar -tf sauvegarde.tar.gz ¦ Liste des fichiers
+zip ¦ Crée une archive .zip, lisible sous Windows. ¦ zip -r photos.zip photos/ ¦ Archive le dossier
+unzip ¦ Extrait un .zip. ¦ unzip photos.zip -d dossier/ ¦ Extrait dans « dossier »
+7z ¦ Gère .7z, .rar et bien d'autres. ¦ 7z x archive.7z ¦ Extrait avec les dossiers
+gzip ¦ Compresse un seul fichier. gunzip fait l'inverse. ¦ gzip journal.log ¦ Donne journal.log.gz
+## Réseau et Wi-Fi
+nmcli device wifi list ¦ Liste les réseaux Wi-Fi autour de toi. ¦ nmcli device wifi list ¦ Nom, force du signal, sécurité
+nmcli device wifi connect ¦ Se connecte au Wi-Fi. --ask demande le mot de passe sans l'afficher. ¦ nmcli --ask device wifi connect "MaBox" ¦ Connexion en une ligne
+nmcli radio wifi ¦ Allume (on) ou coupe (off) le Wi-Fi. ¦ nmcli radio wifi on ¦ Rallume le Wi-Fi
+nmtui ¦ Réglages réseau avec un menu au clavier. ¦ nmtui ¦ Pratique si l'icône Wi-Fi a disparu
+rfkill ¦ Voit si le Wi-Fi ou le Bluetooth est bloqué. ¦ rfkill list ¦ « Soft blocked: yes » = bloqué
+ip a ¦ Tes adresses réseau. ¦ ip -br a ¦ Version courte et lisible
+ip route ¦ Le chemin vers Internet. ¦ ip route ¦ « default via » = adresse de ta box
+ping ¦ Teste si une machine répond. Ctrl+C pour arrêter. ¦ ping -c 4 debian.org ¦ 4 essais
+traceroute ¦ Montre les étapes jusqu'à un site. ¦ traceroute debian.org ¦ Où ça ralentit
+dig ¦ Interroge le DNS (paquet bind9-dnsutils). ¦ dig +short debian.org ¦ Adresses IP du site
+ss ¦ Connexions et ports ouverts sur ton PC. ¦ ss -tulpn ¦ Programmes qui écoutent
+curl ¦ Récupère une page ou un fichier. ¦ curl -I https://www.debian.org ¦ Seulement les en-têtes
+wget ¦ Télécharge un fichier. -c reprend un téléchargement coupé. ¦ wget -c https://exemple.fr/fichier.zip ¦ Télécharge ici
+ssh ¦ Prend la main sur un autre PC Linux à toi, par le réseau. ¦ ssh toi@192.168.1.20 ¦ Ouvre un terminal à distance
+scp ¦ Copie des fichiers par SSH. ¦ scp photo.jpg toi@192.168.1.20: ¦ Envoie la photo
+rsync ¦ Synchronise deux dossiers, idéal pour les sauvegardes. -n simule sans rien faire. ¦ rsync -avh Documents/ /media/toi/cle/Documents/ ¦ Copie seulement ce qui a changé
+whois ¦ À qui appartient un nom de domaine. ¦ whois debian.org ¦ Informations publiques
+## Sécurité
+ufw status ¦ État du pare-feu. ¦ sudo ufw status verbose ¦ Doit répondre « Status: active »
+ufw allow ¦ Ouvre un port. ¦ sudo ufw allow 22/tcp ¦ Autorise SSH vers ton PC
+ufw delete ¦ Retire une règle. ¦ sudo ufw delete allow 22/tcp ¦ Referme le port
+sha256sum ¦ Empreinte d'un fichier, pour vérifier un téléchargement. ¦ sha256sum image.iso ¦ À comparer avec celle du site
+gpg -c ¦ Chiffre un fichier avec un mot de passe. ¦ gpg -c secret.txt ¦ Crée secret.txt.gpg
+gpg -d ¦ Déchiffre. ¦ gpg -d secret.txt.gpg ¦ Affiche le contenu
+ssh-keygen ¦ Crée une clé SSH, plus sûre qu'un mot de passe. ¦ ssh-keygen -t ed25519 ¦ Garde secrète la clé sans .pub
+mokutil ¦ État du Secure Boot. ¦ mokutil --sb-state ¦ enabled ou disabled
+unattended-upgrade ¦ Mises à jour de sécurité automatiques. ¦ sudo unattended-upgrade --dry-run ¦ Simule sans installer
+## Enchaîner des commandes
+| ¦ Envoie le résultat d'une commande dans la suivante. ¦ ls -l | less ¦ Lit une longue liste page par page
+> ¦ Écrit le résultat dans un fichier, en ÉCRASANT son contenu. ¦ ls > liste.txt ¦ Crée liste.txt
+>> ¦ Ajoute à la fin d'un fichier. ¦ date >> journal.txt ¦ Garde l'ancien contenu
+2> ¦ Envoie les erreurs ailleurs. ¦ find / -name x 2>/dev/null ¦ Cache les erreurs
+&& ¦ Lance la suite seulement si ça a réussi. ¦ sudo apt update && sudo apt upgrade ¦ Pas de mise à jour si la première échoue
+|| ¦ Lance la suite seulement si ça a échoué. ¦ ping -c1 debian.org || echo "Pas d'Internet" ¦ Affiche un message en cas d'échec
+; ¦ Lance la suite dans tous les cas. ¦ date ; uptime ¦ Les deux, l'une après l'autre
+& ¦ Lance en arrière-plan. ¦ firefox-esr & ¦ Garde le terminal libre
+$( ) ¦ Insère le résultat d'une commande dans une autre. ¦ echo "Nous sommes le $(date +%d/%m)" ¦ Remplace par la date
+* ¦ Remplace n'importe quels caractères. ¦ ls *.jpg ¦ Toutes les images jpg
+? ¦ Remplace un seul caractère. ¦ ls photo?.jpg ¦ photo1.jpg, photo2.jpg…
+~ ¦ Raccourci vers ton dossier personnel. ¦ ls ~/Documents ¦ Tes documents
+!! ¦ Répète la dernière commande. ¦ sudo !! ¦ La relance en administrateur
+Tab ¦ Complète tout seul le nom d'un fichier ou d'une commande. ¦ cd Docu[Tab] ¦ Devient cd Documents/
+Ctrl+C ¦ Arrête la commande en cours. ¦ Ctrl+C ¦ À retenir en premier
+Ctrl+Maj+C ¦ Copie dans le terminal. Ctrl+Maj+V pour coller. ¦ Ctrl+Maj+V ¦ Ctrl+C seul arrête la commande
+## Écrire ses scripts
+#!/bin/bash ¦ Première ligne d'un script : dit que c'est du bash. ¦ nano bonjour.sh ¦ Écris cette ligne tout en haut
+bash ¦ Lance un script. ¦ bash bonjour.sh ¦ Sans avoir à le rendre exécutable
+./script ¦ Lance un script exécutable du dossier actuel. ¦ chmod +x bonjour.sh && ./bonjour.sh ¦ Rend exécutable, puis lance
+read ¦ Pose une question et garde la réponse. ¦ read -p "Ton nom : " nom ¦ La réponse est dans $nom
+if ¦ Fait quelque chose si une condition est vraie. ¦ if [ -f notes.txt ]; then echo "Il existe"; fi ¦ Teste si un fichier existe
+for ¦ Répète pour chaque élément. ¦ for f in *.jpg; do echo "$f"; done ¦ Affiche chaque image
+while ¦ Répète tant que c'est vrai. ¦ while true; do date; sleep 1; done ¦ Une horloge (Ctrl+C pour arrêter)
+python3 ¦ Lance Python, ou un programme Python. ¦ python3 jeu.py ¦ Lance ton programme
+python3 -m venv ¦ Crée un espace pour les modules d'un projet Python. ¦ python3 -m venv env && source env/bin/activate ¦ À faire avant pip install
+## Git et GitHub
+git clone ¦ Copie un projet GitHub sur ton PC, avec tout son historique. ¦ git clone https://github.com/utilisateur/projet ¦ Crée le dossier « projet »
+git config ¦ Dit à Git qui tu es. À faire une seule fois. ¦ git config --global user.name "Ton pseudo" ¦ Pareil pour user.email
+git init ¦ Transforme un dossier en projet Git. ¦ git init -b main ¦ À faire dans le dossier de ton projet
+git status ¦ Montre ce qui a changé et ce qui sera enregistré. La commande à taper en cas de doute. ¦ git status ¦ Ne modifie rien
+git add ¦ Choisit les fichiers à enregistrer. Le point veut dire « tout le dossier ». ¦ git add jeu.py ¦ Prépare jeu.py
+git commit ¦ Enregistre une étape, avec une phrase qui dit ce que tu as fait. ¦ git commit -m "Ajoute le score" ¦ Un point de retour en cas d'erreur
+git push ¦ Envoie tes étapes sur GitHub. ¦ git push -u origin main ¦ Ensuite, « git push » suffit
+git pull ¦ Récupère les nouveautés depuis GitHub. ¦ git pull ¦ À faire avant de commencer à travailler
+git log ¦ Historique des étapes. q pour quitter. ¦ git log --oneline ¦ Une ligne par étape
+git diff ¦ Montre les lignes modifiées, pas encore enregistrées. ¦ git diff ¦ Vert = ajouté, rouge = retiré
+git restore ¦ Annule tes modifications d'un fichier. Elles sont perdues. ¦ git restore jeu.py ¦ Revient à la dernière étape
+git restore --staged ¦ Retire un fichier de la prochaine étape, sans toucher à son contenu. ¦ git restore --staged jeu.py ¦ Annule un « git add »
+git revert ¦ Annule une étape déjà envoyée, proprement. ¦ git revert a1b2c3d ¦ Le code vient de « git log --oneline »
+git switch ¦ Change de branche. -c en crée une nouvelle. ¦ git switch -c essai ¦ Tu testes sans abîmer « main »
+git branch ¦ Liste les branches. ¦ git branch ¦ L'étoile montre où tu es
+git merge ¦ Ajoute le travail d'une autre branche à la tienne. ¦ git merge essai ¦ Depuis « main », récupère « essai »
+git stash ¦ Met tes modifications de côté. « git stash pop » les ramène. ¦ git stash ¦ Pratique avant de changer de branche
+git remote ¦ Montre à quel dépôt GitHub ton dossier est relié. ¦ git remote -v ¦ Affiche l'adresse
+.gitignore ¦ Fichier texte qui liste ce que Git doit ignorer. ¦ echo "env/" >> .gitignore ¦ N'envoie pas le dossier env
+gh auth login ¦ Relie ton PC à ton compte GitHub, en passant par le navigateur. ¦ gh auth login ¦ Choisis GitHub.com, HTTPS, puis « Login with a web browser »
+gh repo create ¦ Crée un dépôt sur GitHub depuis ton dossier. ¦ gh repo create mon-jeu --private --source=. --push ¦ Crée un dépôt privé et envoie tout
+gh repo clone ¦ Copie un de tes dépôts, même privé. ¦ gh repo clone mon-jeu ¦ Pas besoin de l'adresse complète
+gh run watch ¦ Suit une fabrication automatique (Actions) en direct. ¦ gh run watch ¦ Par exemple celle de ton ISO
+gh run download ¦ Télécharge ce qu'une fabrication a produit. ¦ gh run download -n iso ¦ Récupère ton ISO sans le navigateur

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Demande du mot de passe administrateur
+Exec=/usr/local/lib/volt/agent-polkit
+OnlyShowIn=XFCE;
+NoDisplay=true

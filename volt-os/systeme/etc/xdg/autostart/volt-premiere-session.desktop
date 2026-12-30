@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Premier démarrage
+Exec=/usr/local/lib/volt/premiere-session
+OnlyShowIn=XFCE;
+NoDisplay=true

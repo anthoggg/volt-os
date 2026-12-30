@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Cherche dans le guide @NOM@ depuis le terminal.  Exemples : tuto wifi / tuto nmap / tuto"""
+import json, os, re, subprocess, sys, unicodedata
+
+DOSSIER = os.environ.get("TUTO_DOSSIER", "/usr/share/volt/tuto")
+
+def simple(t):
+    t = unicodedata.normalize("NFD", t.lower().replace("-", ""))
+    return "".join(c for c in t if not unicodedata.combining(c))
+
+def racine(m):
+    # « copier » doit trouver « copie », « supprimer » trouver « supprime »
+    return re.sub(r"(er|ir|re)$", "", m) if len(m) >= 5 else m
+
+def nu(html):
+    t = re.sub(r"</p>|</li>", "\n", html)
+    t = re.sub(r"<[^>]+>", "", t)
+    return t.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&").strip()
+
+def main():
+    d = json.load(open(os.path.join(DOSSIER, "tuto.json"), encoding="utf-8"))
+    mots = [simple(m) for m in sys.argv[1:]]
+    if not mots or mots[0] in ("h", "help"):
+        page = os.path.join(DOSSIER, "tuto.html")
+        print("Usage : tuto MOT       (exemples : tuto wifi, tuto copier, tuto nmap)")
+        print("        tuto --tout    (tout afficher)")
+        if not sys.argv[1:] and os.environ.get("DISPLAY"):
+            print("J'ouvre aussi le guide complet dans le navigateur.")
+            subprocess.Popen(["xdg-open", page], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return
+    tout = mots == ["tout"]
+    coul = sys.stdout.isatty()
+    v, g, f = ("\033[1;36m", "\033[2m", "\033[0m") if coul else ("", "", "")
+
+    def score(nom, reste):
+        if tout: return 1
+        n, r = simple(nom), simple(reste)
+        rac = [racine(m) for m in mots]
+        if not all(m in n or m in r for m in rac): return 0
+        return 3 if n in mots or n.split()[0] in mots else 2 if all(m in n for m in rac) else 1
+
+    res = []
+    for c in d["commandes"]:
+        s = score(c["n"], " ".join((c["d"], c["e"], c["f"])))
+        if s: res.append((s, f"{v}{c['n']}{f}  {g}({c['s']}){f}\n  {c['d']}\n  Exemple : {c['e']}\n            {c['f']}\n"))
+    for c in d["kali"]:
+        s = score(c["n"], " ".join((c["d"], c["c"])))
+        if s: res.append((s, f"{v}{c['n']}{f}  {g}(outil Kali, {c['s']}){f}\n  {c['d']}\n  Dans Kali : {c['e']}\n  {c['c']}\n"))
+    for gd in d["guides"]:
+        for b in gd["blocs"]:
+            t = nu(b.get("html", "")) + "\n".join("- " + nu(x) for x in b.get("liste", []))
+            t += "\n".join("- " + " : ".join(nu(x) for x in l) for l in b.get("table", [])[1:])
+            s = score(b["t"], t)
+            if s: res.append((s, f"{v}Guide : {b['t']}{f}\n  " + t.strip().replace("\n", "\n  ") + "\n"))
+    res.sort(key=lambda x: -x[0])
+    if not res:
+        print(f"Rien pour « {' '.join(sys.argv[1:])} ». Essaie un seul mot, ou : apropos {sys.argv[1]}")
+        sys.exit(1)
+    limite = len(res) if tout else 12
+    print("\n".join(t for _, t in res[:limite]))
+    if len(res) > limite:
+        print(f"… et {len(res) - limite} autres résultats. Ajoute un mot pour préciser.")
+
+try:
+    main()
+except BrokenPipeError:
+    sys.stderr.close()

@@ -1,0 +1,20 @@
+{
+  "policies": {
+    "RequestedLocales": ["fr"],
+    "HttpsOnlyMode": "enabled",
+    "DisableTelemetry": true,
+    "DisableFirefoxStudies": true,
+    "DisablePocket": true,
+    "OfferToSaveLogins": false,
+    "EnableTrackingProtection": {
+      "Value": true, "Locked": false, "Cryptomining": true, "Fingerprinting": true, "EmailTracking": true
+    },
+    "FirefoxHome": { "SponsoredTopSites": false, "SponsoredPocket": false, "SponsoredStories": false },
+    "FirefoxSuggest": { "SponsoredSuggestions": false, "ImproveSuggest": false },
+    "UserMessaging": { "ExtensionRecommendations": false, "FeatureRecommendations": false },
+    "Preferences": {
+      "browser.contentblocking.category": { "Value": "strict", "Status": "default" },
+      "privacy.globalprivacycontrol.enabled": { "Value": true, "Status": "default" }
+    }
+  }
+}

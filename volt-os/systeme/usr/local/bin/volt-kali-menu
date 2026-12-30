@@ -1,0 +1,8 @@
+#!/bin/bash
+# Liste des outils Kali, classés, avec leur rôle.
+L=/usr/share/volt/tuto/kali.tsv
+mapfile -t cases < <(awk -F'\t' '{print $2; print $1; print $3}' "$L")
+choix=$(zenity --list --title="Outils Kali" --width=980 --height=640 \
+  --text="Choisis un outil pour lire sa fiche et ouvrir Kali. Seulement sur ton matériel, ou avec un accord écrit." \
+  --column="Outil" --column="Catégorie" --column="À quoi il sert" "${cases[@]}" 2>/dev/null) || exit 0
+[ -n "$choix" ] && exec xfce4-terminal --title="Kali : $choix" -x /usr/local/lib/volt/fiche-kali "$choix"

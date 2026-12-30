@@ -1,0 +1,68 @@
+Découvrir un réseau	nmap	Trouve les appareils d'un réseau et les services qu'ils ouvrent.	nmap -sn 192.168.1.0/24	Commence par ton propre réseau : tu verras ta box, ton téléphone, ta console. Ensuite « nmap -sV adresse » montre les services d'un de tes appareils.	nmap	1
+Découvrir un réseau	zenmap	Le même que nmap, avec des fenêtres et des boutons.	zenmap	Choisis le profil « Ping scan » pour débuter.	zenmap	1
+Découvrir un réseau	netdiscover	Liste les appareils de ton réseau local.	sudo netdiscover -r 192.168.1.0/24	Utile pour repérer un appareil inconnu sur ta box.	netdiscover	1
+Découvrir un réseau	arp-scan	Liste rapide des appareils et de leur fabricant.	sudo arp-scan --localnet	Très rapide sur un réseau domestique.	arp-scan	1
+Découvrir un réseau	fping	Teste si plusieurs adresses répondent.	fping -ag 192.168.1.0/24	Un ping en série.	fping	1
+Découvrir un réseau	dnsrecon	Relève les informations DNS publiques d'un domaine.	dnsrecon -h	À essayer sur un nom de domaine que tu possèdes.	dnsrecon	2
+Découvrir un réseau	theharvester	Rassemble ce qui est public sur un domaine (adresses, sous-domaines).	theHarvester -h	Sert à voir ce que ton entreprise ou ton site laisse visible.	theharvester	2
+Découvrir un réseau	recon-ng	Organise la recherche d'informations publiques en modules.	recon-ng	Tape « help » une fois dedans.	recon-ng	2
+Découvrir un réseau	maltego	Dessine les liens entre des informations publiques.	maltego	Demande un compte gratuit au premier lancement.	maltego	2
+Découvrir un réseau	dmitry	Petit outil de collecte d'informations sur un domaine.	dmitry	Lancé seul, il affiche ses options.	dmitry	1
+Écouter et comprendre le trafic	wireshark	Montre tout ce qui passe par ta carte réseau.	wireshark	Choisis ta carte, lance la capture, puis filtre avec « dns » ou « http ». Le meilleur outil pour comprendre Internet.	wireshark	1
+Écouter et comprendre le trafic	tcpdump	Capture le trafic depuis le terminal.	sudo tcpdump -i any -c 20	S'arrête après 20 paquets.	tcpdump	2
+Écouter et comprendre le trafic	tshark	Wireshark en ligne de commande.	tshark -D	Liste les cartes utilisables.	wireshark	2
+Écouter et comprendre le trafic	mitmproxy	Regarde et modifie le trafic web de tes propres applications.	mitmproxy	Très utile pour déboguer une application que tu écris.	mitmproxy	2
+Écouter et comprendre le trafic	ettercap	Étudie les attaques d'interception sur un réseau local.	ettercap --help	Peut couper le réseau : seulement dans un labo isolé.	ettercap	3
+Écouter et comprendre le trafic	bettercap	Analyse complète des réseaux Ethernet, Wi-Fi et Bluetooth.	bettercap -h	Seulement dans un labo isolé.	bettercap	3
+Écouter et comprendre le trafic	responder	Montre les faiblesses des anciens protocoles Windows en réseau.	responder -h	Outil d'audit d'entreprise, uniquement avec un accord écrit.	responder	3
+Tester un site web	whatweb	Reconnaît les technologies d'un site.	whatweb http://127.0.0.1:3000	Cette adresse est le site d'entraînement de l'atelier 4.	whatweb	1
+Tester un site web	zaproxy	Analyse un site et explique ses failles, avec un rapport clair.	zaproxy	Le plus simple pour débuter dans la sécurité web. À lancer sur ton propre site.	zaproxy	1
+Tester un site web	burpsuite	Se place entre ton navigateur et un site pour étudier les échanges.	burpsuite	Onglet Proxy, puis « Open browser ». La version gratuite suffit pour apprendre.	burpsuite	2
+Tester un site web	nikto	Cherche les erreurs de configuration connues d'un serveur web.	nikto -h http://127.0.0.1:3000	Bruyant et visible dans les journaux du serveur.	nikto	1
+Tester un site web	wpscan	Vérifie la sécurité d'un site WordPress.	wpscan --help	À utiliser sur ton WordPress pour trouver les extensions à mettre à jour.	wpscan	2
+Tester un site web	gobuster	Cherche les pages non liées d'un site.	gobuster --help	Aide à vérifier que ton site n'expose pas de dossier oublié.	gobuster	2
+Tester un site web	dirb	Même idée que gobuster, plus ancien et plus simple.	dirb	Lancé seul, il affiche ses options.	dirb	2
+Tester un site web	ffuf	Teste très vite de nombreuses adresses d'un site.	ffuf -h	Limite la vitesse pour ne pas saturer ton serveur.	ffuf	2
+Tester un site web	sslscan	Vérifie la qualité du chiffrement HTTPS d'un serveur.	sslscan --help	Très utile pour contrôler ton propre serveur.	sslscan	1
+Tester un site web	sqlmap	Détecte les failles d'injection SQL.	sqlmap -hh	Apprends d'abord ce qu'est une injection SQL sur le site d'entraînement DVWA.	sqlmap	3
+Tester un site web	commix	Détecte les failles d'injection de commandes.	commix --help	Même règle : site d'entraînement seulement.	commix	3
+Chercher des vulnérabilités	gvm	Greenbone (ex-OpenVAS) : scanner complet avec rapports.	gvm-start	Lourd : réglage long et beaucoup de mémoire. Il a besoin de services système, donc une machine virtuelle Kali lui convient mieux.	gvm	3
+Chercher des vulnérabilités	lynis	Audite la sécurité de ton propre Linux et donne des conseils.	sudo lynis audit system	Installe-le aussi sur ton système principal (sudo apt install lynis) pour l'auditer lui.	lynis	1
+Chercher des vulnérabilités	nuclei	Vérifie des milliers de failles connues à partir de modèles.	nuclei -h	Sur tes propres serveurs.	nuclei	2
+Chercher des vulnérabilités	searchsploit	Cherche dans une base publique de failles, hors ligne.	searchsploit --help	Sert à savoir si une version de logiciel est connue comme vulnérable.	exploitdb	2
+Mots de passe	john	Mesure la solidité de mots de passe à partir de leur empreinte.	john --test=5 --format=raw-md5	Voir l'atelier 3 pour tester tes propres mots de passe.	john	2
+Mots de passe	hashcat	Même but que john, en utilisant la carte graphique.	hashcat -I	Affiche si ta carte graphique est reconnue.	hashcat	2
+Mots de passe	hash-identifier	Devine le type d'une empreinte.	hash-identifier	Colle une empreinte pour connaître son type probable.	hash-identifier	1
+Mots de passe	wordlists	Listes de mots de passe déjà connus des pirates.	ls -lh /usr/share/wordlists/	Si ton mot de passe est dedans, change-le partout.	wordlists	1
+Mots de passe	crunch	Fabrique une liste de mots selon un modèle.	man crunch	Peut remplir le disque très vite.	crunch	2
+Mots de passe	hydra	Teste la résistance d'une page de connexion.	hydra -h	Sert à vérifier que ton serveur bloque les essais répétés. Interdit ailleurs que chez toi.	hydra	3
+Mots de passe	medusa	Même rôle que hydra.	medusa -h	Mêmes règles.	medusa	3
+Wi-Fi, Bluetooth et radio	kismet	Liste les réseaux et appareils sans fil autour de toi, sans s'y connecter.	kismet	S'ouvre dans le navigateur. Demande une carte Wi-Fi compatible « mode moniteur ».	kismet	2
+Wi-Fi, Bluetooth et radio	aircrack-ng	Suite d'audit du Wi-Fi.	aircrack-ng --help	Uniquement sur ta box. Pour te protéger : WPA2 ou WPA3 et un mot de passe long.	aircrack-ng	3
+Wi-Fi, Bluetooth et radio	airmon-ng	Montre tes cartes Wi-Fi et gère le mode moniteur.	sudo airmon-ng	Sans option, il ne fait qu'afficher les cartes.	aircrack-ng	2
+Wi-Fi, Bluetooth et radio	wifite	Automatise l'audit Wi-Fi.	wifite --help	Uniquement sur ta box. Comprends d'abord aircrack-ng.	wifite	3
+Wi-Fi, Bluetooth et radio	reaver	Vérifie si le WPS d'une box est vulnérable.	reaver -h	Le plus simple : désactive le WPS dans les réglages de ta box.	reaver	3
+Wi-Fi, Bluetooth et radio	bluetoothctl	Gère et observe les appareils Bluetooth.	bluetoothctl show	État de ta carte Bluetooth.	bluez	1
+Wi-Fi, Bluetooth et radio	gqrx	Écoute les ondes radio avec une clé SDR.	gqrx	Il faut une clé RTL-SDR (environ 30 €).	gqrx-sdr	2
+Exploitation (laboratoire seulement)	msfconsole	Metasploit : la plateforme de référence des tests d'intrusion.	msfconsole -q	Commandes utiles pour explorer : help, search, info. À pratiquer sur la machine d'entraînement Metasploitable.	metasploit-framework	3
+Exploitation (laboratoire seulement)	armitage	Interface graphique pour Metasploit.	armitage	Même règle.	armitage	3
+Exploitation (laboratoire seulement)	beef-xss	Démontre ce qu'une faille web permet contre un navigateur.	beef-xss	Seulement contre ton propre navigateur.	beef-xss	3
+Exploitation (laboratoire seulement)	setoolkit	Simule des attaques par tromperie pour former des employés.	sudo setoolkit	Piéger quelqu'un sans accord écrit de son entreprise est un délit.	set	3
+Exploitation (laboratoire seulement)	netexec	Audite les réseaux Windows d'entreprise.	netexec --help	Audit d'entreprise avec accord écrit.	netexec	3
+Exploitation (laboratoire seulement)	evil-winrm	Terminal distant pour serveurs Windows, utilisé en audit.	evil-winrm --help	Dans ton labo Windows.	evil-winrm	3
+Exploitation (laboratoire seulement)	mimikatz	Montre comment Windows garde ses mots de passe en mémoire.	ls /usr/share/windows-resources/mimikatz	Outil pour Windows, bloqué par les antivirus. À étudier en labo.	mimikatz	3
+Exploitation (laboratoire seulement)	netcat	Envoie et reçoit des données sur le réseau.	nc -h	Pour essayer : « nc -l -p 5000 » dans un terminal, « nc 127.0.0.1 5000 » dans un autre, puis écris.	netcat	2
+Retrouver des fichiers et enquêter	autopsy	Analyse un disque : fichiers effacés, historique, dates.	autopsy	Travaille toujours sur une copie du disque, jamais sur l'original.	autopsy	2
+Retrouver des fichiers et enquêter	testdisk	Récupère une partition perdue.	sudo testdisk	Très utile au quotidien. Marche aussi sur ton système principal.	testdisk	2
+Retrouver des fichiers et enquêter	photorec	Récupère des photos et documents effacés.	sudo photorec	Enregistre les fichiers retrouvés sur un AUTRE disque.	testdisk	1
+Retrouver des fichiers et enquêter	foremost	Récupère des fichiers d'après leur contenu.	foremost -h	Complément de photorec.	foremost	2
+Retrouver des fichiers et enquêter	exiftool	Lit et efface les informations cachées d'une photo (lieu, appareil, date).	exiftool photo.jpg	« exiftool -all= photo.jpg » les efface avant de publier.	libimage-exiftool-perl	1
+Retrouver des fichiers et enquêter	binwalk	Cherche des fichiers cachés dans un autre fichier.	binwalk fichier.bin	Pour étudier le logiciel interne d'un appareil.	binwalk	2
+Retrouver des fichiers et enquêter	steghide	Cache un message dans une image, ou le retrouve.	steghide --help	Amusant pour débuter.	steghide	1
+Comprendre des programmes	ghidra	Transforme un programme en code lisible.	ghidra	Gratuit et très complet. Commence par un petit programme que tu as écrit.	ghidra	3
+Comprendre des programmes	radare2	Analyse des programmes depuis le terminal.	r2 -h	Plus difficile que Ghidra.	radare2	3
+Comprendre des programmes	gdb	Exécute un programme pas à pas pour trouver une erreur.	gdb --help	Indispensable si tu apprends le langage C.	gdb	2
+Comprendre des programmes	strings	Affiche les textes contenus dans un programme.	strings /bin/ls | head	Premier réflexe devant un fichier inconnu.	binutils	1
+Comprendre des programmes	jadx	Lit le code d'une application Android.	jadx-gui	Essaie avec une application à toi.	jadx	2
+Écrire un rapport	cherrytree	Carnet de notes en arbre, avec captures d'écran.	cherrytree	Note tout ce que tu fais : commande, date, résultat.	cherrytree	1
+Écrire un rapport	cutycapt	Prend une capture d'une page web.	cutycapt --help	Pour illustrer un rapport.	cutycapt	1

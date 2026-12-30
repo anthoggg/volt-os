@@ -1,0 +1,26 @@
+name: Fabriquer mon ISO
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v6
+      - run: if ls *.zip >/dev/null 2>&1; then unzip -qo *.zip; fi && bash volt-os/github.sh iso
+      - uses: actions/upload-artifact@v7
+        with:
+          name: iso
+          path: volt-os/sortie/*.iso*
+          compression-level: 0
+          if-no-files-found: error
+      - run: bash volt-os/github.sh photos
+        continue-on-error: true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: photos-et-journal
+          path: |
+            volt-os/sortie/photos
+            volt-os/sortie/journal.txt

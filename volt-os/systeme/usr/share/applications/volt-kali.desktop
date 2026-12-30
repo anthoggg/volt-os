@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Outils Kali
+Comment=Liste des outils Kali avec leur mode d'emploi
+Exec=volt-kali-menu
+Icon=volt-kali
+Terminal=false
+Categories=System;Security;
+StartupNotify=false

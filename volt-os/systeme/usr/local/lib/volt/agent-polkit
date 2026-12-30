@@ -1,0 +1,7 @@
+#!/bin/bash
+# Lance la fenêtre qui demande le mot de passe administrateur, si aucune ne tourne déjà.
+pgrep -u "$USER" -f 'polkit.*authentication-agent' >/dev/null && exit 0
+for a in /usr/lib/*/polkit-mate/polkit-mate-authentication-agent-1 /usr/libexec/polkit-mate-authentication-agent-1 \
+         /usr/libexec/xfce-polkit /usr/lib/*/xfce-polkit/xfce-polkit /usr/bin/lxpolkit; do
+  [ -x "$a" ] && exec "$a"
+done
