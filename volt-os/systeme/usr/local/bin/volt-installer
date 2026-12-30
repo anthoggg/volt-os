@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installe un élément.  Usage : volt-installer {maj|nvidia|steam|geforce|kali|kali-tout|kali-retirer|vpn|tor}
+# Installe un élément.  Usage : volt-installer {maj|nvidia|manette|steam|geforce|kali|kali-tout|kali-retirer|vpn|tor}
 quoi=${1:-}; pause=${2:-}
 FLATHUB=https://dl.flathub.org/repo/flathub.flatpakrepo
 
@@ -43,6 +43,35 @@ espace_kali() { # nom du métapaquet Kali
   echo; echo "Ouvre « Outils Kali » dans le menu, ou tape : kali"
 }
 
+autoriser_pilotes() { # Secure Boot n'accepte que les pilotes signés par une clé que tu as approuvée
+  [ -f /var/lib/dkms/mok.pub ] || return 0
+  if sudo mokutil --test-key /var/lib/dkms/mok.pub 2>&1 | grep -q 'already enrolled'; then return 0; fi
+  if mokutil --sb-state 2>/dev/null | grep -q enabled; then
+    dire "Secure Boot actif : il faut autoriser le pilote"
+    echo "Choisis un mot de passe simple (lettres seulement, il sert une seule fois)."
+    sudo mokutil --import /var/lib/dkms/mok.pub
+    echo; echo "Au redémarrage, un écran bleu apparaît : Enroll MOK, Continue, Yes, ton mot de passe, Reboot."
+    echo "Sans cette étape, le pilote ne se chargera pas."
+  fi
+}
+pilote_manette() {
+  # Avec un câble USB, rien à installer. Ceci améliore le Bluetooth et ajoute l'adaptateur sans fil Xbox.
+  sources_completes; sudo apt-get update; sudo apt-get install -y linux-headers-amd64 dkms git make curl bluez
+  if lsusb | grep -qiE '045e:(02e6|02f9|02fe|091e)'; then
+    dire "Adaptateur sans fil Xbox trouvé : pilote xone"; paquet=xone-dkms
+    source=https://github.com/dlundqvist/xone; pose="make install"; sudo apt-get install -y libarchive-tools
+  else
+    dire "Bluetooth : pilote xpadneo"; paquet=xpadneo-dkms
+    source=https://github.com/atar-axis/xpadneo; pose="./install.sh"
+  fi
+  if [ -n "$(apt-cache show $paquet 2>/dev/null)" ]; then sudo apt-get install -y $paquet
+  else
+    echo "Debian 13 ne le fournit pas : je prends la version de ses auteurs, sur $source"
+    tmp=$(mktemp -d); git clone -q --depth 1 "$source" "$tmp/pilote"; (cd "$tmp/pilote" && sudo $pose); sudo rm -rf "$tmp"
+  fi
+  autoriser_pilotes
+  echo; echo "Redémarre, puis associe la manette : tuto manette"
+}
 pilote_nvidia() {
   # Cartes NVIDIA présentes : le numéro de modèle dit la génération (1e00 et plus = GTX 16, RTX 20 et suivantes)
   id=$(lspci -nn | grep -iE '(vga|3d|display)' | grep -oiE '10de:[0-9a-f]{4}' | cut -d: -f2 | sort | tail -1)
@@ -63,13 +92,7 @@ pilote_nvidia() {
   for s in nvidia-suspend nvidia-resume nvidia-hibernate; do sudo systemctl enable "$s" 2>/dev/null || true; done
   sudo update-initramfs -u
   dkms status | grep -i nvidia | grep -q installed || { echo "Le pilote ne s'est pas compilé pour ton noyau. Ne redémarre pas : lis les messages au-dessus."; exit 1; }
-  if mokutil --sb-state 2>/dev/null | grep -q enabled; then
-    dire "Secure Boot actif : il faut autoriser le pilote"
-    echo "Choisis un mot de passe simple (lettres seulement, il sert une seule fois)."
-    sudo mokutil --import /var/lib/dkms/mok.pub
-    echo; echo "Au redémarrage, un écran bleu apparaît : Enroll MOK, Continue, Yes, ton mot de passe, Reboot."
-    echo "Sans cette étape, la carte NVIDIA ne marchera pas."
-  fi
+  autoriser_pilotes
   echo; echo "Redémarre, puis vérifie avec : nvidia-smi. Ensuite, tape : flatpak update"
 }
 
@@ -83,6 +106,7 @@ case $quoi in
     dire "Mise à jour du système"; sources_completes; sudo apt-get update; sudo apt-get full-upgrade -y
     dire "Mise à jour des applications Flatpak"; flatpak update -y ;;
   nvidia) pilote_nvidia ;;
+  manette) pilote_manette ;;
   steam)
     dire "Installation de Steam"; flathub_systeme
     sudo flatpak install -y flathub com.valvesoftware.Steam; relance ;;
@@ -111,5 +135,5 @@ case $quoi in
   tor)
     dire "Installation du navigateur Tor"; flathub_systeme
     sudo flatpak install -y flathub org.torproject.torbrowser-launcher; relance ;;
-  *) echo "Usage : volt-installer {maj|nvidia|steam|geforce|kali|kali-tout|kali-retirer|vpn|tor}"; exit 2 ;;
+  *) echo "Usage : volt-installer {maj|nvidia|manette|steam|geforce|kali|kali-tout|kali-retirer|vpn|tor}"; exit 2 ;;
 esac

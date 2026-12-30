@@ -177,6 +177,18 @@
     ]
    },
    {
+    "t": "Manette Xbox",
+    "liste": [
+     "<b>Avec un câble USB</b> : branche-la, elle marche tout de suite.",
+     "<b>En Bluetooth</b> : allume la manette, puis garde appuyé le petit bouton d'appairage (sur la tranche, près des gâchettes) jusqu'à ce que le logo clignote vite.",
+     "Clique sur l'icône Bluetooth en bas à droite → Périphériques → Rechercher. Choisis « Xbox Wireless Controller », puis « Associer ».",
+     "Elle se déconnecte en boucle ou répond mal ? Mets-la à jour avec l'application « Accessoires Xbox », sous Windows ou sur une console. Fais-le avant de supprimer Windows.",
+     "Toujours des soucis, ou tu as l'adaptateur sans fil Xbox ? Centre @NOM@ → « Améliorer la manette Xbox ».",
+     "Pour tester les boutons : ouvre <b>jstest-gtk</b> dans le menu.",
+     "Dans Steam : Paramètres → Manette. Pour GeForce NOW, connecte la manette avant de lancer le jeu."
+    ]
+   },
+   {
     "t": "Word et Excel",
     "liste": [
      "LibreOffice ouvre et enregistre les .docx, .xlsx et .pptx.",
@@ -455,6 +467,10 @@
      [
       "Le clavier est en qwerty",
       "<code>setxkbmap fr</code>, puis Paramètres → Clavier"
+     ],
+     [
+      "La manette Xbox ne s'associe pas",
+      "Supprime-la dans la fenêtre Bluetooth, remets-la en mode appairage, puis recommence. Sinon, câble USB"
      ],
      [
       "Pas de son",

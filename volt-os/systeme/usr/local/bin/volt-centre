@@ -7,6 +7,7 @@ while true; do
     maj       "Mettre le système à jour"   "À faire en premier" \
     projet    "Récupérer les modifications" "Ce qui a été changé dans ton projet GitHub" \
     nvidia    "Installer le pilote NVIDIA" "Pour jouer sur un PC avec une carte GeForce" \
+    manette   "Améliorer la manette Xbox"  "Bluetooth ou adaptateur sans fil. Inutile en USB" \
     steam     "Installer Steam"            "Depuis Flathub" \
     geforce   "Installer GeForce NOW"      "Application officielle NVIDIA" \
     kali      "Installer les outils Kali"  "Ensemble courant, prévois 25 Go libres" \

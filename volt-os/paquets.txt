@@ -61,7 +61,9 @@ network-manager-openvpn-gnome
 wireguard-tools
 wpasupplicant
 wireless-regdb
+!bluez
 blueman
+jstest-gtk
 rfkill
 !firefox-esr
 webext-ublock-origin-firefox

@@ -49,6 +49,10 @@ mkdir -p config/hooks/normal
 cp "$ICI/personnaliser.sh" config/hooks/normal/9000-volt.hook.chroot
 nommer config/hooks/normal; chmod +x config/hooks/normal/9000-volt.hook.chroot
 
+# Chaque PC doit créer sa propre clé de signature : jamais de clé commune dans une ISO publique
+printf '#!/bin/sh\nrm -f /var/lib/dkms/mok.*\nexit 0\n' > config/hooks/normal/9010-cles.hook.chroot
+chmod +x config/hooks/normal/9010-cles.hook.chroot
+
 titre "Menu de démarrage"
 if [ -d /usr/share/live/build/bootloaders ]; then
   mkdir -p config/bootloaders; cp -rL /usr/share/live/build/bootloaders/. config/bootloaders/
