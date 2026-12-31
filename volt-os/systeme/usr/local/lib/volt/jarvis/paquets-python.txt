@@ -1,0 +1,11 @@
+# Versions fixées : une mise à jour chez l'auteur ne peut pas casser Jarvis sans prévenir.
+faster-whisper==1.2.1
+ctranslate2==4.9.5
+piper-tts==1.9.3
+onnxruntime==1.32.0
+numpy==2.6.0
+scipy==1.18.1
+scikit-learn==1.10.0
+requests==2.34.2
+tqdm==4.70.2
+huggingface_hub==2.9.0

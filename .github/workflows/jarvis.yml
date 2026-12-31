@@ -8,17 +8,39 @@ permissions:
 jobs:
   sonde:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 60
     steps:
-      - name: Adresses et versions
+      - uses: actions/checkout@v6
+      - name: Empreintes et choix du modèle
         run: |
-          mkdir -p /tmp/r && cd /tmp/r && exec > rapport.txt 2>&1
-          curl -s https://api.github.com/repos/ollama/ollama/releases/latest | python3 -c 'import json,sys;d=json.load(sys.stdin);print(d["tag_name"]);[print(a["name"],a["size"],a.get("digest")) for a in d["assets"] if "linux-amd64" in a["name"] or "sha" in a["name"]]'
-          for t in qwen3.5:4b qwen3.5:2b gemma3:4b ministral-3:3b gemma4:e2b; do echo "== $t"; curl -s "https://registry.ollama.ai/v2/library/${t%:*}/manifests/${t#*:}" | python3 -c 'import json,sys;d=json.load(sys.stdin);print(sum(l["size"] for l in d.get("layers",[]))/1e9, d.get("errors"))'; done
-          curl -s "https://huggingface.co/api/models/rhasspy/piper-voices/tree/main/fr/fr_FR?recursive=true" | python3 -c 'import json,sys;[print(x["path"],x["size"]) for x in json.load(sys.stdin) if x["path"].endswith("onnx")]'
-          curl -s "https://huggingface.co/api/models/rhasspy/piper-voices" | python3 -c 'import json,sys;print(json.load(sys.stdin)["sha"])'
-          curl -s "https://api.github.com/repos/dscripka/openWakeWord/releases" | python3 -c 'import json,sys;[print(r["tag_name"],a["name"],a["size"]) for r in json.load(sys.stdin) for a in r["assets"] if "jarvis" in a["name"] or "embedding" in a["name"] or "mel" in a["name"]]'
-          docker run --rm debian:trixie bash -c 'apt-get update -q >/dev/null; apt-get install -yq python3-venv python3-pip >/dev/null 2>&1; apt-cache policy brightnessctl playerctl pulseaudio-utils wmctrl whisper.cpp piper | grep -B1 -A1 Installed; python3 -V; python3 -m venv /v; /v/bin/pip download -q --only-binary :all: -d /d faster-whisper piper-tts onnxruntime scipy scikit-learn requests tqdm; ls -la /d | awk "{print \$5,\$9}"; /v/bin/pip download -q --no-deps -d /e openwakeword; ls /e'
+          mkdir -p /tmp/r && exec > /tmp/r/rapport.txt 2>&1
+          cd /tmp; v=https://huggingface.co/rhasspy/piper-voices/resolve/8d2c956a41f53fda9e69322732b123196795ab29/fr/fr_FR
+          rev=$(curl -s https://huggingface.co/api/models/Systran/faster-whisper-small | python3 -c 'import json,sys;d=json.load(sys.stdin);print(d["sha"]);print([x["rfilename"] for x in d["siblings"]],file=sys.stderr)'); echo "whisper $rev"
+          for u in $v/tom/medium/fr_FR-tom-medium.onnx $v/tom/medium/fr_FR-tom-medium.onnx.json $v/gilles/medium/fr_FR-gilles-medium.onnx \
+            https://github.com/dscripka/openWakeWord/releases/download/v0.5.1/{hey_jarvis_v0.1,melspectrogram,embedding_model}.onnx \
+            https://huggingface.co/Systran/faster-whisper-small/resolve/$rev/{model.bin,config.json,tokenizer.json,vocabulary.txt}; do
+            curl -sfL -o f "$u" && echo "$(sha256sum f | cut -d' ' -f1) $(stat -c %s f) $u"; done
+          sudo mkdir -p /opt/volt-jarvis/ollama; curl -sfL -o o.zst https://github.com/ollama/ollama/releases/download/v0.40.26/ollama-linux-amd64.tar.zst; sha256sum o.zst
+          sudo tar --zstd -xf o.zst -C /opt/volt-jarvis/ollama; rm o.zst; du -sh /opt/volt-jarvis/ollama /opt/volt-jarvis/ollama/lib/ollama/*
+          cat > e.py <<'P'
+          import sys,time,json; sys.path.insert(0,sys.argv[1]); import cerveau,actions,reglages,subprocess
+          faits=[]; actions.executer=lambda n,v='',p=None:(faits.append((n,v)) or "Fait.")
+          c=cerveau.Cerveau(); c.demarrer()
+          Q=["J'ai envie de jouer à un jeu, ouvre-moi Steam","Il fait trop sombre sur mon écran","J'entends rien, tu peux arranger ça ?","Pourquoi le ciel est bleu ?","Raconte-moi une blague","Qui était Nikola Tesla ?","C'est quoi un contact normalement fermé en électrotechnique ?","Dans un quart d'heure il faut que je sorte la poubelle, tu me le dis ?","Donne-moi une idée de repas rapide","Tu peux arrêter l'ordinateur s'il te plaît, je vais me coucher","Quelle est la capitale de l'Australie ?","Explique-moi la différence entre un switch et un routeur","Est-ce que je peux récupérer un fichier supprimé sous Linux ?","Je veux écouter du jazz"]
+          for m in sys.argv[2:]:
+            print("\n######",m); reglages.ecrire("modele",m); t=time.time()
+            subprocess.run([cerveau.RACINE+"/ollama/bin/ollama","pull",m],env=cerveau.environnement(),capture_output=True); print("pull",round(time.time()-t)); t=time.time(); c.prechauffer(); print("chauffe",round(time.time()-t,1))
+            for q in Q:
+              c.memoire=[]; c.attente=None; faits.clear(); t=time.time(); p=None; r=""
+              for g,x in c.repondre(q):
+                if g=="source": r+="["+x+"] "; continue
+                p=p or time.time()-t; r+=x
+              print(f"- {q}\n    {faits or ''}{c.attente or ''} [{p or 0:.1f}s / {time.time()-t:.1f}s] {r}")
+          c.fermer()
+          P
+          python3 e.py volt-os/systeme/usr/local/lib/volt/jarvis 2>/dev/null || true
+          python3 e.py $GITHUB_WORKSPACE/volt-os/systeme/usr/local/lib/volt/jarvis qwen3.5:4b ministral-3:3b qwen3.5:2b gemma3:4b
+          free -m; df -h /
       - name: Ranger
         if: always()
         run: |

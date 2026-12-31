@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Jarvis
+Comment=Assistant vocal qui fonctionne sur ton PC
+Exec=jarvis
+Icon=volt-jarvis
+Terminal=false
+Categories=Utility;
+Keywords=assistant;voix;vocal;ia;micro;
+StartupNotify=false
+StartupWMClass=volt-jarvis
