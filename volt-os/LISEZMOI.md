@@ -39,13 +39,26 @@ Sur un ASUS ROG :
 
 **Avant, sauvegarde tes fichiers sur un disque externe.** Une erreur ici efface tout le PC.
 
-Si tu gardes Windows à côté :
-- Dans Windows, cherche « BitLocker » ou « Chiffrement de l'appareil ». Désactive-le, ou note la clé de récupération. Sinon, Windows peut te la réclamer au prochain démarrage.
-- Désactive le démarrage rapide de Windows.
-- Libère au moins 80 Go avec « Gestion des disques », ou 120 Go si tu veux tous les outils Kali.
+### Si tu gardes Windows (dual boot)
 
-Ensuite, reste connecté à Internet et ouvre « Installer Volt OS » sur le Bureau. Il analyse tes disques pendant une minute environ : c'est normal que « Suivant » reste gris. Ensuite :
-- « Installer à côté » garde Windows. « Effacer le disque » supprime tout.
+D'abord dans Windows :
+1. Cherche « BitLocker » ou « Chiffrement de l'appareil ». Note la clé de récupération, puis désactive-le et attends la fin du déchiffrement. Sinon, Windows peut réclamer cette clé au prochain démarrage.
+2. Panneau de configuration → Options d'alimentation → Choisir l'action des boutons d'alimentation → décoche « Activer le démarrage rapide ».
+3. Clic droit sur le menu Démarrer → Gestion des disques → clic droit sur C: → Réduire le volume. Libère au moins 80 Go (80000 Mo), ou 120 Go pour tous les outils Kali. Laisse cet espace **non alloué**, ne le formate pas.
+4. Éteins complètement le PC.
+
+Puis dans l'installateur, à l'étape « Partitions » :
+1. Vérifie que le bon disque est sélectionné en haut.
+2. Choisis **« Remplacer une partition »**, puis clique sur **« Espace libre »** (en gris) dans la barre « Actuel ».
+3. Dans la barre « Après », toutes les partitions de Windows doivent être encore là. Seul l'espace libre doit avoir changé.
+4. N'utilise ni « Installer à côté » (il rétrécit une partition de Windows), ni « Effacer le disque » (il supprime tout).
+
+Au démarrage, un menu te propose « Debian GNU/Linux », qui est Volt OS, ou « Windows Boot Manager ». Avec le chiffrement, la phrase secrète est demandée avant ce menu. Pour aller droit à Windows, appuie sur Échap à l'allumage et choisis Windows Boot Manager.
+
+### Dans tous les cas
+
+Reste connecté à Internet et ouvre « Installer Volt OS » sur le Bureau. Il analyse tes disques pendant une minute environ : c'est normal que « Suivant » reste gris. Ensuite :
+- « Effacer le disque » supprime tout, Windows compris. À choisir seulement si tu ne veux plus de Windows.
 - Coche **Chiffrer le système** et choisis une longue phrase secrète. Au démarrage, elle peut être demandée avec un clavier **qwerty**. N'utilise donc que des lettres placées pareil sur les deux claviers : b c d e f g h i j k l n o p r s t u v x y. Évite a, q, z, w, m, les chiffres et les symboles.
 - Si tu perds cette phrase, tes fichiers sont perdus.
 - Au démarrage, un écran noir affiche « Enter passphrase ». Tape la phrase (rien ne s'affiche, c'est normal), valide, et patiente : l'écran peut rester noir une minute.
