@@ -14,8 +14,8 @@ Création (images, vidéo, son)	Blender	Animation et objets en 3D	apt	blender
 Électricité et automatisme	LibreCAD	Plans en 2D, proche d'AutoCAD	apt	librecad
 Électricité et automatisme	OpenSCAD	Pièces 3D décrites par du code	apt	openscad
 Électricité et automatisme	Arduino IDE	Programme les cartes Arduino et ESP32	flatpak	cc.arduino.IDE2
-Électricité et automatisme	Qucs-S	Simule des circuits électriques	apt	qucs-s
-Électricité et automatisme	QModMaster	Dialogue avec un automate en Modbus	apt	qmodmaster mbpoll
+Électricité et automatisme	Qucs-S	Simule des circuits électriques	flatpak	io.github.ra3xdh.qucs_s
+Électricité et automatisme	mbpoll	Lit et écrit dans un automate en Modbus, au terminal	apt	mbpoll
 Programmation	VSCodium	Éditeur de code complet, VS Code sans le suivi de Microsoft	flatpak	com.vscodium.codium
 Programmation	Visual Studio Code	L'éditeur de Microsoft, avec toutes ses extensions	flatpak	com.visualstudio.code
 Programmation	GitHub Desktop	GitHub avec des boutons, sans commandes	flatpak	io.github.shiftey.Desktop
@@ -36,12 +36,11 @@ Internet et téléphone	Signal	Messagerie chiffrée	flatpak	org.signal.Signal
 Internet et téléphone	Spotify	Musique	flatpak	com.spotify.Client
 Internet et téléphone	Teams	Réunions Microsoft Teams (version non officielle)	flatpak	com.github.IsmaelMartinez.teams_for_linux
 Internet et téléphone	KDE Connect	Relie ton téléphone Android : fichiers, notifications, presse-papiers	apt	kdeconnect
-Internet et téléphone	scrcpy	Affiche et contrôle ton téléphone Android depuis le PC, par USB	apt	scrcpy adb
 Internet et téléphone	qBittorrent	Téléchargement par torrent, par exemple des images Linux	apt	qbittorrent
 Internet et téléphone	FileZilla	Envoie des fichiers sur un site web	apt	filezilla
 Internet et téléphone	Remmina	Prend la main sur un autre PC à toi	apt	remmina
 Sécurité et vie privée	OpenSnitch	Te demande ton accord quand un programme veut aller sur Internet	apt	opensnitch python3-opensnitch-ui
-Sécurité et vie privée	Zulucrypt	Crée des coffres chiffrés, lit ceux de VeraCrypt	apt	zulucrypt-gui
+Sécurité et vie privée	Cryptomator	Crée des coffres chiffrés, pratique pour une clé USB ou un cloud	flatpak	org.cryptomator.Cryptomator
 Sécurité et vie privée	Kleopatra	Chiffre et signe des fichiers et des mails	apt	kleopatra
 Sécurité et vie privée	OnionShare	Envoie un fichier directement à quelqu'un, par Tor	apt	onionshare
 Sécurité et vie privée	ClamTk	Antivirus à la demande, surtout utile pour des fichiers venus de Windows	apt	clamtk

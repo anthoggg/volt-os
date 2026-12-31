@@ -46,7 +46,7 @@ essaie systemctl enable unattended-upgrades
 for f in /etc/xdg/autostart/org.gnome.Software.desktop /etc/xdg/autostart/gnome-software-service.desktop; do
   [ -f "$f" ] && ! grep -q '^Hidden=true' "$f" && sed -i '/^\[Desktop Entry\]/a Hidden=true' "$f"
 done
-for service in NetworkManager-wait-online smartmontools cups-browsed; do
+for service in NetworkManager-wait-online smartmontools cups-browsed ModemManager; do
   systemctl disable "$service" >/dev/null 2>&1 || true   # inutiles au quotidien ; cups-browsed a déjà eu des failles graves
 done
 
@@ -59,5 +59,7 @@ fi
 for f in /etc/calamares/branding/*/branding.desc; do
   [ -f "$f" ] && sed -i -e 's/^\( *productName:\).*/\1 "@NOM@"/' -e 's/^\( *shortProductName:\).*/\1 "@NOM@"/' "$f"
 done
+f=/usr/share/applications/calamares-install-debian.desktop
+if [ -f "$f" ]; then sed -i -e '/^Name\[fr\]/d' -e 's/^Name=.*/Name=Installer @NOM@/' -e 's/^Comment=.*/Comment=Installe le système sur ce PC/' "$f"; fi
 echo "== Personnalisation terminée"
 exit 0

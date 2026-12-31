@@ -1,25 +1,24 @@
 name: Test des machines
-# Essai manuel : ne fabrique rien. Affiche les outils Debian utilisés, pour vérifier les scripts.
+# Essai manuel : vérifie que les applications Flatpak et les paquets proposés existent. Ne fabrique rien.
 on: workflow_dispatch
-permissions: {}
+permissions:
+  contents: read
 jobs:
   test:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    container: debian:trixie
     steps:
-      - run: |
-          set +e
-          printf 'Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie trixie-updates\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n\nTypes: deb\nURIs: http://security.debian.org/debian-security\nSuites: trixie-security\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' > /etc/apt/sources.list.d/debian.sources
-          apt-get update -q >/dev/null
-          apt-get install -yq --no-install-recommends live-build >/dev/null 2>&1
-          apt-get install -yq --no-install-recommends git ca-certificates >/dev/null 2>&1
-          git clone -q --depth 1 https://github.com/$GITHUB_REPOSITORY p; sed 's/#.*//;s/!//;/^ *$/d' p/volt-os/paquets.txt > liste
-          echo "@@@@ SIMULATION"
-          apt-get install -s $(cat liste) grub-efi live-boot live-config live-config-systemd linux-image-amd64 systemd-sysv > sim 2>&1 || echo "ECHEC DE LA SIMULATION"
-          grep -c '^Inst' sim; grep '^Remv' sim; tail -25 sim | grep -v '^\(Inst\|Conf\)'
-          echo "@@@@ TAILLE"; apt-get install -y --print-uris --no-download $(cat liste) 2>/dev/null | tail -1; apt-get install --assume-no $(cat liste) linux-image-amd64 live-boot 2>/dev/null | grep -E 'Need to get|space|Unpacked|Download|upgraded|Installing:|Summary' 
-          echo "@@@@ KERNELS"; grep '^Inst linux-image' sim; grep '^Inst \(brltty\|exim4\|smartmontools\|libvirt\|snapd\|packagekit\|avahi-daemon\|cups-browsed\|geoclue\|modemmanager\|openssh-server\|apache2\|samba\|xpadneo\|dkms\)' sim
-          echo "@@@@ APPLICATIONS"; awk -F ' ¦ ' '$3=="apt"{print $4}' p/volt-os/tuto/applications.txt | tr ' ' '\n' | while read a; do [ -n "$(apt-cache show $a 2>/dev/null)" ] || echo "absent : $a"; done
-          for a in xpadneo-dkms xone-dkms lynis tealdeer nvidia-driver; do echo "$a : $(apt-cache policy $a 2>/dev/null | sed -n 's/ *Candidate: //p')"; done
-          echo "@@@@ FIN"
+      - uses: actions/checkout@v6
+      - name: Applications Flathub
+        run: |
+          rate=0
+          for id in $(awk -F ' ¦ ' '$3=="flatpak"{print $4}' volt-os/tuto/applications.txt) com.valvesoftware.Steam org.torproject.torbrowser-launcher; do
+            c=$(curl -s -o /dev/null -w '%{http_code}' "https://flathub.org/api/v2/appstream/$id"); echo "$c $id"; [ "$c" = 200 ] || rate=1
+          done
+          for u in https://dl.flathub.org/repo/flathub.flatpakrepo https://international.download.nvidia.com/GFNLinux/flatpak/geforcenow.flatpakrepo \
+                   https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64/cuda-keyring_1.1-1_all.deb \
+                   https://repo.protonvpn.com/debian/dists/stable/main/binary-all/protonvpn-stable-release_1.0.10_all.deb \
+                   https://repo.protonvpn.com/debian/dists/stable/main/binary-all/protonvpn-stable-release_1.0.8_all.deb; do
+            echo "$(curl -sL -o /dev/null -w '%{http_code}' "$u") $u"
+          done
+          exit $rate

@@ -31,6 +31,7 @@ lb config \
   --firmware-chroot false --firmware-binary false \
   --memtest none --checksums sha256 --cache-packages false --apt-recommends true \
   --bootappend-live "boot=live components quiet splash username=$SESSION_ESSAI hostname=$CODE locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris" \
+  --bootappend-live-failsafe "boot=live components username=$SESSION_ESSAI hostname=$CODE locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris nomodeset" \
   --iso-application "$NOM" --iso-publisher "$NOM" --iso-volume "${CODE^^}_${VERSION}" \
   --image-name "$CODE"
 
@@ -50,23 +51,22 @@ cp "$ICI/personnaliser.sh" config/hooks/normal/9000-volt.hook.chroot
 nommer config/hooks/normal; chmod +x config/hooks/normal/9000-volt.hook.chroot
 
 # Chaque PC doit créer sa propre clé de signature : jamais de clé commune dans une ISO publique
-printf '#!/bin/sh\nrm -f /var/lib/dkms/mok.*\nexit 0\n' > config/hooks/normal/9010-cles.hook.chroot
+printf '#!/bin/sh\nrm -f /var/lib/dkms/mok.*\n# Serveur de mail installé par ricochet, inutile ici\napt-get purge -y exim4-base exim4-config exim4-daemon-light || true\nexit 0\n' > config/hooks/normal/9010-cles.hook.chroot
 chmod +x config/hooks/normal/9010-cles.hook.chroot
 
 titre "Menu de démarrage"
-if [ -d /usr/share/live/build/bootloaders ]; then
-  mkdir -p config/bootloaders; cp -rL /usr/share/live/build/bootloaders/. config/bootloaders/
-  find config/bootloaders -name 'splash.svg*' -exec cp "$ICI/images/demarrage.svg" {} \;
-  # Démarre tout seul après 10 secondes
-  grep -rlE '^timeout 0' config/bootloaders | xargs -r sed -i 's/^timeout 0/timeout 100/' || true
-  for g in config/bootloaders/grub*/config.cfg; do [ -f "$g" ] && printf '\nset timeout=10\nset timeout_style=menu\n' >> "$g"; done
-fi
+# On ne fournit que les fichiers modifiés : live-build les pose par-dessus les siens
+B=/usr/share/live/build/bootloaders
+mkdir -p config/bootloaders/isolinux config/bootloaders/grub-pc
+sed 's/^timeout .*/timeout 100/' "$B/isolinux/isolinux.cfg" > config/bootloaders/isolinux/isolinux.cfg   # 10 secondes
+{ cat "$B/grub-pc/config.cfg"; printf '\nset timeout=10\nset timeout_style=menu\n'; } > config/bootloaders/grub-pc/config.cfg
+cp "$ICI/images/demarrage.svg" config/bootloaders/splash.svg
 
 titre "Démarreurs fournis hors connexion à l'installateur"
 # L'installateur les cherche sur la clé USB : on y place un petit dépôt de paquets.
 R=config/includes.binary; mkdir -p "$R/pool/main" "$R/dists/trixie/main/binary-amd64"
 chown _apt "$R/pool/main" 2>/dev/null || true
-for p in grub-pc grub-pc-bin grub-efi-amd64 grub-efi-amd64-bin grub-efi-amd64-signed grub-efi-amd64-unsigned grub-common \
+for p in grub-efi grub-pc grub-pc-bin grub-efi-amd64 grub-efi-amd64-bin grub-efi-amd64-signed grub-efi-amd64-unsigned grub-common \
          grub2-common shim-signed shim-signed-common shim-unsigned shim-helpers-amd64-signed efibootmgr mokutil os-prober \
          cryptsetup cryptsetup-bin cryptsetup-initramfs keyutils; do
   (cd "$R/pool/main" && apt-get download "$p" >/dev/null 2>&1) || echo "   ignoré : $p"

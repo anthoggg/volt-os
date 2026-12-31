@@ -31,6 +31,8 @@ xargs -a /tmp/paquets2 apt-get install -y
 titre "Bureau et réglages"
 tmp=$(mktemp -d); preparer_systeme "$tmp"
 rm -rf "$tmp/etc/calamares" "$tmp/etc/default/keyboard"
+# Seulement utile après l'installation par l'ISO : ailleurs, ces sections sont déjà déclarées
+[ -e /etc/apt/sources.list.d/volt.sources ] || rm -f "$tmp/etc/apt/sources.list.d/volt.sources"
 # --no-overwrite-dir : ne change jamais les droits des dossiers existants comme / ou /etc
 tar -C "$tmp" -cf - . | tar -C / --no-overwrite-dir -xf -; rm -rf "$tmp"
 if [ "$mode" != --maj ]; then

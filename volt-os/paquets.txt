@@ -225,6 +225,7 @@ qrencode
 # --- Installation sur le PC, à côté de Windows si besoin
 !calamares
 !calamares-settings-debian
+!grub-efi
 !grub-efi-amd64
 grub-efi-amd64-bin
 grub-pc-bin

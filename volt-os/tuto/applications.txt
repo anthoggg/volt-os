@@ -18,8 +18,8 @@ FreeCAD ¦ Conception mécanique en 3D ¦ apt ¦ freecad
 LibreCAD ¦ Plans en 2D, proche d'AutoCAD ¦ apt ¦ librecad
 OpenSCAD ¦ Pièces 3D décrites par du code ¦ apt ¦ openscad
 Arduino IDE ¦ Programme les cartes Arduino et ESP32 ¦ flatpak ¦ cc.arduino.IDE2
-Qucs-S ¦ Simule des circuits électriques ¦ apt ¦ qucs-s
-QModMaster ¦ Dialogue avec un automate en Modbus ¦ apt ¦ qmodmaster mbpoll
+Qucs-S ¦ Simule des circuits électriques ¦ flatpak ¦ io.github.ra3xdh.qucs_s
+mbpoll ¦ Lit et écrit dans un automate en Modbus, au terminal ¦ apt ¦ mbpoll
 ## Programmation
 VSCodium ¦ Éditeur de code complet, VS Code sans le suivi de Microsoft ¦ flatpak ¦ com.vscodium.codium
 Visual Studio Code ¦ L'éditeur de Microsoft, avec toutes ses extensions ¦ flatpak ¦ com.visualstudio.code
@@ -43,13 +43,12 @@ Signal ¦ Messagerie chiffrée ¦ flatpak ¦ org.signal.Signal
 Spotify ¦ Musique ¦ flatpak ¦ com.spotify.Client
 Teams ¦ Réunions Microsoft Teams (version non officielle) ¦ flatpak ¦ com.github.IsmaelMartinez.teams_for_linux
 KDE Connect ¦ Relie ton téléphone Android : fichiers, notifications, presse-papiers ¦ apt ¦ kdeconnect
-scrcpy ¦ Affiche et contrôle ton téléphone Android depuis le PC, par USB ¦ apt ¦ scrcpy adb
 qBittorrent ¦ Téléchargement par torrent, par exemple des images Linux ¦ apt ¦ qbittorrent
 FileZilla ¦ Envoie des fichiers sur un site web ¦ apt ¦ filezilla
 Remmina ¦ Prend la main sur un autre PC à toi ¦ apt ¦ remmina
 ## Sécurité et vie privée
 OpenSnitch ¦ Te demande ton accord quand un programme veut aller sur Internet ¦ apt ¦ opensnitch python3-opensnitch-ui
-Zulucrypt ¦ Crée des coffres chiffrés, lit ceux de VeraCrypt ¦ apt ¦ zulucrypt-gui
+Cryptomator ¦ Crée des coffres chiffrés, pratique pour une clé USB ou un cloud ¦ flatpak ¦ org.cryptomator.Cryptomator
 Kleopatra ¦ Chiffre et signe des fichiers et des mails ¦ apt ¦ kleopatra
 OnionShare ¦ Envoie un fichier directement à quelqu'un, par Tor ¦ apt ¦ onionshare
 ClamTk ¦ Antivirus à la demande, surtout utile pour des fichiers venus de Windows ¦ apt ¦ clamtk

@@ -2,7 +2,7 @@
 
 Ton système Linux : léger, en français, disposé comme Windows, avec bureautique, Steam, GeForce NOW, outils Kali, VPN et Tor. Il est construit sur Debian 13.
 
-**À savoir avant de commencer.** Les scripts ont été vérifiés un par un, mais l'ISO n'a encore jamais été fabriquée ni démarrée. La première fabrication peut échouer sur un détail. Garde alors le message d'erreur : c'est lui qui permet de corriger.
+**À savoir avant de commencer.** Ce système est tout neuf. Essaie-le depuis la clé USB, et sauvegarde tes fichiers avant de l'installer.
 
 ## 1. Télécharger l'ISO
 
@@ -44,7 +44,7 @@ Si tu gardes Windows à côté :
 - Désactive le démarrage rapide de Windows.
 - Libère au moins 80 Go avec « Gestion des disques », ou 120 Go si tu veux tous les outils Kali.
 
-Ensuite, reste connecté à Internet et ouvre « Install Debian » sur le Bureau :
+Ensuite, reste connecté à Internet et ouvre « Installer Volt OS » sur le Bureau :
 - « Installer à côté » garde Windows. « Effacer le disque » supprime tout.
 - Coche **Chiffrer le système** et choisis une longue phrase secrète. Au démarrage, elle peut être demandée avec un clavier **qwerty**. N'utilise donc que des lettres placées pareil sur les deux claviers : b c d e f g h i j k l n o p r s t u v x y. Évite a, q, z, w, m, les chiffres et les symboles.
 - Si tu perds cette phrase, tes fichiers sont perdus.

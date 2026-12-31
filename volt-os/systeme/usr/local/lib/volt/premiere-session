@@ -6,12 +6,7 @@ mkdir -p "${marque%/*}"
 bureau=$(xdg-user-dir DESKTOP 2>/dev/null); [ -d "$bureau" ] || { bureau="$HOME/Bureau"; mkdir -p "$bureau"; }
 
 cp -f /usr/share/volt/tuto/tuto.html "$bureau/tuto.html"
-for a in volt-centre volt-kali; do
-  cp -f "/usr/share/applications/$a.desktop" "$bureau/" && chmod +x "$bureau/$a.desktop"
-  # Marque l'icône comme sûre, sinon Xfce demande une confirmation
-  gio set -t string "$bureau/$a.desktop" metadata::xfce-exe-checksum \
-    "$(sha256sum "$bureau/$a.desktop" | cut -d' ' -f1)" 2>/dev/null
-done
+for a in volt-centre volt-kali; do cp -f "/usr/share/applications/$a.desktop" "$bureau/"; done
 
 # Le nom de l'écran change d'un PC à l'autre : on attend que le Bureau l'ait détecté
 for _ in $(seq 20); do
@@ -24,4 +19,15 @@ ecran=$(xrandr 2>/dev/null | awk '/ connected/{print $1; exit}')
 for f in "${fonds[@]}"; do
   xfconf-query -c xfce4-desktop -p "$f" -n -t string -s /usr/share/volt/fond.png
 done
+# Marque les icônes comme sûres, sinon Xfce demande une confirmation (celle de l'installateur comprise)
+approuver() {
+  for f in "$bureau"/*.desktop; do
+    [ -f "$f" ] || continue
+    chmod +x "$f"
+    gio set -t string "$f" metadata::xfce-exe-checksum "$(sha256sum "$f" | cut -d' ' -f1)" 2>/dev/null
+    touch "$f"
+  done
+}
+approuver
+if [ -d /run/live/medium ]; then sleep 8; approuver; fi
 touch "$marque"
