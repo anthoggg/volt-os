@@ -10,21 +10,16 @@ jobs:
     steps:
       - run: |
           set +e
-          printf 'Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie trixie-updates\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' > /etc/apt/sources.list.d/debian.sources
+          printf 'Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie trixie-updates\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n\nTypes: deb\nURIs: http://security.debian.org/debian-security\nSuites: trixie-security\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' > /etc/apt/sources.list.d/debian.sources
           apt-get update -q >/dev/null
           apt-get install -yq --no-install-recommends live-build >/dev/null 2>&1
           apt-get install -yq --no-install-recommends git ca-certificates >/dev/null 2>&1
-          voir() { for f in "$@"; do echo "@@@@ $f"; cat "$f" 2>/dev/null; echo; done; }
-          cd /tmp; for p in calamares-settings-debian desktop-base lightdm-gtk-greeter gnome-software firefox-esr thunar xfce4-terminal bluez-firmware ufw; do apt-get download -q $p >/dev/null 2>&1; done
-          for d in *.deb; do dpkg-deb -x $d x-${d%%_*}; dpkg-deb -e $d c-${d%%_*}; done
-          voir x-calamares-settings-debian/usr/share/calamares/helpers/* x-calamares-settings-debian/usr/share/applications/*.desktop
-          voir /usr/lib/live/build/binary_bootloader_splash /usr/lib/live/build/binary /usr/lib/live/build/chroot
-          grep -n 'failsafe\|FAILSAFE' -r /usr/lib/live/build/config /usr/share/live/build/functions | head
-          voir c-desktop-base/postinst x-lightdm-gtk-greeter/usr/share/lightdm/lightdm-gtk-greeter.conf.d/01_debian.conf
-          echo "@@@@ NOMS"; find x-gnome-software x-firefox-esr x-thunar x-xfce4-terminal -name '*.desktop'
           git clone -q --depth 1 https://github.com/$GITHUB_REPOSITORY p; sed 's/#.*//;s/!//;/^ *$/d' p/volt-os/paquets.txt > liste
           echo "@@@@ SIMULATION"
-          apt-get install -s $(cat liste) live-boot live-config live-config-systemd linux-image-amd64 systemd-sysv > sim 2>&1 || echo "ECHEC DE LA SIMULATION"
+          apt-get install -s $(cat liste) grub-efi live-boot live-config live-config-systemd linux-image-amd64 systemd-sysv > sim 2>&1 || echo "ECHEC DE LA SIMULATION"
           grep -c '^Inst' sim; grep '^Remv' sim; tail -25 sim | grep -v '^\(Inst\|Conf\)'
           echo "@@@@ TAILLE"; apt-get install -y --print-uris --no-download $(cat liste) 2>/dev/null | tail -1; apt-get install --assume-no $(cat liste) linux-image-amd64 live-boot 2>/dev/null | grep -E 'Need to get|space|Unpacked|Download|upgraded|Installing:|Summary' 
           echo "@@@@ KERNELS"; grep '^Inst linux-image' sim; grep '^Inst \(brltty\|exim4\|smartmontools\|libvirt\|snapd\|packagekit\|avahi-daemon\|cups-browsed\|geoclue\|modemmanager\|openssh-server\|apache2\|samba\|xpadneo\|dkms\)' sim
+          echo "@@@@ APPLICATIONS"; awk -F ' ¦ ' '$3=="apt"{print $4}' p/volt-os/tuto/applications.txt | tr ' ' '\n' | while read a; do [ -n "$(apt-cache show $a 2>/dev/null)" ] || echo "absent : $a"; done
+          for a in xpadneo-dkms xone-dkms lynis tealdeer nvidia-driver; do echo "$a : $(apt-cache policy $a 2>/dev/null | sed -n 's/ *Candidate: //p')"; done
+          echo "@@@@ FIN"
