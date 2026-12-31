@@ -1,0 +1,513 @@
+"""Ce que Jarvis sait faire sur le PC. Il ne peut rien lancer d'autre que cette liste :
+aucune phrase, même venue du modèle de langage, n'est exécutée comme une commande."""
+import ast, datetime, difflib, glob, json, operator, os, random, re, shutil, subprocess, threading, unicodedata, urllib.parse, urllib.request
+
+import reglages
+
+JOURS = "lundi mardi mercredi jeudi vendredi samedi dimanche".split()
+MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
+A_CONFIRMER = {"veille": "Je mets le PC en veille. Vous confirmez ?", "eteindre": "J'éteins le PC. Vous confirmez ?", "redemarrer": "Je redémarre le PC. Vous confirmez ?"}
+
+# nom : (ce que ça fait, ce qu'il faut donner). Cette liste est aussi montrée au modèle de langage.
+ACTIONS = {
+    "ouvrir": ("ouvrir une application, un dossier ou un site connu", "son nom"),
+    "son": ("régler le volume", "plus, moins, muet, retablir si on n'entend plus rien, ou un nombre de 0 à 100"),
+    "luminosite": ("régler la luminosité de l'écran", "plus, moins, ou un nombre de 5 à 100"),
+    "heure": ("donner l'heure", ""),
+    "date": ("donner la date", ""),
+    "batterie": ("donner l'état de la batterie", ""),
+    "etat": ("donner la mémoire, la place sur le disque et la température du PC", ""),
+    "meteo": ("donner la météo", "la ville, ou vide"),
+    "minuteur": ("lancer un minuteur ou un rappel", "la durée, puis le motif. Exemple : 10 minutes, sortir le plat"),
+    "note": ("écrire une note", "le texte de la note"),
+    "lire_notes": ("lire les dernières notes", ""),
+    "chercher": ("ouvrir une recherche sur Internet", "les mots à chercher"),
+    "video": ("trouver une vidéo ou une musique à écouter, sur YouTube", "les mots à chercher"),
+    "capture": ("faire une capture d'écran", ""),
+    "musique": ("mettre en pause ou passer la musique déjà en cours", "pause, suivant ou precedent"),
+    "wifi": ("activer ou couper le Wi-Fi", "oui ou non"),
+    "verrouiller": ("verrouiller l'écran", ""),
+    "veille": ("mettre le PC en veille", ""),
+    "eteindre": ("éteindre ou arrêter le PC, la machine, l'ordinateur", ""),
+    "redemarrer": ("redémarrer le PC", ""),
+    "maj": ("mettre le système à jour", ""),
+    "commande": ("dire à quoi sert une commande Linux ou un outil Kali, sans la lancer", "son nom, comme ls ou nmap"),
+}
+
+APPLIS = {  # façon de le dire : morceau du nom du fichier .desktop
+    "navigateur": "firefox", "internet": "firefox", "firefox": "firefox", "word": "libreoffice-writer", "traitement de texte": "libreoffice-writer",
+    "excel": "libreoffice-calc", "tableur": "libreoffice-calc", "powerpoint": "libreoffice-impress", "libre office": "libreoffice-startcenter",
+    "libreoffice": "libreoffice-startcenter", "fichiers": "thunar", "explorateur": "thunar", "terminal": "xfce4-terminal", "console": "xfce4-terminal",
+    "parametres": "xfce-settings-manager", "reglages": "xfce-settings-manager", "steam": "com.valvesoftware.steam", "geforce now": "com.nvidia.geforcenow",
+    "geforce": "com.nvidia.geforcenow", "ge force now": "com.nvidia.geforcenow", "kali": "volt-kali", "outils kali": "volt-kali", "tuto": "volt-tuto",
+    "centre": "volt-centre", "centre volt": "volt-centre", "volt": "volt-centre", "logitheque": "org.gnome.software", "logiciels": "org.gnome.software",
+    "gestionnaire des taches": "xfce4-taskmanager", "tor": "torbrowser", "proton": "proton", "vpn": "proton", "bloc notes": "mousepad",
+}
+SITES = {"youtube": "https://www.youtube.com", "gmail": "https://mail.google.com", "google": "https://www.google.com", "netflix": "https://www.netflix.com",
+         "github": "https://github.com/anthoggg", "twitch": "https://www.twitch.tv", "claude": "https://claude.ai", "facebook": "https://www.facebook.com",
+         "instagram": "https://www.instagram.com", "whatsapp": "https://web.whatsapp.com", "tiktok": "https://www.tiktok.com", "amazon": "https://www.amazon.fr",
+         "wikipedia": "https://fr.wikipedia.org", "leboncoin": "https://www.leboncoin.fr", "le bon coin": "https://www.leboncoin.fr"}
+DOSSIERS = {"telechargements": "DOWNLOAD", "documents": "DOCUMENTS", "images": "PICTURES", "photos": "PICTURES", "musiques": "MUSIC", "videos": "VIDEOS", "bureau": "DESKTOP"}
+
+
+def plat(t):
+    """Minuscules sans accents ni ponctuation, mais de MÊME longueur : on peut retrouver le texte d'origine."""
+    s = []
+    for c in t:
+        b = unicodedata.normalize("NFD", c)[0].lower()
+        b = "'" if b in "’`" else b
+        s.append(b if len(b) == 1 and (b.isalnum() or b in "'%+*/.,") else " ")
+    s = "".join(s)
+    return re.sub(r"[.,](?!\d)", " ", s)
+
+
+def lancer(*cmd):
+    subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+
+
+def lire(*cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=8).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def reussi(*cmd):
+    try:
+        return subprocess.run(cmd, capture_output=True, timeout=8).returncode == 0
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+
+
+def telecharger_json(url):
+    r = urllib.request.Request(url, headers={"User-Agent": "Jarvis-VoltOS/1.0 (https://github.com/anthoggg/volt-os)"})
+    with urllib.request.urlopen(r, timeout=6) as f:
+        return json.load(f)
+
+
+# --- Ouvrir quelque chose
+def _applications():
+    dossiers = [os.path.expanduser("~/.local/share")] + os.environ.get("XDG_DATA_DIRS", "/usr/local/share:/usr/share").split(":")
+    dossiers += [os.path.expanduser("~/.local/share/flatpak/exports/share"), "/var/lib/flatpak/exports/share"]
+    vues = {}
+    for d in dossiers:
+        for f in glob.glob(os.path.join(d, "applications", "**", "*.desktop"), recursive=True):
+            ident = os.path.relpath(f, os.path.join(d, "applications")).replace("/", "-")
+            if ident in vues:
+                continue
+            noms, cache, section = [], False, ""
+            try:
+                for l in open(f, encoding="utf-8", errors="ignore"):
+                    l = l.strip()
+                    if l.startswith("["):
+                        section = l
+                    elif section == "[Desktop Entry]":
+                        if re.match(r"(Name|Name\[fr\]|GenericName\[fr\])=", l):
+                            noms.append(re.sub(r"\s+", " ", plat(l.split("=", 1)[1])).strip())
+                        elif re.match(r"(NoDisplay|Hidden)=true", l, re.I):
+                            cache = True
+            except OSError:
+                continue
+            vues[ident] = (noms, cache)
+    return vues
+
+
+def ouvrir(v):
+    p = re.sub(r"\s+", " ", plat(v)).strip()
+    p = re.sub(r"^(moi |l'application |l'appli |le logiciel |le jeu |le site |le dossier |mon dossier |mes |mon |ma |le |la |les |l'|un |une )+", "", p)
+    if not p:
+        return "Que dois-je ouvrir ?"
+    if p in DOSSIERS:
+        d = lire("xdg-user-dir", DOSSIERS[p])
+        if os.path.isdir(d):
+            lancer("xdg-open", d)
+            return f"J'ouvre le dossier {v.strip()}."
+    if p in SITES:
+        lancer("xdg-open", SITES[p])
+        return f"J'ouvre {v.strip()}."
+    applis = _applications()
+    if p in APPLIS:
+        bons = sorted((cache, len(i), i) for i, (_, cache) in applis.items() if APPLIS[p] in i.lower())
+        if bons:  # le nom le plus court : « mousepad », pas « mousepad-settings »
+            lancer("gtk-launch", bons[0][2])
+            return "C'est ouvert."
+    visibles = [(n, i) for i, (noms, cache) in applis.items() if not cache for n in noms if n]
+    choix = next((i for n, i in visibles if n == p), None)
+    choix = choix or next((i for n, i in visibles if len(p) > 3 and (f" {p} " in f" {n} " or (len(n) > 3 and f" {n} " in f" {p} "))), None)
+    if not choix:
+        proches = difflib.get_close_matches(p, [n for n, _ in visibles], 1, 0.75)
+        choix = next((i for n, i in visibles if proches and n == proches[0]), None)
+    if choix:
+        lancer("gtk-launch", choix)
+        return "C'est ouvert."
+    return f"Je ne trouve pas {v.strip()} sur ce PC. Vous pouvez l'installer depuis le Centre."
+
+
+# --- Son et écran
+def _nombre(v):
+    m = re.search(r"\d+", v)
+    if m:
+        return int(m.group())
+    return next((n for mot, n in NOMBRES.items() if re.search(rf"\b{mot}\b", plat(v))), None)
+
+
+NOMBRES = {"cent": 100, "quatre vingt dix": 90, "quatre vingt": 80, "soixante dix": 70, "soixante": 60, "cinquante": 50, "quarante": 40, "trente": 30,
+           "vingt cinq": 25, "vingt": 20, "quinze": 15, "douze": 12, "dix": 10, "neuf": 9, "huit": 8, "sept": 7, "six": 6, "cinq": 5, "quatre": 4,
+           "trois": 3, "deux": 2, "une": 1, "un": 1, "zero": 0}
+
+
+def son(v):
+    p, n, s = plat(v), _nombre(v), "@DEFAULT_SINK@"
+    if "muet" in p:
+        return "Le son est coupé." if reussi("pactl", "set-sink-mute", s, "1") else "Je n'arrive pas à régler le son."
+    if n is None and "retablir" not in p and "plus" not in p and "moins" not in p:
+        return "Quel volume voulez-vous ?"
+    reussi("pactl", "set-sink-mute", s, "0")
+    if "retablir" in p:
+        return "Le son est revenu."
+    if n is not None and "plus" not in p and "moins" not in p:
+        n = min(n, 100)
+        ok, r = reussi("pactl", "set-sink-volume", s, f"{n}%"), f"Volume à {n} %."
+    else:
+        actuel = _volume()
+        n = max(0, min(100, actuel + (10 if "plus" in p else -10)))
+        ok, r = reussi("pactl", "set-sink-volume", s, f"{n}%"), f"Volume à {n} %."
+    return r if ok else "Je n'arrive pas à régler le son."
+
+
+def _volume():
+    m = re.search(r"(\d+)%", lire("pactl", "get-sink-volume", "@DEFAULT_SINK@"))
+    return int(m.group(1)) if m else 50
+
+
+def luminosite(v):
+    p, n = plat(v), _nombre(v)
+    if n is None and "plus" not in p and "moins" not in p:
+        return "Quelle luminosité voulez-vous ?"
+    val = "+15%" if "plus" in p else "15%-" if "moins" in p else f"{max(5, min(100, n))}%"
+    if reussi("brightnessctl", "--class=backlight", "--min-value=1%", "set", val):
+        return "Luminosité réglée."
+    return "Je n'arrive pas à régler la luminosité de cet écran."
+
+
+# --- Renseignements
+def heure(_=""):
+    m = datetime.datetime.now()
+    return f"Il est {m.hour} heure{'s' if m.hour > 1 else ''}{f' {m.minute}' if m.minute else ''}."
+
+
+def date(_=""):
+    j = datetime.date.today()
+    return f"Nous sommes le {JOURS[j.weekday()]} {'premier' if j.day == 1 else j.day} {MOIS[j.month - 1]} {j.year}."
+
+
+def batterie(_=""):
+    for b in sorted(glob.glob("/sys/class/power_supply/BAT*")):
+        try:
+            n = open(b + "/capacity").read().strip()
+            e = open(b + "/status").read().strip()
+        except OSError:
+            continue
+        return f"Batterie à {n} %, " + {"Charging": "en charge.", "Discharging": "sur batterie.", "Full": "pleine."}.get(e, "sur secteur.")
+    return "Je ne vois pas de batterie sur ce PC."
+
+
+def etat(_=""):
+    mem = {l.split(":")[0]: int(l.split()[1]) for l in open("/proc/meminfo") if ":" in l}
+    pris, total = (mem["MemTotal"] - mem["MemAvailable"]) / 1048576, mem["MemTotal"] / 1048576
+    d = shutil.disk_usage("/")
+    r = f"Mémoire utilisée : {pris:.1f} sur {total:.0f} gigaoctets. Il reste {d.free / 1e9:.0f} gigaoctets sur le disque."
+    t = []
+    for z in glob.glob("/sys/class/thermal/thermal_zone*"):
+        try:
+            if "x86_pkg" in open(z + "/type").read():
+                t.append(int(open(z + "/temp").read()) // 1000)
+        except (OSError, ValueError):
+            pass
+    return (r + (f" Le processeur est à {max(t)} degrés." if t else "")).replace(".", ",", 1)
+
+
+CIEL = [((0,), "ciel dégagé"), ((1, 2), "quelques nuages"), ((3,), "ciel couvert"), ((45, 48), "brouillard"), (range(51, 58), "bruine"), (range(61, 68), "pluie"),
+        (range(71, 78), "neige"), (range(80, 83), "averses"), ((85, 86), "averses de neige"), (range(95, 100), "orages")]
+
+
+def meteo(v):
+    if not reglages.lire("internet"):
+        return "L'accès à Internet est coupé dans mes réglages."
+    v = v.strip(" .?!")
+    demain = "demain" in plat(v)
+    v = re.sub(r"(?i)\b(demain|aujourd'hui|ce soir|maintenant)\b", "", v).strip(" ,") or reglages.lire("ville")
+    if not v:
+        return "Pour quelle ville ? Dites par exemple : météo à Lyon."
+    try:
+        g = telecharger_json("https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name=" + urllib.parse.quote(v)).get("results")
+        if not g:
+            return f"Je ne trouve pas la ville {v}."
+        g = g[0]
+        d = telecharger_json(f"https://api.open-meteo.com/v1/forecast?latitude={g['latitude']}&longitude={g['longitude']}&timezone=auto&forecast_days=2"
+                             "&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max")
+    except (OSError, ValueError, KeyError):
+        return "Je n'arrive pas à joindre le service météo. Vérifiez Internet."
+    reglages.ecrire("ville", g["name"])
+    ciel = lambda c: next((n for codes, n in CIEL if c in codes), "temps variable")
+    j, i = d["daily"], int(demain)
+    pluie = j["precipitation_probability_max"][i]
+    fin = f"entre {round(j['temperature_2m_min'][i])} et {round(j['temperature_2m_max'][i])} degrés" + (f", risque de pluie {pluie} %" if pluie else "")
+    if demain:
+        return f"Demain à {g['name']} : {ciel(j['weather_code'][1])}, {fin}."
+    return f"À {g['name']} : {round(d['current']['temperature_2m'])} degrés, {ciel(d['current']['weather_code'])}. Aujourd'hui {fin}."
+
+
+def commande(v):
+    nom = re.sub(r"\s+", " ", plat(v)).strip()
+    try:
+        t = json.load(open("/usr/share/volt/tuto/tuto.json", encoding="utf-8"))
+    except OSError:
+        return "Je ne trouve pas le tuto."
+    noms = [c.get("n", "").lower() for c in t["commandes"] + t["kali"]]
+    if nom not in noms:  # « chmod » s'entend mal : on prend le nom le plus proche
+        nom = (difflib.get_close_matches(nom.replace(" ", ""), noms, 1, 0.7) or [nom])[0]
+    for c in t["commandes"] + t["kali"]:
+        if c.get("n", "").lower() == nom:
+            return f"{c['n']} : " + re.sub(r"<[^>]+>", "", c["d"]) + (f" Exemple : {c['e']}" if c.get("e") else "")
+    return f"« {v.strip()} » n'est pas dans le tuto."
+
+
+# --- Minuteur et notes
+def _duree(p):
+    total, u = 0, {"h": 3600, "m": 60, "s": 1}
+    for n, unite in re.findall(r"(\d+|\b(?:" + "|".join(NOMBRES) + r")\b)\s*(heure|minute|seconde|min|h\b|sec)", p):
+        total += (int(n) if n.isdigit() else NOMBRES[n]) * u[unite[0]]
+    return total + (1800 if re.search(r"demi heure|et demie", p) else 0) + (900 if re.search(r"quart d'heure", p) else 0)
+
+
+def minuteur(v, prevenir=None):
+    p = plat(v)
+    s = _duree(p)
+    if not 1 <= s <= 86400:
+        return "Pour combien de temps ? Dites par exemple : minuteur de 10 minutes."
+    m = re.search(r"(?:(?:pour|de|que)\s+|d')(?!\d)((?!(?:" + "|".join(NOMBRES) + r")\b).+)$", re.sub(r"dans\s+.*?(heures?|minutes?|secondes?)", lambda x: " " * len(x.group()), p))
+    motif = v[m.start(1):m.end(1)].strip(" .,") if m and not _duree(m.group(1)) else (v.split(",", 1)[1].strip(" .") if "," in v else "")
+    motif = re.sub(r"(?i)\s*dans\s+\S+\s+(heures?|minutes?|secondes?)$", "", motif)
+    texte = f"Rappel : {motif}." if motif else "Le minuteur est terminé."
+
+    def sonner():
+        reussi("notify-send", "-u", "critical", "Jarvis", texte)
+        if prevenir:
+            prevenir(texte)
+    t = threading.Timer(s, sonner)
+    t.daemon = True
+    t.start()
+    h, r = divmod(s, 3600)
+    mi, se = divmod(r, 60)
+    dit = " ".join(f"{n} {u}{'s' if n > 1 else ''}" for n, u in ((h, "heure"), (mi, "minute"), (se, "seconde")) if n)
+    return f"C'est noté, dans {dit}{f' : {motif}' if motif else ''}."
+
+
+def _notes():
+    d = lire("xdg-user-dir", "DOCUMENTS")
+    return os.path.join(d if os.path.isdir(d) else os.path.expanduser("~"), "Notes de Jarvis.txt")
+
+
+def note(v):
+    v = v.strip()
+    if not v:
+        return "Que dois-je noter ?"
+    with open(_notes(), "a", encoding="utf-8") as f:
+        f.write(f"{datetime.datetime.now():%d/%m/%Y %H:%M}  {v}\n")
+    return "C'est noté."
+
+
+def lire_notes(_=""):
+    try:
+        l = [x.split("  ", 1)[1].strip() for x in open(_notes(), encoding="utf-8") if "  " in x][-3:]
+    except OSError:
+        l = []
+    return "Vos dernières notes : " + " ; ".join(l) + "." if l else "Vous n'avez pas encore de note."
+
+
+# --- Internet, musique, système
+def chercher(v):
+    lancer("xdg-open", "https://duckduckgo.com/?q=" + urllib.parse.quote(v.strip()))
+    return f"Je cherche {v.strip()}."
+
+
+def video(v):
+    lancer("xdg-open", "https://www.youtube.com/results?search_query=" + urllib.parse.quote(v.strip()))
+    return f"Voici {v.strip()} sur YouTube."
+
+
+def capture(_=""):
+    d = lire("xdg-user-dir", "PICTURES")
+    f = os.path.join(d if os.path.isdir(d) else os.path.expanduser("~"), f"Capture {datetime.datetime.now():%Y-%m-%d %H-%M-%S}.png")
+    lancer("xfce4-screenshooter", "-f", "-s", f)
+    return "Capture enregistrée dans vos images."
+
+
+def musique(v):
+    p = plat(v)
+    if p.strip() and not re.search(r"pause|suiv|prec|lecture|reprend|stop|arret", p):
+        return video(v)
+    a = "next" if "suiv" in p else "previous" if "prec" in p else "play-pause"
+    return "Voilà." if reussi("playerctl", a) else "Aucune musique n'est en cours."
+
+
+def wifi(v):
+    oui = not re.search(r"non|off|coupe|desactive", plat(v))
+    if reussi("nmcli", "radio", "wifi", "on" if oui else "off"):
+        return "Wi-Fi activé." if oui else "Wi-Fi coupé."
+    return "Je n'arrive pas à changer le Wi-Fi."
+
+
+def _systeme(cmd, dit):
+    def f(_=""):
+        threading.Timer(2.5, lancer, cmd).start()
+        return dit
+    return f
+
+
+verrouiller = _systeme(("xflock4",), "Je verrouille.")
+veille = _systeme(("systemctl", "suspend"), "Bonne nuit.")
+eteindre = _systeme(("systemctl", "poweroff"), "J'éteins. À bientôt.")
+redemarrer = _systeme(("systemctl", "reboot"), "Je redémarre.")
+
+
+def maj(_=""):
+    lancer("xfce4-terminal", "--title=Mise à jour", "-x", "volt-installer", "maj", "--pause")
+    return "La fenêtre de mise à jour est ouverte. Tapez votre mot de passe dedans."
+
+
+# --- Calcul exact, sans passer par le modèle de langage
+_OP = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
+
+
+def calcul(p):
+    p = re.sub(r"(?<=\d)\s*x\s*(?=\d)", " * ", p)
+    for a, b in ((r"divise par", "/"), (r"multiplie par|fois", "*"), (r"plus", "+"), (r"moins", "-"), (r"virgule", "."), (r"egale?s?|euros?", " ")):
+        p = re.sub(rf"\s*\b(?:{a})", f" {b} " if b != "." else ".", p)
+    p = re.sub(r"(\d+(?:[.,]\d+)?)\s*(?:%|pour ?cents?)\s*(?:de|d')", lambda m: f"0.01 * {m.group(1)} * ", p)
+    p = re.sub(r"(?<=\d),(?=\d)", ".", re.sub(r"(?<=\d) (?=\d{3}\b)", "", p)).strip()
+    if not re.fullmatch(r"[\d.+\-*/ ]{3,60}", p) or not re.search(r"[+\-*/]", p):
+        return None
+
+    def ev(n):
+        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)):
+            return n.value
+        if isinstance(n, ast.BinOp) and type(n.op) in _OP:
+            return _OP[type(n.op)](ev(n.left), ev(n.right))
+        if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub):
+            return -ev(n.operand)
+        raise ValueError
+    try:
+        r = round(ev(ast.parse(re.sub(r"(?<![\d.])0+(?=\d)", "", p), mode="eval").body), 4)
+    except ZeroDivisionError:
+        return "On ne peut pas diviser par zéro."
+    except (ValueError, SyntaxError):
+        return None
+    return f"Ça fait {f'{r:g}' if abs(r) < 1e6 and r != int(r) else int(r) if r == int(r) else r}.".replace(".", ",", 0 if r == int(r) else 1)
+
+
+AIDE = ("Je peux ouvrir vos applications, régler le son et la luminosité, donner l'heure, la météo et l'état du PC, lancer un minuteur, prendre des notes, "
+        "chercher sur Internet, expliquer une commande Linux, et répondre à vos questions. Dites par exemple : ouvre Steam, ou rappelle-moi dans 10 minutes de sortir le plat.")
+
+
+BLAGUES = [
+    "Que dit un électricien quand il est en retard ? Désolé, je ne suis pas au courant.",
+    "Pourquoi les programmeurs confondent-ils Halloween et Noël ? Parce que 31 octal égale 25 décimal.",
+    "Quel est le comble pour un électricien ? De ne pas être au courant des nouvelles.",
+    "Il y a 10 sortes de gens : ceux qui comprennent le binaire, et les autres.",
+    "Pourquoi l'ordinateur a-t-il froid ? Parce qu'il a laissé une fenêtre ouverte.",
+    "Que fait une fraise sur un cheval ? Tagada, tagada.",
+    "Quel est le fruit préféré des profs d'histoire ? La datte.",
+    "Pourquoi les robots n'ont-ils jamais peur ? Parce qu'ils ont des nerfs d'acier.",
+    "J'ai demandé à Windows de redémarrer. Il me demande encore si je suis sûr.",
+    "Que dit une imprimante dans l'eau ? J'ai papier.",
+]
+
+
+def comprendre(texte):
+    """Phrases courantes : réponse immédiate, sans modèle de langage. Rend (action, valeur) ou None."""
+    p = plat(texte)
+    m = re.match(r"\s*(?:(?:he|hey|eh|ok|dis|bonjour|salut)\s+)?(?:(?:jarvis|djarvis|jarvi|gervais|charvis)\b)?\s*"
+                 r"(?:(?:est ce que )?(?:tu peux|peux tu|vous pouvez|pouvez vous|tu pourrais|pourrais tu|je voudrais que tu|j'aimerais que tu|il faudrait)\s+)?(?:me\s+|m')?", p)
+    p, t = p[m.end():], texte[m.end():]
+    f = re.search(r"\s*(?:s'il (?:te|vous) plait|stp|merci(?: beaucoup)?|maintenant|tout de suite)?\s*$", p)
+    p, t = p[:f.start()], t[:f.start()]
+    ch = lambda motif: re.search(motif, p)
+    orig = lambda mm, g=1: t[mm.start(g):mm.end(g)].strip(" .,?!:")
+
+    if not p.strip():
+        return ("dire", "Avec plaisir." if re.search(r"\bmerci\b", plat(texte)) else "Oui, je vous écoute.")
+    if ch(r"^\s*(stop|tais toi|taisez vous|silence|arrete( de parler)?|chut|c'est bon|laisse tomber|annule)\s*$"):
+        return ("dire", "")
+    if ch(r"^\s*(que (sais|peux) tu faire|qu'est ce que tu (sais|peux) faire|aide( moi)?|tu sais faire quoi)\s*$"):
+        return ("dire", AIDE)
+    if ch(r"\bblague\b") and len(p.split()) < 9:
+        return ("dire", random.choice(BLAGUES))
+    if ch(r"^\s*(qui es tu|t'es qui|comment tu t'appelles|presente toi)\s*$"):
+        return ("dire", "Je suis Jarvis, l'assistant de Volt OS. Je fonctionne sur votre PC, votre voix n'en sort pas.")
+    if mm := ch(r"^\s*(?:rappelle(?:r)?(?: moi)?|previens(?: moi)?|(?:mets|lance|demarre|fais|regle|met)\s+(?:moi )?(?:un )?(?:minuteur|compte a rebours|rappel|chrono(?:metre)?)|minuteur|reveille(?: moi)?)\b(.*)$"):
+        return ("minuteur", orig(mm))
+    if mm := ch(r"^\s*(?:note[rz]?|prends?(?: en)? note|ajoute (?:a|dans) (?:mes )?notes?)\s*(?:que |qu'|de |d'|:)?\s*(.+)$"):
+        return ("note", orig(mm))
+    if ch(r"\b(lis|lire|relis|quelles sont|montre)\b.*\bnotes\b"):
+        return ("lire_notes", "")
+    if ch(r"\b(son|volume|plus fort|moins fort)\b") and not ch(r"\b(luminosite|qui|pourquoi|comment|ouvre)\b"):
+        n = _nombre(re.sub(r"\b(un|une)\b", " ", p))
+        if ch(r"\b(coupe|muet|enleve|desactive)\b"): return ("son", "muet")
+        if ch(r"\b(remets?|retablis?|reactive|active)\b") and n is None: return ("son", "retablir")
+        if n is not None and not ch(r"\b(de|d')\s*\d+"): return ("son", str(n))
+        if ch(r"\b(monte|augmente|plus)\b"): return ("son", "plus")
+        if ch(r"\b(baisse|diminue|moins|descends?)\b"): return ("son", "moins")
+    if ch(r"\bluminosite\b"):
+        n = _nombre(re.sub(r"\b(un|une)\b", " ", p))
+        if n is not None: return ("luminosite", str(n))
+        if ch(r"\b(monte|augmente|plus)\b"): return ("luminosite", "plus")
+        if ch(r"\b(baisse|diminue|moins|reduis)\b"): return ("luminosite", "moins")
+    if ch(r"\bquel(?:le)?s? heures?\b|\bl'heure\s*$|^\s*heure\s*$"):
+        return ("heure", "")
+    if ch(r"\bquel jour (on est|sommes|est)|\bon est (quel jour|le combien)|\bquelle (est la )?date|\bla date\s*$"):
+        return ("date", "")
+    if ch(r"\bbatterie\b") and not ch(r"\b(pourquoi|comment|economi)"):
+        return ("batterie", "")
+    if ch(r"\b(etat|temperature|sante) (du|de l'|de mon) ?(pc|ordinateur|ordi|systeme|processeur)|\b(memoire|place|espace)\b.*\b(reste|libre|utilise)"):
+        return ("etat", "")
+    if ch(r"\bmeteo\b|\bquel temps\b|\bil (va )?(pleu|faire (beau|chaud|froid))|\bva t il pleuvoir"):
+        mm = ch(r"\b(?:a|au|aux|sur|pour|en)\s+(?!demain|aujourd|ce soir)([a-z][a-z' ]+?)(?:\s+(?:demain|aujourd'hui|ce soir))?\s*$")
+        return ("meteo", ((orig(mm) if mm else "") + (" demain" if ch(r"\bdemain\b") else "")).strip())
+    if mm := ch(r"(?:cherche|recherche|mets?|lance|joue|trouve|regarde)r?\s+(?:moi )?(.+?)\s+(?:sur|dans) (?:you ?tube|youtube)"):
+        return ("video", orig(mm))
+    if mm := ch(r"^\s*(?:cherche|recherche|google)r?\s+(?:moi )?(?:sur (?:internet|le web|google|le net) )?(.+?)(?:\s+sur (?:internet|le web|google|le net))?\s*$"):
+        return ("chercher", orig(mm))
+    if ch(r"\bcapture (d'ecran|l'ecran|ecran)|\bscreenshot"):
+        return ("capture", "")
+    if ch(r"\b(musique|chanson|morceau|titre|piste)\b.*\b(suivant|prochain)|^\s*suivant"): return ("musique", "suivant")
+    if ch(r"\b(musique|chanson|morceau|titre|piste)\b.*\bprecedent"): return ("musique", "precedent")
+    if ch(r"^\s*(mets?( la musique)? (en )?pause|pause|reprends|(arrete|coupe|remets?|relance) la musique)"): return ("musique", "pause")
+    if ch(r"\b(wifi|wi fi)\b"):
+        if ch(r"\b(coupe|desactive|etein[st]|arrete|enleve)\b"): return ("wifi", "non")
+        if ch(r"\b(active|allume|remets?|reactive)\b"): return ("wifi", "oui")
+    if ch(r"\bverrouille"): return ("verrouiller", "")
+    if ch(r"\ben veille\b"): return ("veille", "")
+    if ch(r"^\s*(etein[st]?|arrete|coupe|ferme|eteindre)( toi)?( (le|l'|mon|ce) ?(pc|ordinateur|ordi|systeme))?\s*$") and ch(r"\b(etein[st]?|eteindre|pc|ordinateur|ordi|systeme)\b"):
+        return ("eteindre", "")
+    if ch(r"^\s*(redemarre|relance|reboot|redemarrer)( (le|l'|mon|ce) ?(pc|ordinateur|ordi|systeme))?\s*$"): return ("redemarrer", "")
+    if ch(r"\b(mets?|mettre|fais)\b.*\b(a jour|mises? a jour)\b|^\s*mise a jour"): return ("maj", "")
+    if mm := ch(r"(?:commande|outil)\s+(?:linux |kali )?([a-z0-9.+ ]+?)\s*$"):
+        if ch(r"\b(explique|sert|c'est quoi|qu'est ce|que fait|comment)\b") and len(mm.group(1).split()) <= 2: return ("commande", orig(mm))
+    if mm := ch(r"^\s*(?:combien (?:ca |sa )?(?:font|fait)|calcule|ca fait combien|c'est combien)\s+(.+)$"):
+        r = calcul(mm.group(1))
+        if r: return ("dire", r)
+    if mm := ch(r"^\s*(?:ouvre|lance|demarre|ouvrir|lancer|va sur|allume)\s+(.+)$"):
+        return ("ouvrir", re.sub(r"(?i)^moi ", "", orig(mm)))
+    return None
+
+
+def executer(nom, valeur="", prevenir=None):
+    if nom not in ACTIONS:
+        return "Je ne sais pas faire ça."
+    valeur = str(valeur or "")[:300].replace("\n", " ")
+    try:
+        return minuteur(valeur, prevenir) if nom == "minuteur" else globals()[nom](valeur)
+    except Exception as e:  # une action ratée ne doit jamais arrêter Jarvis
+        return f"Ça n'a pas marché : {type(e).__name__}."

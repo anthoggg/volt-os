@@ -1,0 +1,10 @@
+#!/bin/bash
+# Ouvre Jarvis, l'assistant vocal.   jarvis --texte "quelle heure est-il" : réponse écrite, dans le terminal
+if [ ! -e /opt/volt-jarvis/pret ]; then
+  if [ -t 1 ]; then echo "Jarvis n'est pas installé. Tape : volt-installer jarvis"; exit 1; fi
+  zenity --question --title="Jarvis" --width=420 --ok-label="Installer" --cancel-label="Plus tard" \
+    --text="Jarvis n'est pas encore installé.\n\nPrévois environ 6 Go à télécharger et 8 Go sur le disque." 2>/dev/null || exit 0
+  exec xfce4-terminal --title="Installation de Jarvis" -x volt-installer jarvis --pause
+fi
+export PYTHONDONTWRITEBYTECODE=1
+exec /opt/volt-jarvis/python/bin/python3 /usr/local/lib/volt/jarvis/fenetre.py "$@"

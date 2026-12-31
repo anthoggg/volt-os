@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installe un élément.  Usage : volt-installer {maj|nvidia|manette|steam|geforce|kali|kali-tout|kali-retirer|vpn|tor}
+# Installe un élément.  Usage : volt-installer {maj|nvidia|manette|steam|geforce|kali|kali-tout|kali-retirer|jarvis|jarvis-retirer|vpn|tor}
 quoi=${1:-}; pause=${2:-}
 FLATHUB=https://dl.flathub.org/repo/flathub.flatpakrepo
 
@@ -43,6 +43,69 @@ espace_kali() { # nom du métapaquet Kali
   echo; echo "Ouvre « Outils Kali » dans le menu, ou tape : kali"
 }
 
+prendre() { # adresse, empreinte, fichier : ne télécharge que ce qui manque, et vérifie que c'est le bon
+  if [ -f "$3" ] && echo "$2  $3" | sha256sum -c --quiet 2>/dev/null; then return 0; fi
+  echo "   ${3##*/}"; sudo mkdir -p "${3%/*}"
+  sudo wget -q --show-progress --tries=5 -c -O "$3.part" "$1" || { sudo rm -f "$3.part"; sudo wget -q --show-progress --tries=5 -O "$3.part" "$1"; }
+  echo "$2  $3.part" | sha256sum -c --quiet || { sudo rm -f "$3.part"; echo "Fichier abîmé ou modifié : $1"; exit 1; }
+  sudo mv "$3.part" "$3"
+}
+assistant_jarvis() {
+  J=/opt/volt-jarvis; code=/usr/local/lib/volt/jarvis; place 12
+  dire "1/5 : outils nécessaires"
+  sudo apt-get update
+  sudo apt-get install -y python3-venv python3-gi python3-gi-cairo gir1.2-gtk-3.0 pulseaudio-utils brightnessctl playerctl libnotify-bin libgtk-3-bin xdg-utils zstd wget
+  if dpkg -s nvidia-driver >/dev/null 2>&1; then # sans ça, le modèle n'utilise pas la carte graphique
+    sudo apt-get install -y nvidia-driver-cuda || sudo apt-get install -y libcuda1 || true
+  fi
+  dire "2/5 : reconnaissance et synthèse de la voix"
+  [ -x $J/python/bin/pip ] || sudo python3 -m venv --system-site-packages $J/python
+  sudo $J/python/bin/pip install -q --no-cache-dir --only-binary :all: -r $code/paquets-python.txt
+  sudo $J/python/bin/pip install -q --no-cache-dir --no-deps openwakeword==0.6.0
+  hf=https://huggingface.co; r=resolve/536b0662742c02347bc0e980a01041f333bce120; w=$hf/Systran/faster-whisper-small/$r
+  v=$hf/rhasspy/piper-voices/resolve/8d2c956a41f53fda9e69322732b123196795ab29/fr/fr_FR/tom/medium/fr_FR-tom-medium.onnx
+  o=https://github.com/dscripka/openWakeWord/releases/download/v0.5.1
+  prendre $w/model.bin 3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671 $J/whisper/model.bin
+  prendre $w/config.json b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828 $J/whisper/config.json
+  prendre $w/tokenizer.json fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab $J/whisper/tokenizer.json
+  prendre $w/vocabulary.txt 34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913 $J/whisper/vocabulary.txt
+  prendre $v bf65074ccdeeeeaa832e75edb1c0a513c01c9a972bdf085ff8a6e71ea234fd41 $J/voix/fr_FR-tom-medium.onnx
+  prendre $v.json 2f7f885ad5a0aad802e3cc24e4f57239febdcb142b4876de5d238094674361cc $J/voix/fr_FR-tom-medium.onnx.json
+  prendre $o/hey_jarvis_v0.1.onnx 94a13cfe60075b132f6a472e7e462e8123ee70861bc3fb58434a73712ee0d2cb $J/appel/hey_jarvis_v0.1.onnx
+  prendre $o/melspectrogram.onnx ba2b0e0f8b7b875369a2c89cb13360ff53bac436f2895cced9f479fa65eb176f $J/appel/melspectrogram.onnx
+  prendre $o/embedding_model.onnx 70d164290c1d095d1d4ee149bc5e00543250a7316b59f31d056cff7bd3075c1f $J/appel/embedding_model.onnx
+  dire "3/5 : Ollama, qui fait tourner le modèle (1,8 Go)"
+  if [ "$(cat $J/ollama/version 2>/dev/null)" != 0.40.26 ]; then
+    prendre https://github.com/ollama/ollama/releases/download/v0.40.26/ollama-linux-amd64.tar.zst \
+      af4d3fd9162092b20626fcf1c28903d45fffe4b32a58a10343121467122a802d $J/ollama.tar.zst
+    sudo rm -rf $J/ollama; sudo mkdir -p $J/ollama; sudo tar --zstd --no-same-owner -xf $J/ollama.tar.zst -C $J/ollama
+    sudo rm -f $J/ollama.tar.zst; echo 0.40.26 | sudo tee $J/ollama/version >/dev/null
+  fi
+  dire "4/5 : modèle de langage (3,3 Go)"
+  echo qwen3.5:4b | sudo tee $J/modele >/dev/null
+  $J/python/bin/python3 -B - <<'FIN'
+import subprocess, sys
+sys.path.insert(0, "/usr/local/lib/volt/jarvis")
+import cerveau
+c = cerveau.Cerveau(); c.demarrer()
+r = subprocess.run([cerveau.RACINE + "/ollama/bin/ollama", "pull", cerveau.modele()], env=cerveau.environnement()).returncode
+c.fermer(); sys.exit(r)
+FIN
+  dire "5/5 : raccourcis"
+  sudo touch $J/pret
+  if [ -n "${DISPLAY:-}" ]; then
+    for t in '<Super>j' XF86Launch1; do
+      xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/$t" -n -t string -s jarvis 2>/dev/null || true
+    done
+    b=$(xdg-user-dir DESKTOP); a="$b/volt-jarvis.desktop"
+    if [ -d "$b" ]; then
+      cp -f /usr/share/applications/volt-jarvis.desktop "$a"; chmod +x "$a"
+      gio set -t string "$a" metadata::xfce-exe-checksum "$(sha256sum "$a" | cut -d' ' -f1)" 2>/dev/null || true; touch "$a"
+    fi
+  fi
+  echo; echo "Jarvis est prêt : touche Windows+J, ou l'icône sur le Bureau."
+}
+
 autoriser_pilotes() { # Secure Boot n'accepte que les pilotes signés par une clé que tu as approuvée
   [ -f /var/lib/dkms/mok.pub ] || return 0
   if sudo mokutil --test-key /var/lib/dkms/mok.pub 2>&1 | grep -q 'already enrolled'; then return 0; fi
@@ -83,7 +146,7 @@ pilote_nvidia() {
     tmp=$(mktemp -d)
     wget -q -O "$tmp/cle.deb" https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64/cuda-keyring_1.1-1_all.deb
     sudo dpkg -i "$tmp/cle.deb"; rm -r "$tmp"
-    sudo apt-get update; sudo apt-get install -y nvidia-driver nvidia-kernel-open-dkms
+    sudo apt-get update; sudo apt-get install -y nvidia-driver nvidia-driver-cuda nvidia-kernel-open-dkms
   else
     dire "Carte plus ancienne : pilote de Debian"
     sudo apt-get install -y nvidia-driver firmware-misc-nonfree
@@ -121,6 +184,10 @@ case $quoi in
   kali-retirer)
     read -rp "Supprimer l'espace Kali ? Tes fichiers de ~/Kali restent. [o/N] " r; [[ $r == [oOyY]* ]] || exit 1
     distrobox rm --root --force kali; rm -f "$HOME/Kali/.pret" ;;
+  jarvis) assistant_jarvis ;;
+  jarvis-retirer)
+    read -rp "Supprimer Jarvis et ses réglages ? Tes notes restent. [o/N] " r; [[ $r == [oOyY]* ]] || exit 1
+    sudo rm -rf /opt/volt-jarvis; rm -rf "$HOME/.local/share/jarvis" "$HOME/.config/jarvis"; rm -f "$(xdg-user-dir DESKTOP)/volt-jarvis.desktop" ;;
   vpn)
     dire "Installation de Proton VPN (dépôt officiel)"
     base=https://repo.protonvpn.com/debian/dists/stable/main/binary-all
@@ -135,5 +202,5 @@ case $quoi in
   tor)
     dire "Installation du navigateur Tor"; flathub_systeme
     sudo flatpak install -y flathub org.torproject.torbrowser-launcher; relance ;;
-  *) echo "Usage : volt-installer {maj|nvidia|manette|steam|geforce|kali|kali-tout|kali-retirer|vpn|tor}"; exit 2 ;;
+  *) echo "Usage : volt-installer {maj|nvidia|manette|steam|geforce|kali|kali-tout|kali-retirer|jarvis|jarvis-retirer|vpn|tor}"; exit 2 ;;
 esac

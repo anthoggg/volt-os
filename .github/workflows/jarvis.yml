@@ -1,0 +1,22 @@
+name: Essai de Jarvis
+# Installe Jarvis dans un Debian 13 neuf, lui parle avec une voix de synthèse et range le résultat dans la branche « essais-jarvis ».
+on:
+  push: { branches: [jarvis] }
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  essai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - name: Installer et essayer
+        run: |
+          mkdir -p /tmp/r; docker run --rm -v "$GITHUB_WORKSPACE:/src" -v /tmp/r:/r debian:trixie bash /src/volt-os/essai/jarvis.sh > /tmp/r/rapport.txt 2>&1 || true
+          sudo chown -R "$USER" /tmp/r
+      - name: Ranger
+        if: always()
+        run: |
+          cd /tmp/r && git init -q -b essais-jarvis && git config user.name "Essais automatiques" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Essai de Jarvis" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" essais-jarvis

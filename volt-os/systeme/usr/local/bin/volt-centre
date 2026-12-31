@@ -13,6 +13,7 @@ while true; do
     geforce   "Installer GeForce NOW"      "Application officielle NVIDIA" \
     kali      "Installer les outils Kali"  "Ensemble courant, prévois 25 Go libres" \
     kali-tout "Installer TOUS les outils Kali" "Très long, prévois 60 Go libres" \
+    jarvis    "Installer Jarvis"          "Assistant vocal sur ton PC, prévois 12 Go libres" \
     vpn       "Installer Proton VPN"       "Offre gratuite, compte nécessaire" \
     tor       "Installer le navigateur Tor" "Navigation plus anonyme, mais lente" \
     bilan     "Vérifier ma sécurité"       "Pare-feu, mises à jour, chiffrement" \
