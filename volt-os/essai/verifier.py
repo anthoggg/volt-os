@@ -15,7 +15,8 @@ class VM:
         for f in (self.m, self.s):
             if os.path.exists(f): os.remove(f)
         kvm = ["-enable-kvm", "-cpu", "host"] if os.path.exists("/dev/kvm") else []
-        self.p = subprocess.Popen(["qemu-system-x86_64", *kvm, "-m", "4096", "-smp", "2", "-display", "none", "-vga", "none",
+        machine = [] if os.environ.get("ANCIEN_PC") else ["-machine", "q35"]   # q35 : PC récent, sans lecteur de disquette
+        self.p = subprocess.Popen(["qemu-system-x86_64", *machine, *kvm, "-m", "4096", "-smp", "2", "-display", "none", "-vga", "none",
             "-device", "virtio-vga,xres=1280,yres=800", "-device", "qemu-xhci", "-device", "usb-tablet", "-nic", "user,model=virtio-net-pci",
             "-monitor", f"unix:{self.m},server,nowait", "-qmp", f"unix:/tmp/{nom}.qmp,server,nowait", "-serial", f"unix:{self.s},server,nowait", *options])
         time.sleep(2)
@@ -95,7 +96,7 @@ if len(sys.argv) > 3:
     uefi = ["-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd", "-drive", "if=pflash,format=raw,file=/tmp/vars.fd",
             "-drive", "file=/tmp/disque.qcow2,if=virtio,cache=unsafe"]
     v = None
-    for ligne in re.split(r"[;\n]", open(sys.argv[3], encoding="utf-8").read()):
+    for ligne in open(sys.argv[3], encoding="utf-8").read().splitlines():
         o, _, a = ligne.strip().partition(" ")
         if not o: continue
         print(">", o, a, flush=True)
