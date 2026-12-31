@@ -48,6 +48,15 @@ fi
 essaie systemctl enable NetworkManager
 essaie systemctl enable unattended-upgrades
 
+# --- Heure : réglée par Internet. À côté de Windows, l'horloge du PC reste à l'heure locale, comme il l'attend.
+essaie systemctl enable systemd-timesyncd
+if [ -d /run/systemd/system ] && [ -d /boot/efi/EFI/Microsoft ]; then
+  systemctl start systemd-timesyncd
+  for i in $(seq 20); do [ "$(timedatectl show -p NTPSynchronized --value)" = yes ] && break; sleep 2; done
+  if [ "$(timedatectl show -p NTPSynchronized --value)" = yes ]; then essaie timedatectl set-local-rtc 1
+  else echo "   Heure pas encore réglée par Internet : relance volt-maj plus tard"; fi
+fi
+
 # --- Légèreté : la logithèque ne reste pas en mémoire quand elle est fermée
 for f in /etc/xdg/autostart/org.gnome.Software.desktop /etc/xdg/autostart/gnome-software-service.desktop; do
   [ -f "$f" ] && ! grep -q '^Hidden=true' "$f" && sed -i '/^\[Desktop Entry\]/a Hidden=true' "$f"

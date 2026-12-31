@@ -47,6 +47,8 @@ D'abord dans Windows :
 3. Clic droit sur le menu Démarrer → Gestion des disques → clic droit sur C: → Réduire le volume. Libère au moins 80 Go (80000 Mo), ou 120 Go pour tous les outils Kali. Laisse cet espace **non alloué**, ne le formate pas.
 4. Éteins complètement le PC.
 
+Si Windows refuse de libérer assez de place (« Réduire » reste gris) : démarre sur la clé, ouvre **GParted**, choisis ton disque, clique sur la partition de Windows puis sur l'icône →•. Tape la nouvelle taille et laisse « Espace libre précédent » à 0. Valide avec la coche ✓. N'ouvre pas la partition de Windows avant, et redémarre une fois sous Windows juste après.
+
 Puis dans l'installateur, à l'étape « Partitions » :
 1. Vérifie que le bon disque est sélectionné en haut.
 2. Choisis **« Remplacer une partition »**, puis clique sur **« Espace libre »** (en gris) dans la barre « Actuel ».
@@ -54,6 +56,10 @@ Puis dans l'installateur, à l'étape « Partitions » :
 4. N'utilise ni « Installer à côté » (il rétrécit une partition de Windows), ni « Effacer le disque » (il supprime tout).
 
 Au démarrage, un menu te propose « Debian GNU/Linux », qui est Volt OS, ou « Windows Boot Manager ». Avec le chiffrement, la phrase secrète est demandée avant ce menu. Pour aller droit à Windows, appuie sur Échap à l'allumage et choisis Windows Boot Manager.
+
+### Si la phrase secrète est refusée au démarrage
+
+Tu arrives sur `grub>`. Fais Ctrl+Alt+Suppr et retape-la : à ce moment, le clavier est en qwerty. Pour écrire a, appuie sur Q ; pour q, sur A ; pour z, sur W ; pour w, sur Z ; pour m, sur la virgule. Les chiffres se tapent sans Maj.
 
 ### Dans tous les cas
 
