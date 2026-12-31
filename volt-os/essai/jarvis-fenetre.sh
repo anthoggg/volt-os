@@ -1,0 +1,30 @@
+#!/bin/bash
+# Fenêtre complète, avec un faux micro : on joue une question, on regarde l'écran.
+export DISPLAY=:9 LANG=C.UTF-8; Xvfb :9 -screen 0 1280x800x24 >/dev/null 2>&1 & sleep 2
+export XDG_RUNTIME_DIR=/tmp/run-a; mkdir -p -m 700 $XDG_RUNTIME_DIR
+pulseaudio --start --exit-idle-time=-1; sleep 1
+pactl load-module module-null-sink sink_name=hp >/dev/null; pactl load-module module-null-sink sink_name=micro >/dev/null
+pactl set-default-sink hp; pactl set-default-source micro.monitor
+xfwm4 >/dev/null 2>&1 & sleep 1
+photo() { import -window root /r/$1.png; }
+/opt/volt-jarvis/python/bin/python3 -B - <<'P'
+import sys, wave; sys.path.insert(0, "/usr/local/lib/volt/jarvis"); import voix
+b = voix.Bouche(); b.charger()
+for n, t in (("heure", "Quelle heure est-il ?"), ("eteins", "Éteins l'ordinateur."), ("non", "Non."), ("appel", "Hé, Djarvisse."), ("calcul", "Combien font douze fois huit ?")):
+    hz, s = b.synthese(t); w = wave.open(f"/tmp/{n}.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(hz); w.writeframes(s); w.close()
+P
+parecord --device=hp.monitor --file-format=wav /tmp/sortie.wav &
+jarvis > /r/jarvis.log 2>&1 & sleep 3; photo 1-reveil
+sleep 60; photo 2-pret
+jarvis; sleep 1.2; photo 3-ecoute; paplay --device=micro /tmp/heure.wav; sleep 1.5; photo 4-reflechit; sleep 9; photo 5-heure
+jarvis; sleep 1; paplay --device=micro /tmp/eteins.wav; sleep 11; photo 6-confirme; paplay --device=micro /tmp/non.wav; sleep 10; photo 7-annule
+f=$(xdotool search --name '^Jarvis$' | tail -1); xdotool windowfocus $f; xdotool type --delay 60 "Pourquoi la mer est salee ?"; xdotool key Return; sleep 45; photo 8-question
+sed -i 's/"appel": false/"appel": true/' ~/.config/jarvis/reglages.json 2>/dev/null || { mkdir -p ~/.config/jarvis; echo '{"appel": true}' > ~/.config/jarvis/reglages.json; }
+sleep 12; xdotool type --delay 60 "merci"; xdotool key Return; sleep 8; photo 9-appel-actif
+paplay --device=micro /tmp/appel.wav; sleep 1.2; photo 10-appel-entendu; paplay --device=micro /tmp/calcul.wav; sleep 9; photo 11-calcul
+ps -o rss,args -u anthony | sort -n | tail -5
+pkill -TERM -f jarvis/fenetre.py; sleep 3; echo "après fermeture :"; pgrep -af "ollama|fenetre.py" || echo "plus rien ne tourne"
+pkill parecord; /opt/volt-jarvis/python/bin/python3 -c "
+import wave, numpy as np; w = wave.open('/tmp/sortie.wav'); a = np.frombuffer(w.readframes(w.getnframes()), np.int16); n = w.getframerate() * w.getnchannels()
+print('son émis, par tranche de 5 s :', [int(np.abs(a[i:i + 5 * n]).max()) for i in range(0, len(a), 5 * n)])"
+cat /r/jarvis.log

@@ -7,7 +7,9 @@ RACINE = "/opt/volt-jarvis"
 PORT = 11436  # un port à part, pour ne pas gêner un Ollama déjà installé. Il n'écoute que ce PC.
 URL = f"http://127.0.0.1:{PORT}"
 MODELES = os.path.expanduser("~/.local/share/jarvis/modeles")
-SAVOIR = re.compile(r"\b(?:qui (?:est|etait|sont|etaient)|c'est quoi|c'est qui|qu'est ce (?:que|qu'|qui)|parle(?:z)? moi d|definition d|histoire d|raconte moi (?:l'histoire|la vie))")
+SAVOIR = re.compile(r"\b(?:qui (?:est|etait|sont|etaient)(?: ce que c'est)?|c'est quoi|c'est qui|qu'est ce (?:que c'est (?:que |qu')|que |qu')|(?:parle|parlez) moi (?:d'|de |du |des )|(?:definition|histoire|vie) (?:d'|de |du |des ))\s*")
+# Une vraie question se passe de l'outil : la réponse vient deux à trois fois plus vite
+QUESTION = re.compile(r"\s*(?:(?:he|hey|dis|ok)\s+)?(?:jarvis\s+)?(?:pourquoi|comment|qui|que|quels?|quelles?|qu'est|c'est quoi|ou|quand|combien|est ce qu|explique|raconte|parle|donne|dis moi|definition|penses|connais|sais tu|quoi)\b")
 
 
 def modele():
@@ -47,7 +49,7 @@ class Cerveau:
     def prechauffer(self):
         """Charge le modèle à l'avance : la première réponse arrive plus vite."""
         try:
-            for _ in self._discuter([{"role": "system", "content": self._consigne()}, {"role": "user", "content": "Bonjour"}], True, 1):
+            for _ in self._discuter([{"role": "system", "content": self._consigne(True)}, {"role": "user", "content": "Bonjour"}], True, 1):
                 pass
         except OSError:
             pass
@@ -64,22 +66,22 @@ class Cerveau:
         except OSError:
             return False
 
-    def _consigne(self):
+    def _consigne(self, outils):
         m = datetime.datetime.now()
-        return (f"Tu es Jarvis, l'assistant vocal personnel de {reglages.prenom()}, sur son PC sous Volt OS, un Linux basé sur Debian 13. "
-                "Tu réponds toujours en français, en une à trois phrases courtes, car ta réponse est lue à voix haute : pas de liste, pas de titre, pas d'emoji, pas de symbole. "
-                "Tu es courtois et efficace, avec une pointe d'humour, et tu vouvoies. "
-                "Si on te demande d'agir sur le PC, appelle l'outil agir. Ne dis jamais que tu as fait une action sans avoir appelé l'outil. "
-                "Pour une question ou une discussion, réponds directement, sans outil. "
-                "Si tu n'es pas sûr d'un fait, dis-le simplement au lieu d'inventer. Tu ne connais pas l'actualité récente. "
+        return (f"Tu es Jarvis, l'assistant vocal de {reglages.prenom()}, sur son PC sous Volt OS (Linux, Debian 13). "
+                "Réponds en français, en une à trois phrases courtes, lues à voix haute : ni liste, ni emoji, ni symbole. "
+                "Tu es courtois, efficace, avec une pointe d'humour, et tu vouvoies. "
+                + ("Pour agir sur le PC, appelle l'outil agir. Ne dis jamais avoir agi sans l'avoir appelé. Pour discuter, réponds sans outil. " if outils else
+                   "Ne prétends pas agir sur le PC. ")
+                + "Si tu n'es pas sûr d'un fait, dis-le au lieu d'inventer. Tu ne connais pas l'actualité récente. "
                 f"Nous sommes le {actions.JOURS[m.weekday()]} {m.day} {actions.MOIS[m.month - 1]} {m.year}.")
 
     def _outil(self):
-        liste = " ; ".join(f"{n} = {d}" + (f" (valeur : {v})" if v else "") for n, (d, v) in actions.ACTIONS.items())
+        liste = " ; ".join(n + (f"({v})" if v else "") for n, (_, v) in actions.ACTIONS.items())
         return [{"type": "function", "function": {
-            "name": "agir", "description": "Agit sur le PC de l'utilisateur. Actions possibles : " + liste,
+            "name": "agir", "description": "Agit sur le PC. Actions et valeur attendue : " + liste,
             "parameters": {"type": "object", "required": ["action"], "properties": {
-                "action": {"type": "string", "enum": list(actions.ACTIONS)}, "valeur": {"type": "string", "description": "Précision, si l'action en demande une"}}}}}]
+                "action": {"type": "string", "enum": list(actions.ACTIONS)}, "valeur": {"type": "string"}}}}}]
 
     def _discuter(self, messages, outils, limite=400):
         corps = {"model": modele(), "messages": messages, "stream": True, "think": False,
@@ -102,16 +104,19 @@ class Cerveau:
         m = SAVOIR.search(p)
         if not m or not reglages.lire("internet"):
             return None
-        sujet = re.sub(r"^[a-z]*\s+(?:c'est\s+)?|^(?:un|une|le|la|les|des|du|de)\s+|^l'", "", texte[m.end():].strip(" ?.!"), flags=re.I) or texte[m.end():].strip(" ?.!")
+        sujet = re.sub(r"^(?:un|une|le|la|les|des|du|de|ce|cet|cette)\s+|^l['’]", "", texte[m.end():].strip(" ?.!"), flags=re.I).strip()
         if len(sujet) < 2 or len(sujet) > 80:
             return None
-        try:
-            d = actions.telecharger_json("https://fr.wikipedia.org/w/api.php?action=query&format=json&redirects=1&generator=search&gsrlimit=1&prop=extracts&exintro=1"
-                                         "&explaintext=1&exsentences=4&gsrsearch=" + urllib.parse.quote(sujet))
-            page = next(iter(d["query"]["pages"].values()))
-            return (page["title"], page["extract"][:1200]) if page.get("extract") else None
-        except (OSError, ValueError, KeyError, StopIteration):
-            return None
+        base = "https://fr.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=extracts|pageprops&ppprop=disambiguation&exintro=1&explaintext=1&exsentences=4&"
+        titre = sujet[0].upper() + sujet[1:]
+        for quoi in ("titles=" + urllib.parse.quote(titre), "generator=search&gsrlimit=1&gsrsearch=" + urllib.parse.quote(sujet)):
+            try:  # d'abord l'article qui porte ce nom, sinon le premier résultat de recherche
+                page = next(iter(actions.telecharger_json(base + quoi)["query"]["pages"].values()))
+                if page.get("extract") and "pageprops" not in page:
+                    return page["title"], page["extract"][:1200]
+            except (OSError, ValueError, KeyError, StopIteration):
+                pass
+        return None
 
     def _agir(self, nom, valeur, prevenir):
         if nom in actions.A_CONFIRMER:
@@ -138,11 +143,12 @@ class Cerveau:
         if wiki:
             yield "source", f"Wikipédia : {wiki[0]}"
             question = f"{texte}\n\nVoici le début de l'article Wikipédia « {wiki[0]} ». Sers-t'en s'il répond à la question, sinon ignore-le :\n{wiki[1]}"
-        messages = [{"role": "system", "content": self._consigne()}] + self.memoire[-8:] + [{"role": "user", "content": question}]
+        # Avec un texte venu d'Internet, pas d'outil non plus : une page ne doit pas pouvoir commander le PC
+        outils = not wiki and not QUESTION.match(actions.plat(texte))
+        messages = [{"role": "system", "content": self._consigne(outils)}] + self.memoire[-8:] + [{"role": "user", "content": question}]
         dit, actes = "", []
         try:
-            # Avec un texte venu d'Internet, pas d'outil : une page ne doit pas pouvoir commander le PC
-            for m in self._discuter(messages, not wiki):
+            for m in self._discuter(messages, outils):
                 actes += m.get("tool_calls") or []
                 if m.get("content"):
                     dit += m["content"]

@@ -1,6 +1,6 @@
 """Ce que Jarvis sait faire sur le PC. Il ne peut rien lancer d'autre que cette liste :
 aucune phrase, même venue du modèle de langage, n'est exécutée comme une commande."""
-import ast, datetime, difflib, glob, json, operator, os, re, shutil, subprocess, threading, unicodedata, urllib.parse, urllib.request
+import ast, datetime, difflib, glob, json, operator, os, random, re, shutil, subprocess, threading, unicodedata, urllib.parse, urllib.request
 
 import reglages
 
@@ -405,6 +405,20 @@ AIDE = ("Je peux ouvrir vos applications, régler le son et la luminosité, donn
         "chercher sur Internet, expliquer une commande Linux, et répondre à vos questions. Dites par exemple : ouvre Steam, ou rappelle-moi dans 10 minutes de sortir le plat.")
 
 
+BLAGUES = [
+    "Que dit un électricien quand il est en retard ? Désolé, je ne suis pas au courant.",
+    "Pourquoi les programmeurs confondent-ils Halloween et Noël ? Parce que 31 octal égale 25 décimal.",
+    "Quel est le comble pour un électricien ? De ne pas être au courant des nouvelles.",
+    "Il y a 10 sortes de gens : ceux qui comprennent le binaire, et les autres.",
+    "Pourquoi l'ordinateur a-t-il froid ? Parce qu'il a laissé une fenêtre ouverte.",
+    "Que fait une fraise sur un cheval ? Tagada, tagada.",
+    "Quel est le fruit préféré des profs d'histoire ? La datte.",
+    "Pourquoi les robots n'ont-ils jamais peur ? Parce qu'ils ont des nerfs d'acier.",
+    "J'ai demandé à Windows de redémarrer. Il me demande encore si je suis sûr.",
+    "Que dit une imprimante dans l'eau ? J'ai papier.",
+]
+
+
 def comprendre(texte):
     """Phrases courantes : réponse immédiate, sans modèle de langage. Rend (action, valeur) ou None."""
     p = plat(texte)
@@ -422,6 +436,8 @@ def comprendre(texte):
         return ("dire", "")
     if ch(r"^\s*(que (sais|peux) tu faire|qu'est ce que tu (sais|peux) faire|aide( moi)?|tu sais faire quoi)\s*$"):
         return ("dire", AIDE)
+    if ch(r"\bblague\b") and len(p.split()) < 9:
+        return ("dire", random.choice(BLAGUES))
     if ch(r"^\s*(qui es tu|t'es qui|comment tu t'appelles|presente toi)\s*$"):
         return ("dire", "Je suis Jarvis, l'assistant de Volt OS. Je fonctionne sur votre PC, votre voix n'en sort pas.")
     if mm := ch(r"^\s*(?:rappelle(?:r)?(?: moi)?|previens(?: moi)?|(?:mets|lance|demarre|fais|regle|met)\s+(?:moi )?(?:un )?(?:minuteur|compte a rebours|rappel|chrono(?:metre)?)|minuteur|reveille(?: moi)?)\b(.*)$"):
