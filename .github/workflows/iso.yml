@@ -21,12 +21,16 @@ jobs:
           path: volt-os/sortie/*.iso*
           compression-level: 0
           if-no-files-found: error
-      - run: bash volt-os/github.sh photos
-        continue-on-error: true
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: photos-et-journal
-          path: |
-            volt-os/sortie/photos
-            volt-os/sortie/journal.txt
+          name: journal
+          path: volt-os/sortie/journal.txt
+  essais:
+    needs: iso
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/verifier.yml
+    with:
+      run: ${{ github.run_id }}
