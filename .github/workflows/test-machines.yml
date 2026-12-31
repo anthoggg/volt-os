@@ -1,14 +1,24 @@
 name: Test des machines
-# Essai manuel : montre quelles machines GitHub répondent. Ne fabrique rien.
+# Essai manuel : ne fabrique rien. Affiche les outils Debian utilisés, pour vérifier les scripts.
 on: workflow_dispatch
 permissions: {}
 jobs:
   test:
-    strategy:
-      fail-fast: false
-      matrix:
-        machine: [ubuntu-24.04, ubuntu-22.04, ubuntu-26.04, ubuntu-slim]
-    runs-on: ${{ matrix.machine }}
-    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container: debian:trixie
     steps:
-      - run: uname -a; df -h /
+      - run: |
+          printf 'Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie trixie-updates\nComponents: main contrib non-free non-free-firmware\nSigned-By: /usr/share/keyrings/debian-archive-keyring.gpg\n' > /etc/apt/sources.list.d/debian.sources
+          apt-get update -q >/dev/null
+          apt-get install -yq --no-install-recommends live-build >/dev/null 2>&1
+          cd /tmp; for p in calamares-settings-debian desktop-base arc-theme plymouth-themes xfce4-panel xfce4-whiskermenu-plugin lightdm-gtk-greeter distrobox xfdesktop4-data grub-efi-amd64; do apt-get download -q $p >/dev/null 2>&1; done
+          for d in *.deb; do dpkg-deb -x $d x-${d%%_*}; done
+          voir() { for f in "$@"; do echo "@@@@ $f"; cat "$f" 2>/dev/null; echo; done; }
+          echo "@@@@ ARBRE bootloaders"; cd /usr/share/live/build/bootloaders; find . -printf '%p %y %l\n' | sort; cd /tmp
+          voir /usr/lib/live/build/binary_syslinux /usr/lib/live/build/binary_grub_cfg /usr/lib/live/build/chroot_includes_after_packages /usr/lib/live/build/binary_includes
+          voir /usr/share/live/build/bootloaders/isolinux/isolinux.cfg /usr/share/live/build/bootloaders/grub-pc/*.cfg
+          echo "@@@@ FICHIERS calamares"; find x-calamares-settings-debian -type f -o -type l
+          voir $(find x-calamares-settings-debian -type f \( -path '*bin/*' -o -name '*.conf' -o -name '*.desc' -o -path '*lib*' -size -20k \) ! -name '*.qml')
+          echo "@@@@ THEMES"; ls x-arc-theme/usr/share/themes x-plymouth-themes/usr/share/plymouth/themes/spinner; find x-desktop-base -name '*.postinst' -o -path '*desktop-base/*' -maxdepth 6 | head -40
+          voir x-xfce4-panel/etc/xdg/xfce4/panel/default.xml; ls x-xfce4-panel/usr/share/xfce4/panel/plugins; find x-lightdm-gtk-greeter -name '*.conf'
