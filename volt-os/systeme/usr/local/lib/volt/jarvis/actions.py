@@ -6,7 +6,7 @@ import reglages
 
 JOURS = "lundi mardi mercredi jeudi vendredi samedi dimanche".split()
 MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
-A_CONFIRMER = {"eteindre": "J'éteins le PC. Vous confirmez ?", "redemarrer": "Je redémarre le PC. Vous confirmez ?"}
+A_CONFIRMER = {"veille": "Je mets le PC en veille. Vous confirmez ?", "eteindre": "J'éteins le PC. Vous confirmez ?", "redemarrer": "Je redémarre le PC. Vous confirmez ?"}
 
 # nom : (ce que ça fait, ce qu'il faut donner). Cette liste est aussi montrée au modèle de langage.
 ACTIONS = {
@@ -346,6 +346,8 @@ def capture(_=""):
 
 def musique(v):
     p = plat(v)
+    if p.strip() and not re.search(r"pause|suiv|prec|lecture|reprend|stop|arret", p):
+        return video(v)
     a = "next" if "suiv" in p else "previous" if "prec" in p else "play-pause"
     return "Voilà." if reussi("playerctl", a) else "Aucune musique n'est en cours."
 

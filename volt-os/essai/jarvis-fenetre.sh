@@ -23,6 +23,8 @@ for n in ("appel", "heure", "appel"):
     p.kill(); print("micro,", n, f": {m:.2f}, niveau {fort}")
 P
 parecord --device=hp.monitor --file-format=wav /tmp/sortie.wav &
+for q in "Mets le volume à 30 %" "Monte le son" "Coupe le son" "Remets le son" "Ouvre le bloc-notes" "Mets la musique en pause" "Fais une capture d'écran"; do echo "- $q : $(jarvis --texte "$q")"; done
+sleep 3; pactl get-sink-volume hp | head -1; pactl get-sink-mute hp; wmctrl -l; pkill mousepad
 jarvis > /r/jarvis.log 2>&1 & sleep 3; photo 1-reveil
 sleep 60; photo 2-pret
 jarvis; sleep 1.2; photo 3-ecoute; paplay --device=micro /tmp/heure.wav; sleep 1.5; photo 4-reflechit; sleep 9; photo 5-heure

@@ -71,7 +71,7 @@ Reste connecté à Internet et ouvre « Installer Volt OS » sur le Bureau. Il a
 
 ## 5. Après l'installation
 
-Ouvre **Centre Volt OS** sur le Bureau : mise à jour, puis pilote NVIDIA (et redémarrage), puis Steam, GeForce NOW, Kali, VPN et Tor. Le fichier **tuto** est sur le Bureau. Dans un terminal, `tuto wifi` y cherche un mot et `bilan` vérifie ta sécurité.
+Ouvre **Centre Volt OS** sur le Bureau : mise à jour, puis pilote NVIDIA (et redémarrage), puis Steam, GeForce NOW, Jarvis (assistant vocal, Windows+J), Kali, VPN et Tor. Le fichier **tuto** est sur le Bureau. Dans un terminal, `tuto wifi` y cherche un mot et `bilan` vérifie ta sécurité.
 
 ## Plan B, sans fabriquer d'ISO
 

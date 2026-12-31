@@ -196,6 +196,18 @@
      "Pour un affichage en onglets comme Microsoft Office : Affichage → Interface utilisateur → Onglets.",
      "Les macros Excel compliquées et certaines mises en page peuvent changer. Vérifie avant un envoi important, ou envoie un PDF."
     ]
+   },
+   {
+    "t": "Jarvis, ton assistant vocal",
+    "liste": [
+     "Installe d'abord le pilote NVIDIA si ton PC a une carte GeForce, puis Centre @NOM@ → « Installer Jarvis ». Prévois environ 6 Go à télécharger.",
+     "Ouvre-le avec <b>Windows+J</b>. Refais Windows+J, ou clique sur le cercle, puis parle. Tu peux aussi écrire. Échap l'interrompt.",
+     "Exemples : « ouvre Steam », « mets le volume à 30 », « quelle est la météo à Lyon demain », « rappelle-moi dans 10 minutes de sortir le plat », « note que… », « à quoi sert la commande chmod ».",
+     "Menu ≡ → « Répondre quand je dis Hey Jarvis » : il écoute alors en permanence, sur ton PC seulement. Prononce « Hé Djarvis ».",
+     "Les ordres simples sont immédiats. Les questions libres passent par un petit modèle de langage : il peut se tromper, vérifie ce qui est important.",
+     "Ta voix ne quitte pas le PC. Seules la météo (le nom de la ville) et les recherches Wikipédia (le sujet) vont sur Internet, et ça se coupe dans le menu ≡.",
+     "Il n'utilise de la mémoire que quand il est ouvert : ferme-le avant de jouer. Pour l'enlever : <code>volt-installer jarvis-retirer</code>"
+    ]
    }
   ]
  },

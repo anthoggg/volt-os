@@ -85,7 +85,7 @@ class Cerveau:
 
     def _discuter(self, messages, outils, limite=400):
         corps = {"model": modele(), "messages": messages, "stream": True, "think": False,
-                 "options": {"temperature": 0.4, "num_predict": limite, "num_ctx": 4096}}
+                 "options": {"temperature": 0.2, "num_predict": limite, "num_ctx": 4096}}
         if outils:
             corps["tools"] = self._outil()
         r = urllib.request.Request(URL + "/api/chat", json.dumps(corps).encode(), {"Content-Type": "application/json"})
@@ -137,7 +137,8 @@ class Cerveau:
                 return
         connu = actions.comprendre(texte)
         if connu:
-            yield "texte", connu[1] if connu[0] == "dire" else self._agir(*connu, prevenir)
+            direct = connu[0] == "veille"  # demandé mot pour mot : pas besoin de confirmer
+            yield "texte", connu[1] if connu[0] == "dire" else actions.executer(*connu) if direct else self._agir(*connu, prevenir)
             return
         question, wiki = texte, self._wikipedia(texte)
         if wiki:
