@@ -1,0 +1,861 @@
+
+### Machine de test
+ca9cf0a126022c15c26f22a6659faf6459d7adba409f8a6a6d4ba44cb6acc34d  m/Users/anthony/Documents/photos.bin
+/dev/mapper/cow-root  145G   59G   86G  41% /
+31
+75000
+BITMAP
+Dumping attribute $BITMAP (0xb0) from mft record 0 (0x0)
+	Attribute length:	 80 (0x50)
+	Resident: 		 No
+	Name length:		 0 (0x0)
+	Name offset:		 64 (0x40)
+	Attribute flags:	 0x0000
+	Attribute instance:	 3 (0x3)
+	Lowest VCN		 0 (0x0)
+	Highest VCN:		 2 (0x2)
+	Mapping pairs offset:	 64 (0x40)
+	Compression unit:	 0 (0x0)
+	Data size:		 9392 (0x24b0)
+	Allocated size:		 12288 (0x3000)
+	Initialized size:	 9392 (0x24b0)
+	Runlist:	VCN		LCN		Length
+			0x0		0x2		0x1
+			0x1		0x2db8c2		0x2
+End of inode reached
+Total runs: 5 (fragments: 5)
+Current device size: 15032385536 bytes (15033 MB)
+Checking filesystem consistency ...
+  0.00 percent completed
+  0.13 percent completed
+  0.27 percent completed
+  0.40 percent completed
+  0.53 percent completed
+  0.67 percent completed
+  0.80 percent completed
+  0.93 percent completed
+  1.07 percent completed
+  1.20 percent completed
+  1.33 percent completed
+  1.46 percent completed
+  1.60 percent completed
+  1.73 percent completed
+  1.86 percent completed
+  2.00 percent completed
+  2.13 percent completed
+  2.26 percent completed
+  2.40 percent completed
+  2.53 percent completed
+  2.66 percent completed
+  2.80 percent completed
+  2.93 percent completed
+  3.06 percent completed
+  3.20 percent completed
+  3.33 percent completed
+  3.46 percent completed
+  3.60 percent completed
+  3.73 percent completed
+  3.86 percent completed
+  3.99 percent completed
+  4.13 percent completed
+  4.26 percent completed
+  4.39 percent completed
+  4.53 percent completed
+  4.66 percent completed
+  4.79 percent completed
+  4.93 percent completed
+  5.06 percent completed
+  5.19 percent completed
+  5.33 percent completed
+  5.46 percent completed
+  5.59 percent completed
+  5.73 percent completed
+  5.86 percent completed
+  5.99 percent completed
+  6.13 percent completed
+  6.26 percent completed
+  6.39 percent completed
+  6.52 percent completed
+  6.66 percent completed
+  6.79 percent completed
+  6.92 percent completed
+  7.06 percent completed
+  7.19 percent completed
+  7.32 percent completed
+  7.46 percent completed
+  7.59 percent completed
+  7.72 percent completed
+  7.86 percent completed
+  7.99 percent completed
+  8.12 percent completed
+  8.26 percent completed
+  8.39 percent completed
+  8.52 percent completed
+  8.66 percent completed
+  8.79 percent completed
+  8.92 percent completed
+  9.05 percent completed
+  9.19 percent completed
+  9.32 percent completed
+  9.45 percent completed
+  9.59 percent completed
+  9.72 percent completed
+  9.85 percent completed
+  9.99 percent completed
+ 10.12 percent completed
+ 10.25 percent completed
+ 10.39 percent completed
+ 10.52 percent completed
+ 10.65 percent completed
+ 10.79 percent completed
+ 10.92 percent completed
+ 11.05 percent completed
+ 11.19 percent completed
+ 11.32 percent completed
+ 11.45 percent completed
+ 11.58 percent completed
+ 11.72 percent completed
+ 11.85 percent completed
+ 11.98 percent completed
+ 12.12 percent completed
+ 12.25 percent completed
+ 12.38 percent completed
+ 12.52 percent completed
+ 12.65 percent completed
+ 12.78 percent completed
+ 12.92 percent completed
+ 13.05 percent completed
+ 13.18 percent completed
+ 13.32 percent completed
+ 13.45 percent completed
+ 13.58 percent completed
+ 13.72 percent completed
+ 13.85 percent completed
+ 13.98 percent completed
+ 14.11 percent completed
+ 14.25 percent completed
+ 14.38 percent completed
+ 14.51 percent completed
+ 14.65 percent completed
+ 14.78 percent completed
+ 14.91 percent completed
+ 15.05 percent completed
+ 15.18 percent completed
+ 15.31 percent completed
+ 15.45 percent completed
+ 15.58 percent completed
+ 15.71 percent completed
+ 15.85 percent completed
+ 15.98 percent completed
+ 16.11 percent completed
+ 16.25 percent completed
+ 16.38 percent completed
+ 16.51 percent completed
+ 16.64 percent completed
+ 16.78 percent completed
+ 16.91 percent completed
+ 17.04 percent completed
+ 17.18 percent completed
+ 17.31 percent completed
+ 17.44 percent completed
+ 17.58 percent completed
+ 17.71 percent completed
+ 17.84 percent completed
+ 17.98 percent completed
+ 18.11 percent completed
+ 18.24 percent completed
+ 18.38 percent completed
+ 18.51 percent completed
+ 18.64 percent completed
+ 18.78 percent completed
+ 18.91 percent completed
+ 19.04 percent completed
+ 19.17 percent completed
+ 19.31 percent completed
+ 19.44 percent completed
+ 19.57 percent completed
+ 19.71 percent completed
+ 19.84 percent completed
+ 19.97 percent completed
+ 20.11 percent completed
+ 20.24 percent completed
+ 20.37 percent completed
+ 20.51 percent completed
+ 20.64 percent completed
+ 20.77 percent completed
+ 20.91 percent completed
+ 21.04 percent completed
+ 21.17 percent completed
+ 21.31 percent completed
+ 21.44 percent completed
+ 21.57 percent completed
+ 21.70 percent completed
+ 21.84 percent completed
+ 21.97 percent completed
+ 22.10 percent completed
+ 22.24 percent completed
+ 22.37 percent completed
+ 22.50 percent completed
+ 22.64 percent completed
+ 22.77 percent completed
+ 22.90 percent completed
+ 23.04 percent completed
+ 23.17 percent completed
+ 23.30 percent completed
+ 23.44 percent completed
+ 23.57 percent completed
+ 23.70 percent completed
+ 23.84 percent completed
+ 23.97 percent completed
+ 24.10 percent completed
+ 24.23 percent completed
+ 24.37 percent completed
+ 24.50 percent completed
+ 24.63 percent completed
+ 24.77 percent completed
+ 24.90 percent completed
+ 25.03 percent completed
+ 25.17 percent completed
+ 25.30 percent completed
+ 25.43 percent completed
+ 25.57 percent completed
+ 25.70 percent completed
+ 25.83 percent completed
+ 25.97 percent completed
+ 26.10 percent completed
+ 26.23 percent completed
+ 26.37 percent completed
+ 26.50 percent completed
+ 26.63 percent completed
+ 26.77 percent completed
+ 26.90 percent completed
+ 27.03 percent completed
+ 27.16 percent completed
+ 27.30 percent completed
+ 27.43 percent completed
+ 27.56 percent completed
+ 27.70 percent completed
+ 27.83 percent completed
+ 27.96 percent completed
+ 28.10 percent completed
+ 28.23 percent completed
+ 28.36 percent completed
+ 28.50 percent completed
+ 28.63 percent completed
+ 28.76 percent completed
+ 28.90 percent completed
+ 29.03 percent completed
+ 29.16 percent completed
+ 29.30 percent completed
+ 29.43 percent completed
+ 29.56 percent completed
+ 29.69 percent completed
+ 29.83 percent completed
+ 29.96 percent completed
+ 30.09 percent completed
+ 30.23 percent completed
+ 30.36 percent completed
+ 30.49 percent completed
+ 30.63 percent completed
+ 30.76 percent completed
+ 30.89 percent completed
+ 31.03 percent completed
+ 31.16 percent completed
+ 31.29 percent completed
+ 31.43 percent completed
+ 31.56 percent completed
+ 31.69 percent completed
+ 31.83 percent completed
+ 31.96 percent completed
+ 32.09 percent completed
+ 32.22 percent completed
+ 32.36 percent completed
+ 32.49 percent completed
+ 32.62 percent completed
+ 32.76 percent completed
+ 32.89 percent completed
+ 33.02 percent completed
+ 33.16 percent completed
+ 33.29 percent completed
+ 33.42 percent completed
+ 33.56 percent completed
+ 33.69 percent completed
+ 33.82 percent completed
+ 33.96 percent completed
+ 34.09 percent completed
+ 34.22 percent completed
+ 34.36 percent completed
+ 34.49 percent completed
+ 34.62 percent completed
+ 34.75 percent completed
+ 34.89 percent completed
+ 35.02 percent completed
+ 35.15 percent completed
+ 35.29 percent completed
+ 35.42 percent completed
+ 35.55 percent completed
+ 35.69 percent completed
+ 35.82 percent completed
+ 35.95 percent completed
+ 36.09 percent completed
+ 36.22 percent completed
+ 36.35 percent completed
+ 36.49 percent completed
+ 36.62 percent completed
+ 36.75 percent completed
+ 36.89 percent completed
+ 37.02 percent completed
+ 37.15 percent completed
+ 37.28 percent completed
+ 37.42 percent completed
+ 37.55 percent completed
+ 37.68 percent completed
+ 37.82 percent completed
+ 37.95 percent completed
+ 38.08 percent completed
+ 38.22 percent completed
+ 38.35 percent completed
+ 38.48 percent completed
+ 38.62 percent completed
+ 38.75 percent completed
+ 38.88 percent completed
+ 39.02 percent completed
+ 39.15 percent completed
+ 39.28 percent completed
+ 39.42 percent completed
+ 39.55 percent completed
+ 39.68 percent completed
+ 39.81 percent completed
+ 39.95 percent completed
+ 40.08 percent completed
+ 40.21 percent completed
+ 40.35 percent completed
+ 40.48 percent completed
+ 40.61 percent completed
+ 40.75 percent completed
+ 40.88 percent completed
+ 41.01 percent completed
+ 41.15 percent completed
+ 41.28 percent completed
+ 41.41 percent completed
+ 41.55 percent completed
+ 41.68 percent completed
+ 41.81 percent completed
+ 41.95 percent completed
+ 42.08 percent completed
+ 42.21 percent completed
+ 42.34 percent completed
+ 42.48 percent completed
+ 42.61 percent completed
+ 42.74 percent completed
+ 42.88 percent completed
+ 43.01 percent completed
+ 43.14 percent completed
+ 43.28 percent completed
+ 43.41 percent completed
+ 43.54 percent completed
+ 43.68 percent completed
+ 43.81 percent completed
+ 43.94 percent completed
+ 44.08 percent completed
+ 44.21 percent completed
+ 44.34 percent completed
+ 44.48 percent completed
+ 44.61 percent completed
+ 44.74 percent completed
+ 44.87 percent completed
+ 45.01 percent completed
+ 45.14 percent completed
+ 45.27 percent completed
+ 45.41 percent completed
+ 45.54 percent completed
+ 45.67 percent completed
+ 45.81 percent completed
+ 45.94 percent completed
+ 46.07 percent completed
+ 46.21 percent completed
+ 46.34 percent completed
+ 46.47 percent completed
+ 46.61 percent completed
+ 46.74 percent completed
+ 46.87 percent completed
+ 47.01 percent completed
+ 47.14 percent completed
+ 47.27 percent completed
+ 47.40 percent completed
+ 47.54 percent completed
+ 47.67 percent completed
+ 47.80 percent completed
+ 47.94 percent completed
+ 48.07 percent completed
+ 48.20 percent completed
+ 48.34 percent completed
+ 48.47 percent completed
+ 48.60 percent completed
+ 48.74 percent completed
+ 48.87 percent completed
+ 49.00 percent completed
+ 49.14 percent completed
+ 49.27 percent completed
+ 49.40 percent completed
+ 49.54 percent completed
+ 49.67 percent completed
+ 49.80 percent completed
+ 49.93 percent completed
+ 50.07 percent completed
+ 50.20 percent completed
+ 50.33 percent completed
+ 50.47 percent completed
+ 50.60 percent completed
+ 50.73 percent completed
+ 50.87 percent completed
+ 51.00 percent completed
+ 51.13 percent completed
+ 51.27 percent completed
+ 51.40 percent completed
+ 51.53 percent completed
+ 51.67 percent completed
+ 51.80 percent completed
+ 51.93 percent completed
+ 52.07 percent completed
+ 52.20 percent completed
+ 52.33 percent completed
+ 52.46 percent completed
+ 52.60 percent completed
+ 52.73 percent completed
+ 52.86 percent completed
+ 53.00 percent completed
+ 53.13 percent completed
+ 53.26 percent completed
+ 53.40 percent completed
+ 53.53 percent completed
+ 53.66 percent completed
+ 53.80 percent completed
+ 53.93 percent completed
+ 54.06 percent completed
+ 54.20 percent completed
+ 54.33 percent completed
+ 54.46 percent completed
+ 54.60 percent completed
+ 54.73 percent completed
+ 54.86 percent completed
+ 54.99 percent completed
+ 55.13 percent completed
+ 55.26 percent completed
+ 55.39 percent completed
+ 55.53 percent completed
+ 55.66 percent completed
+ 55.79 percent completed
+ 55.93 percent completed
+ 56.06 percent completed
+ 56.19 percent completed
+ 56.33 percent completed
+ 56.46 percent completed
+ 56.59 percent completed
+ 56.73 percent completed
+ 56.86 percent completed
+ 56.99 percent completed
+ 57.13 percent completed
+ 57.26 percent completed
+ 57.39 percent completed
+ 57.52 percent completed
+ 57.66 percent completed
+ 57.79 percent completed
+ 57.92 percent completed
+ 58.06 percent completed
+ 58.19 percent completed
+ 58.32 percent completed
+ 58.46 percent completed
+ 58.59 percent completed
+ 58.72 percent completed
+ 58.86 percent completed
+ 58.99 percent completed
+ 59.12 percent completed
+ 59.26 percent completed
+ 59.39 percent completed
+ 59.52 percent completed
+ 59.66 percent completed
+ 59.79 percent completed
+ 59.92 percent completed
+ 60.05 percent completed
+ 60.19 percent completed
+ 60.32 percent completed
+ 60.45 percent completed
+ 60.59 percent completed
+ 60.72 percent completed
+ 60.85 percent completed
+ 60.99 percent completed
+ 61.12 percent completed
+ 61.25 percent completed
+ 61.39 percent completed
+ 61.52 percent completed
+ 61.65 percent completed
+ 61.79 percent completed
+ 61.92 percent completed
+ 62.05 percent completed
+ 62.19 percent completed
+ 62.32 percent completed
+ 62.45 percent completed
+ 62.58 percent completed
+ 62.72 percent completed
+ 62.85 percent completed
+ 62.98 percent completed
+ 63.12 percent completed
+ 63.25 percent completed
+ 63.38 percent completed
+ 63.52 percent completed
+ 63.65 percent completed
+ 63.78 percent completed
+ 63.92 percent completed
+ 64.05 percent completed
+ 64.18 percent completed
+ 64.32 percent completed
+ 64.45 percent completed
+ 64.58 percent completed
+ 64.72 percent completed
+ 64.85 percent completed
+ 64.98 percent completed
+ 65.11 percent completed
+ 65.25 percent completed
+ 65.38 percent completed
+ 65.51 percent completed
+ 65.65 percent completed
+ 65.78 percent completed
+ 65.91 percent completed
+ 66.05 percent completed
+ 66.18 percent completed
+ 66.31 percent completed
+ 66.45 percent completed
+ 66.58 percent completed
+ 66.71 percent completed
+ 66.85 percent completed
+ 66.98 percent completed
+ 67.11 percent completed
+ 67.25 percent completed
+ 67.38 percent completed
+ 67.51 percent completed
+ 67.64 percent completed
+ 67.78 percent completed
+ 67.91 percent completed
+ 68.04 percent completed
+ 68.18 percent completed
+ 68.31 percent completed
+ 68.44 percent completed
+ 68.58 percent completed
+ 68.71 percent completed
+ 68.84 percent completed
+ 68.98 percent completed
+ 69.11 percent completed
+ 69.24 percent completed
+ 69.38 percent completed
+ 69.51 percent completed
+ 69.64 percent completed
+ 69.78 percent completed
+ 69.91 percent completed
+ 70.04 percent completed
+ 70.17 percent completed
+ 70.31 percent completed
+ 70.44 percent completed
+ 70.57 percent completed
+ 70.71 percent completed
+ 70.84 percent completed
+ 70.97 percent completed
+ 71.11 percent completed
+ 71.24 percent completed
+ 71.37 percent completed
+ 71.51 percent completed
+ 71.64 percent completed
+ 71.77 percent completed
+ 71.91 percent completed
+ 72.04 percent completed
+ 72.17 percent completed
+ 72.31 percent completed
+ 72.44 percent completed
+ 72.57 percent completed
+ 72.71 percent completed
+ 72.84 percent completed
+ 72.97 percent completed
+ 73.10 percent completed
+ 73.24 percent completed
+ 73.37 percent completed
+ 73.50 percent completed
+ 73.64 percent completed
+ 73.77 percent completed
+ 73.90 percent completed
+ 74.04 percent completed
+ 74.17 percent completed
+ 74.30 percent completed
+ 74.44 percent completed
+ 74.57 percent completed
+ 74.70 percent completed
+ 74.84 percent completed
+ 74.97 percent completed
+ 75.10 percent completed
+ 75.24 percent completed
+ 75.37 percent completed
+ 75.50 percent completed
+ 75.63 percent completed
+ 75.77 percent completed
+ 75.90 percent completed
+ 76.03 percent completed
+ 76.17 percent completed
+ 76.30 percent completed
+ 76.43 percent completed
+ 76.57 percent completed
+ 76.70 percent completed
+ 76.83 percent completed
+ 76.97 percent completed
+ 77.10 percent completed
+ 77.23 percent completed
+ 77.37 percent completed
+ 77.50 percent completed
+ 77.63 percent completed
+ 77.77 percent completed
+ 77.90 percent completed
+ 78.03 percent completed
+ 78.16 percent completed
+ 78.30 percent completed
+ 78.43 percent completed
+ 78.56 percent completed
+ 78.70 percent completed
+ 78.83 percent completed
+ 78.96 percent completed
+ 79.10 percent completed
+ 79.23 percent completed
+ 79.36 percent completed
+ 79.50 percent completed
+ 79.63 percent completed
+ 79.76 percent completed
+ 79.90 percent completed
+ 80.03 percent completed
+ 80.16 percent completed
+ 80.30 percent completed
+ 80.43 percent completed
+ 80.56 percent completed
+ 80.69 percent completed
+ 80.83 percent completed
+ 80.96 percent completed
+ 81.09 percent completed
+ 81.23 percent completed
+ 81.36 percent completed
+ 81.49 percent completed
+ 81.63 percent completed
+ 81.76 percent completed
+ 81.89 percent completed
+ 82.03 percent completed
+ 82.16 percent completed
+ 82.29 percent completed
+ 82.43 percent completed
+ 82.56 percent completed
+ 82.69 percent completed
+ 82.83 percent completed
+ 82.96 percent completed
+ 83.09 percent completed
+ 83.22 percent completed
+ 83.36 percent completed
+ 83.49 percent completed
+ 83.62 percent completed
+ 83.76 percent completed
+ 83.89 percent completed
+ 84.02 percent completed
+ 84.16 percent completed
+ 84.29 percent completed
+ 84.42 percent completed
+ 84.56 percent completed
+ 84.69 percent completed
+ 84.82 percent completed
+ 84.96 percent completed
+ 85.09 percent completed
+ 85.22 percent completed
+ 85.36 percent completed
+ 85.49 percent completed
+ 85.62 percent completed
+ 85.75 percent completed
+ 85.89 percent completed
+ 86.02 percent completed
+ 86.15 percent completed
+ 86.29 percent completed
+ 86.42 percent completed
+ 86.55 percent completed
+ 86.69 percent completed
+ 86.82 percent completed
+ 86.95 percent completed
+ 87.09 percent completed
+ 87.22 percent completed
+ 87.35 percent completed
+ 87.49 percent completed
+ 87.62 percent completed
+ 87.75 percent completed
+ 87.89 percent completed
+ 88.02 percent completed
+ 88.15 percent completed
+ 88.28 percent completed
+ 88.42 percent completed
+ 88.55 percent completed
+ 88.68 percent completed
+ 88.82 percent completed
+ 88.95 percent completed
+ 89.08 percent completed
+ 89.22 percent completed
+ 89.35 percent completed
+ 89.48 percent completed
+ 89.62 percent completed
+ 89.75 percent completed
+ 89.88 percent completed
+ 90.02 percent completed
+ 90.15 percent completed
+ 90.28 percent completed
+ 90.42 percent completed
+ 90.55 percent completed
+ 90.68 percent completed
+ 90.81 percent completed
+ 90.95 percent completed
+ 91.08 percent completed
+ 91.21 percent completed
+ 91.35 percent completed
+ 91.48 percent completed
+ 91.61 percent completed
+ 91.75 percent completed
+ 91.88 percent completed
+ 92.01 percent completed
+ 92.15 percent completed
+ 92.28 percent completed
+ 92.41 percent completed
+ 92.55 percent completed
+ 92.68 percent completed
+ 92.81 percent completed
+ 92.95 percent completed
+ 93.08 percent completed
+ 93.21 percent completed
+ 93.34 percent completed
+ 93.48 percent completed
+ 93.61 percent completed
+ 93.74 percent completed
+ 93.88 percent completed
+ 94.01 percent completed
+ 94.14 percent completed
+ 94.28 percent completed
+ 94.41 percent completed
+ 94.54 percent completed
+ 94.68 percent completed
+ 94.81 percent completed
+ 94.94 percent completed
+ 95.08 percent completed
+ 95.21 percent completed
+ 95.34 percent completed
+ 95.48 percent completed
+ 95.61 percent completed
+ 95.74 percent completed
+ 95.87 percent completed
+ 96.01 percent completed
+ 96.14 percent completed
+ 96.27 percent completed
+ 96.41 percent completed
+ 96.54 percent completed
+ 96.67 percent completed
+ 96.81 percent completed
+ 96.94 percent completed
+ 97.07 percent completed
+ 97.21 percent completed
+ 97.34 percent completed
+ 97.47 percent completed
+ 97.61 percent completed
+ 97.74 percent completed
+ 97.87 percent completed
+ 98.01 percent completed
+ 98.14 percent completed
+ 98.27 percent completed
+ 98.40 percent completed
+ 98.54 percent completed
+ 98.67 percent completed
+ 98.80 percent completed
+ 98.94 percent completed
+ 99.07 percent completed
+ 99.20 percent completed
+ 99.34 percent completed
+ 99.47 percent completed
+ 99.60 percent completed
+ 99.74 percent completed
+ 99.87 percent completed
+100.00 percent completed
+Accounting clusters ...
+Space in use       : 474 MB (3.2%)
+Collecting resizing constraints ...
+You might resize at 473944064 bytes or 474 MB (freeing 14559 MB).
+Please make a test run using both the -n and -s options before real resizing!
+   1            2048          534527   260.0 MiB   EF00  EFI system partition
+   2          534528          567295   16.0 MiB    0C01  Microsoft reserved ...
+   3          567296        29927423   14.0 GiB    0700  Basic data partition
+   4        29927424        32466943   1.2 GiB     2700  Recovery
+   5        32466944       125419486   44.3 GiB    0700  RESTORE
+   6       125419520       125829086   200.0 MiB   EF00  MYASUS
+-rw-r--r-- 1 root root 460M Dec 31 18:45 disque.qcow2
+
+Terminal : True
+
+### for i in $(seq 60); do pgrep xfce4-panel >/dev/null && break; sleep 2; done; sleep 12; pkill -f xfce4-screensaver; pkill -f xfce4-power-manager; xset s off -dpms; xhost +si:localuser:root; uptime
+volt@volt:~$ < pkill -f xfce4-screensaver; pkill -f xfce4-power-manager; xset s off -dpms; xhost +si:localuser:root; uptime; echo FIN"DE"COMMANDE
+localuser:root being added to access control list
+ 19:45:45 up 0 min,  3 users,  load average: 1.26, 0.30, 0.10
+
+### sudo fdisk -l /dev/sda | tail -8; sudo sfdisk -d /dev/vda | tail -7
+Sector size (logical/physical): 512 bytes / 512 bytes
+I/O size (minimum/optimal): 512 bytes / 512 bytes
+Disklabel type: dos
+Disk identifier: 0xae0afb1c
+
+Device     Boot Start     End Sectors  Size Id Type
+/dev/sda1  *       64 4393439 4393376  2.1G  0 Empty
+/dev/sda2         652    7307    6656  3.3M ef EFI (FAT-12/16/32)
+
+/dev/vda1 : start=        2048, size=      532480, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, uuid=B1521F63-0378-441B-9469-5365A53DB94B, name="EFI system partition"
+/dev/vda2 : start=      534528, size=       32768, type=E3C9E316-0B5C-4DB8-817D-F92DF00215AE, uuid=0B6894AF-711C-47BB-B196-0A2603FE69DB, name="Microsoft reserved partition"
+/dev/vda3 : start=      567296, size=    29360128, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, uuid=73FFE297-B5AB-423A-86A1-CAFE8571BD3F, name="Basic data partition"
+/dev/vda4 : start=    29927424, size=     2539520, type=DE94BBA4-06D1-4D40-A16A-BFD50179D6AC, uuid=A5BD63CB-72C6-4F13-ACBE-53F30266D732, name="Recovery"
+/dev/vda5 : start=    32466944, size=    92952543, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, uuid=B6ED053F-C9FF-41B7-8E6F-9DA486703C64, name="RESTORE"
+/dev/vda6 : start=   125419520, size=      409567, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, uuid=DFA25CCD-6115-4CE4-94E3-0DFF87071A86, name="MYASUS"
+
+### (sudo LANG=fr_FR.UTF-8 LC_ALL=fr_FR.UTF-8 DISPLAY=:0 XAUTHORITY=/home/volt/.Xauthority gparted /dev/vda >/tmp/gp.log 2>&1 &) ; sleep 14; DISPLAY=:0 wmctrl -l 2>/dev/null; echo ok
+[   35.090014] systemd-gpt-auto-generator[2279]: EFI loader partition unknown, exiting.
+[   35.103632] systemd-gpt-auto-generator[2279]: (The boot loader did not set EFI variable LoaderDevicePartUUID.)
+[   35.539872] raid6: avx512x4 gen() 46647 MB/s
+[   35.607866] raid6: avx512x2 gen() 45261 MB/s
+[   35.675900] raid6: avx512x1 gen() 33220 MB/s
+[   35.743913] raid6: avx2x4   gen() 44618 MB/s
+[   35.811871] raid6: avx2x2   gen() 45097 MB/s
+[   35.879880] raid6: avx2x1   gen() 32042 MB/s
+[   35.880862] raid6: using algorithm avx512x4 gen() 46647 MB/s
+[   35.947894] raid6: .... xor() 7937 MB/s, rmw enabled
+[   35.949045] raid6: using avx512x2 recovery algorithm
+[   35.953234] xor: automatically using best checksumming function   avx       
+[   36.078620] Btrfs loaded, zoned=yes, fsverity=yes
+ok
+
+### sleep 20; sudo sfdisk -d /dev/vda | tail -6; sudo ntfsinfo -i 0 -v /dev/vda3 | grep -A22 'attribute .BITMAP' | tail -7; sudo ntfsresize -i -f /dev/vda3 | tail -5
+/dev/vda1 : start=        2048, size=      532480, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, uuid=B1521F63-0378-441B-9469-5365A53DB94B, name="EFI system partition"
+/dev/vda2 : start=      534528, size=       32768, type=E3C9E316-0B5C-4DB8-817D-F92DF00215AE, uuid=0B6894AF-711C-47BB-B196-0A2603FE69DB, name="Microsoft reserved partition"
+/dev/vda3 : start=      567296, size=    14336000, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, uuid=73FFE297-B5AB-423A-86A1-CAFE8571BD3F, name="Basic data partition"
+/dev/vda4 : start=    29927424, size=     2539520, type=DE94BBA4-06D1-4D40-A16A-BFD50179D6AC, uuid=A5BD63CB-72C6-4F13-ACBE-53F30266D732, name="Recovery"
+/dev/vda5 : start=    32466944, size=    92952543, type=EBD0A0A2-B9E5-4433-87C0-68B6B72699C7, uuid=B6ED053F-C9FF-41B7-8E6F-9DA486703C64, name="RESTORE"
+/dev/vda6 : start=   125419520, size=      409567, type=C12A7328-F81F-11D2-BA4B-00A0C93EC93B, uuid=DFA25CCD-6115-4CE4-94E3-0DFF87071A86, name="MYASUS"
+Volume is scheduled for check.
+Please boot into Windows TWICE, or use the 'force' option.
+NOTE: If you had not scheduled check and last time accessed this volume
+using ntfsmount and shutdown system properly, then init scripts in your
+distribution are broken. Please report to your distribution developers
+(NOT to us!) that init scripts kill ntfsmount or mount.ntfs-fuse during
+shutdown instead of proper umount.
+Accounting clusters ...
+Space in use       : 474 MB (6.5%)
+Collecting resizing constraints ...
+You might resize at 473710592 bytes or 474 MB (freeing 6867 MB).
+Please make a test run using both the -n and -s options before real resizing!
+
+### sudo mkdir -p /tmp/w; sudo ntfs-3g -o ro /dev/vda3 /tmp/w; sha256sum /tmp/w/Users/anthony/Documents/photos.bin; ls /tmp/w/petits | wc -l; sudo umount /tmp/w; sudo ntfsfix -n /dev/vda3 | tail -5
+ca9cf0a126022c15c26f22a6659faf6459d7adba409f8a6a6d4ba44cb6acc34d  /tmp/w/Users/anthony/Documents/photos.bin
+75000
+Mounting volume... OK
+Processing of $MFT and $MFTMirr completed successfully.
+Checking the alternate boot sector... OK
+NTFS volume version is 3.1.
+NTFS partition /dev/vda3 was processed successfully.
