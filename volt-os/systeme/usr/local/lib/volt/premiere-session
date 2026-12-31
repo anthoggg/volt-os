@@ -8,6 +8,14 @@ bureau=$(xdg-user-dir DESKTOP 2>/dev/null); [ -d "$bureau" ] || { bureau="$HOME/
 cp -f /usr/share/volt/tuto/tuto.html "$bureau/tuto.html"
 for a in volt-centre volt-kali; do cp -f "/usr/share/applications/$a.desktop" "$bureau/"; done
 
+# En mode essai, l'écran ne doit ni s'éteindre ni se verrouiller : ça gênerait l'installation
+if [ -d /run/live/medium ]; then
+  xfconf-query -c xfce4-screensaver -p /saver/enabled -n -t bool -s false
+  xfconf-query -c xfce4-screensaver -p /lock/enabled -n -t bool -s false
+  xfconf-query -c xfce4-power-manager -p /xfce4-power-manager/presentation-mode -n -t bool -s true
+  xset s off -dpms 2>/dev/null
+fi
+
 # Marque les icônes comme sûres, sinon Xfce demande une confirmation (celle de l'installateur comprise)
 approuver() {
   for f in "$bureau"/*.desktop; do

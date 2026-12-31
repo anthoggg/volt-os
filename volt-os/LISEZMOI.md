@@ -44,7 +44,7 @@ Si tu gardes Windows à côté :
 - Désactive le démarrage rapide de Windows.
 - Libère au moins 80 Go avec « Gestion des disques », ou 120 Go si tu veux tous les outils Kali.
 
-Ensuite, reste connecté à Internet et ouvre « Installer Volt OS » sur le Bureau :
+Ensuite, reste connecté à Internet et ouvre « Installer Volt OS » sur le Bureau. Il analyse tes disques pendant une minute environ : c'est normal que « Suivant » reste gris. Ensuite :
 - « Installer à côté » garde Windows. « Effacer le disque » supprime tout.
 - Coche **Chiffrer le système** et choisis une longue phrase secrète. Au démarrage, elle peut être demandée avec un clavier **qwerty**. N'utilise donc que des lettres placées pareil sur les deux claviers : b c d e f g h i j k l n o p r s t u v x y. Évite a, q, z, w, m, les chiffres et les symboles.
 - Si tu perds cette phrase, tes fichiers sont perdus.

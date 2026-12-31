@@ -23,6 +23,11 @@ if [ -e /usr/lib/os-release.debian ]; then
   sed -e 's/^PRETTY_NAME=.*/PRETTY_NAME="@NOM@ @VERSION@ (Debian 13)"/' /usr/lib/os-release.debian > /usr/lib/os-release
 fi
 
+# live-build remplace le lien /etc/os-release par un vrai fichier : il faut le changer aussi
+if [ -f /etc/os-release ] && [ ! -L /etc/os-release ]; then
+  sed -i -e 's/^PRETTY_NAME=.*/PRETTY_NAME="@NOM@ @VERSION@ (Debian 13)"/' /etc/os-release
+fi
+
 # --- Fond d'écran et logo de démarrage
 if [ -d /usr/share/images/desktop-base ]; then
   essaie update-alternatives --install /usr/share/images/desktop-base/desktop-background desktop-background /usr/share/volt/fond.png 200
@@ -58,7 +63,8 @@ fi
 
 # --- Nom affiché par l'installateur
 for f in /etc/calamares/branding/*/branding.desc; do
-  [ -f "$f" ] && sed -i -e 's/^\( *productName:\).*/\1 "@NOM@"/' -e 's/^\( *shortProductName:\).*/\1 "@NOM@"/' "$f"
+  [ -f "$f" ] && sed -i -e 's/^\( *productName:\).*/\1 "@NOM@"/' -e 's/^\( *shortProductName:\).*/\1 "@NOM@"/' \
+    -e 's/^\( *versionedName:\).*/\1 "@NOM@ @VERSION@"/' -e 's/^\( *shortVersionedName:\).*/\1 "@NOM@ @VERSION@"/' "$f"
 done
 f=/usr/share/applications/calamares-install-debian.desktop
 if [ -f "$f" ]; then sed -i -e '/^Name\[fr\]/d' -e 's/^Name=.*/Name=Installer @NOM@/' -e 's/^Comment=.*/Comment=Installe le système sur ce PC/' "$f"; fi
