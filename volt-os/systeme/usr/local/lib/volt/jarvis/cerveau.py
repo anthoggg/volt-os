@@ -9,7 +9,7 @@ URL = f"http://127.0.0.1:{PORT}"
 MODELES = os.path.expanduser("~/.local/share/jarvis/modeles")
 SAVOIR = re.compile(r"\b(?:qui (?:est|etait|sont|etaient)(?: ce que c'est)?|c'est quoi|c'est qui|qu'est ce (?:que c'est (?:que |qu')|que |qu')|(?:parle|parlez) moi (?:d'|de |du |des )|(?:definition|histoire|vie) (?:d'|de |du |des ))\s*")
 # Une vraie question se passe de l'outil : la réponse vient deux à trois fois plus vite
-QUESTION = re.compile(r"\s*(?:(?:he|hey|dis|ok)\s+)?(?:jarvis\s+)?(?:pourquoi|comment|qui|que|quels?|quelles?|qu'est|c'est quoi|ou|quand|combien|est ce qu|explique|raconte|parle|donne|dis moi|definition|penses|connais|sais tu|quoi)\b")
+QUESTION = re.compile(r"\s*(?:(?:he|hey|dis|ok)\s+)?(?:jarvis\s+)?(?:et|pourquoi|comment|qui|que|quels?|quelles?|qu'est|c'est quoi|ou|quand|combien|est ce qu|explique|raconte|parle|donne|dis moi|definition|penses|connais|sais tu|quoi)\b")
 
 
 def modele():
@@ -77,9 +77,9 @@ class Cerveau:
                 f"Nous sommes le {actions.JOURS[m.weekday()]} {m.day} {actions.MOIS[m.month - 1]} {m.year}.")
 
     def _outil(self):
-        liste = " ; ".join(n + (f"({v})" if v else "") for n, (_, v) in actions.ACTIONS.items())
+        liste = " ; ".join(f"{n} = {d}" + (f" (valeur : {v})" if v else "") for n, (d, v) in actions.ACTIONS.items())
         return [{"type": "function", "function": {
-            "name": "agir", "description": "Agit sur le PC. Actions et valeur attendue : " + liste,
+            "name": "agir", "description": "Agit sur le PC de l'utilisateur. Actions possibles : " + liste,
             "parameters": {"type": "object", "required": ["action"], "properties": {
                 "action": {"type": "string", "enum": list(actions.ACTIONS)}, "valeur": {"type": "string"}}}}}]
 
@@ -148,11 +148,14 @@ class Cerveau:
         messages = [{"role": "system", "content": self._consigne(outils)}] + self.memoire[-8:] + [{"role": "user", "content": question}]
         dit, actes = "", []
         try:
-            for m in self._discuter(messages, outils):
-                actes += m.get("tool_calls") or []
-                if m.get("content"):
-                    dit += m["content"]
-                    yield "texte", m["content"]
+            for essai in (outils, False):
+                for m in self._discuter(messages, essai):
+                    actes += m.get("tool_calls") or []
+                    if m.get("content"):
+                        dit += m["content"]
+                        yield "texte", m["content"]
+                if dit.strip() or actes or self.arret or not essai:
+                    break
         except OSError as e:
             yield "texte", "Mon modèle de langage ne répond pas. Fermez-moi puis rouvrez-moi, ou réinstallez-moi depuis le Centre." if not dit else ""
             print("Ollama :", e)

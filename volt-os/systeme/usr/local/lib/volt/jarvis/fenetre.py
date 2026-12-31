@@ -1,11 +1,14 @@
 """La fenêtre de Jarvis."""
-import math, queue, signal, subprocess, sys, threading, time
+import math, queue, signal, sys, threading, time, warnings
 
 import gi
 gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gio, GLib, Gtk
 
 import cerveau, reglages, voix
+
+warnings.filterwarnings("ignore", category=DeprecationWarning)
 
 COULEURS = {"charge": (.35, .45, .6), "pret": (.16, .5, .85), "ecoute": (.1, .85, .95), "reflechit": (.95, .7, .25), "parle": (.3, .75, 1.)}
 ETATS = {"charge": "Je me réveille…", "pret": "Cliquez sur le cercle ou tapez votre demande", "ecoute": "Je vous écoute…", "reflechit": "Je réfléchis…", "parle": "Cliquez pour m'interrompre"}

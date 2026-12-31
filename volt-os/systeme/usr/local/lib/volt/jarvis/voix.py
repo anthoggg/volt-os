@@ -71,7 +71,7 @@ class Oreille:
         # Phrases que Whisper invente parfois dans le bruit
         return "" if re.search(r"(?i)sous-titr|amara\.org|merci d'avoir regard", t) else t
 
-    def attendre_appel(self, continuer, seuil=0.5):
+    def attendre_appel(self, continuer, seuil=0.35):
         """Tourne jusqu'à entendre « Hey Jarvis ». Rend True, ou False si on l'arrête."""
         self.appel.reset()
         p = self.micro()

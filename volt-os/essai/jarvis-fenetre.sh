@@ -13,6 +13,15 @@ b = voix.Bouche(); b.charger()
 for n, t in (("heure", "Quelle heure est-il ?"), ("eteins", "Éteins l'ordinateur."), ("non", "Non."), ("appel", "Hé, Djarvisse."), ("calcul", "Combien font douze fois huit ?")):
     hz, s = b.synthese(t); w = wave.open(f"/tmp/{n}.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(hz); w.writeframes(s); w.close()
 P
+/opt/volt-jarvis/python/bin/python3 -B - <<'P'
+import subprocess, sys, threading, time, numpy as np; sys.path.insert(0, "/usr/local/lib/volt/jarvis"); import voix
+o = voix.Oreille(); o.charger_appel()
+for n in ("appel", "heure", "appel"):
+    o.appel.reset(); p = o.micro(); threading.Timer(1.5, lambda: subprocess.run(["paplay", "--device=micro", f"/tmp/{n}.wav"])).start(); m, k, fort = 0, time.time(), 0
+    while time.time() - k < 5:
+        a = np.frombuffer(p.stdout.read(2560), np.int16); m = max(m, max(o.appel.predict(a).values())); fort = max(fort, int(np.abs(a).max()))
+    p.kill(); print("micro,", n, f": {m:.2f}, niveau {fort}")
+P
 parecord --device=hp.monitor --file-format=wav /tmp/sortie.wav &
 jarvis > /r/jarvis.log 2>&1 & sleep 3; photo 1-reveil
 sleep 60; photo 2-pret

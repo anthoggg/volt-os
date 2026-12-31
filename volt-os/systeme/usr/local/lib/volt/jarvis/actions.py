@@ -11,7 +11,7 @@ A_CONFIRMER = {"eteindre": "J'éteins le PC. Vous confirmez ?", "redemarrer": "J
 # nom : (ce que ça fait, ce qu'il faut donner). Cette liste est aussi montrée au modèle de langage.
 ACTIONS = {
     "ouvrir": ("ouvrir une application, un dossier ou un site connu", "son nom"),
-    "son": ("régler le volume", "plus, moins, muet, retablir, ou un nombre de 0 à 100"),
+    "son": ("régler le volume", "plus, moins, muet, retablir si on n'entend plus rien, ou un nombre de 0 à 100"),
     "luminosite": ("régler la luminosité de l'écran", "plus, moins, ou un nombre de 5 à 100"),
     "heure": ("donner l'heure", ""),
     "date": ("donner la date", ""),
@@ -22,16 +22,16 @@ ACTIONS = {
     "note": ("écrire une note", "le texte de la note"),
     "lire_notes": ("lire les dernières notes", ""),
     "chercher": ("ouvrir une recherche sur Internet", "les mots à chercher"),
-    "video": ("chercher une vidéo ou une musique sur YouTube", "les mots à chercher"),
+    "video": ("trouver une vidéo ou une musique à écouter, sur YouTube", "les mots à chercher"),
     "capture": ("faire une capture d'écran", ""),
-    "musique": ("piloter la musique en cours", "pause, suivant ou precedent"),
+    "musique": ("mettre en pause ou passer la musique déjà en cours", "pause, suivant ou precedent"),
     "wifi": ("activer ou couper le Wi-Fi", "oui ou non"),
     "verrouiller": ("verrouiller l'écran", ""),
     "veille": ("mettre le PC en veille", ""),
-    "eteindre": ("éteindre le PC", ""),
+    "eteindre": ("éteindre ou arrêter le PC, la machine, l'ordinateur", ""),
     "redemarrer": ("redémarrer le PC", ""),
     "maj": ("mettre le système à jour", ""),
-    "commande": ("expliquer une commande Linux ou un outil Kali", "le nom de la commande"),
+    "commande": ("dire à quoi sert une commande Linux ou un outil Kali, sans la lancer", "son nom, comme ls ou nmap"),
 }
 
 APPLIS = {  # façon de le dire : morceau du nom du fichier .desktop
@@ -264,9 +264,12 @@ def commande(v):
         t = json.load(open("/usr/share/volt/tuto/tuto.json", encoding="utf-8"))
     except OSError:
         return "Je ne trouve pas le tuto."
+    noms = [c.get("n", "").lower() for c in t["commandes"] + t["kali"]]
+    if nom not in noms:  # « chmod » s'entend mal : on prend le nom le plus proche
+        nom = (difflib.get_close_matches(nom.replace(" ", ""), noms, 1, 0.7) or [nom])[0]
     for c in t["commandes"] + t["kali"]:
         if c.get("n", "").lower() == nom:
-            return re.sub(r"<[^>]+>", "", c["d"]) + (f" Exemple : {c['e']}" if c.get("e") else "")
+            return f"{c['n']} : " + re.sub(r"<[^>]+>", "", c["d"]) + (f" Exemple : {c['e']}" if c.get("e") else "")
     return f"« {v.strip()} » n'est pas dans le tuto."
 
 
@@ -377,7 +380,8 @@ _OP = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast
 
 
 def calcul(p):
-    for a, b in ((r"divise par", "/"), (r"multiplie par|fois|x(?=\s*\d)", "*"), (r"plus", "+"), (r"moins", "-"), (r"virgule", "."), (r"egale?s?|euros?", " ")):
+    p = re.sub(r"(?<=\d)\s*x\s*(?=\d)", " * ", p)
+    for a, b in ((r"divise par", "/"), (r"multiplie par|fois", "*"), (r"plus", "+"), (r"moins", "-"), (r"virgule", "."), (r"egale?s?|euros?", " ")):
         p = re.sub(rf"\s*\b(?:{a})", f" {b} " if b != "." else ".", p)
     p = re.sub(r"(\d+(?:[.,]\d+)?)\s*(?:%|pour ?cents?)\s*(?:de|d')", lambda m: f"0.01 * {m.group(1)} * ", p)
     p = re.sub(r"(?<=\d),(?=\d)", ".", re.sub(r"(?<=\d) (?=\d{3}\b)", "", p)).strip()
@@ -458,7 +462,7 @@ def comprendre(texte):
         if n is not None: return ("luminosite", str(n))
         if ch(r"\b(monte|augmente|plus)\b"): return ("luminosite", "plus")
         if ch(r"\b(baisse|diminue|moins|reduis)\b"): return ("luminosite", "moins")
-    if ch(r"\bquelle heure\b|\bl'heure\s*$|^\s*heure\s*$"):
+    if ch(r"\bquel(?:le)?s? heures?\b|\bl'heure\s*$|^\s*heure\s*$"):
         return ("heure", "")
     if ch(r"\bquel jour (on est|sommes|est)|\bon est (quel jour|le combien)|\bquelle (est la )?date|\bla date\s*$"):
         return ("date", "")
@@ -479,11 +483,11 @@ def comprendre(texte):
     if ch(r"\b(musique|chanson|morceau|titre|piste)\b.*\bprecedent"): return ("musique", "precedent")
     if ch(r"^\s*(mets?( la musique)? (en )?pause|pause|reprends|(arrete|coupe|remets?|relance) la musique)"): return ("musique", "pause")
     if ch(r"\b(wifi|wi fi)\b"):
-        if ch(r"\b(coupe|desactive|eteins|arrete|enleve)\b"): return ("wifi", "non")
+        if ch(r"\b(coupe|desactive|etein[st]|arrete|enleve)\b"): return ("wifi", "non")
         if ch(r"\b(active|allume|remets?|reactive)\b"): return ("wifi", "oui")
     if ch(r"\bverrouille"): return ("verrouiller", "")
     if ch(r"\ben veille\b"): return ("veille", "")
-    if ch(r"^\s*(eteins|arrete|coupe|ferme|eteindre)( toi)?( (le|l'|mon|ce) ?(pc|ordinateur|ordi|systeme))?\s*$") and ch(r"\b(eteins|eteindre|pc|ordinateur|ordi|systeme)\b"):
+    if ch(r"^\s*(etein[st]?|arrete|coupe|ferme|eteindre)( toi)?( (le|l'|mon|ce) ?(pc|ordinateur|ordi|systeme))?\s*$") and ch(r"\b(etein[st]?|eteindre|pc|ordinateur|ordi|systeme)\b"):
         return ("eteindre", "")
     if ch(r"^\s*(redemarre|relance|reboot|redemarrer)( (le|l'|mon|ce) ?(pc|ordinateur|ordi|systeme))?\s*$"): return ("redemarrer", "")
     if ch(r"\b(mets?|mettre|fais)\b.*\b(a jour|mises? a jour)\b|^\s*mise a jour"): return ("maj", "")
