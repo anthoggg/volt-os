@@ -40,7 +40,7 @@ class VM:
                 dis({"execute": "input-send-event", "arguments": {"events": [{"type": "btn", "data": {"button": "left", "down": bas}}]}})
         q.close()
     def texte(self, t):  # lettres minuscules, sur un clavier azerty
-        carte = {"a": "q", "q": "a", "z": "w", "w": "z", "m": "semicolon", " ": "spc"}
+        carte = {"a": "q", "q": "a", "z": "w", "w": "z", "m": "semicolon", " ": "spc", "-": "6"}
         for c in t: self.moniteur("sendkey " + carte.get(c, c))
     def photo(self, nom):
         self.n += 1; f = f"{SORTIE}/{self.nom}-{self.n:02d}-{nom}"

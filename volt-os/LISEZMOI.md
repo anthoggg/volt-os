@@ -48,6 +48,7 @@ Ensuite, reste connecté à Internet et ouvre « Installer Volt OS » sur le Bur
 - « Installer à côté » garde Windows. « Effacer le disque » supprime tout.
 - Coche **Chiffrer le système** et choisis une longue phrase secrète. Au démarrage, elle peut être demandée avec un clavier **qwerty**. N'utilise donc que des lettres placées pareil sur les deux claviers : b c d e f g h i j k l n o p r s t u v x y. Évite a, q, z, w, m, les chiffres et les symboles.
 - Si tu perds cette phrase, tes fichiers sont perdus.
+- Au démarrage, un écran noir affiche « Enter passphrase ». Tape la phrase (rien ne s'affiche, c'est normal), valide, et patiente : l'écran peut rester noir une minute.
 
 ## 5. Après l'installation
 
