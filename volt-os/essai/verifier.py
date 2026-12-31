@@ -109,7 +109,7 @@ if len(sys.argv) > 3:
         elif o in ("clic", "double"): v.souris(*map(int, a.split()), 2 if o == "double" else 1); time.sleep(1)
         elif o == "touche": v.moniteur("sendkey " + a); time.sleep(0.5)
         elif o == "texte": v.texte(a)
-        elif o == "cmd": note(f"\n### {a}\n{v.commande(a, 120)}")
+        elif o == "cmd": note(f"\n### {a}\n{v.commande(a, 900)}")
         else: note(f"ordre inconnu : {o}")
     if v: v.fin()
     subprocess.run(["umount", "/tmp/cd"]); sys.exit(0)
