@@ -83,7 +83,9 @@ def ouvrir_terminal(v):
                 v.commande("stty cols 200; export LC_ALL=C.UTF-8 TERM=dumb DISPLAY=:0 XDG_RUNTIME_DIR=/run/user/$(id -u) PAGER=cat; export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus XAUTHORITY=$HOME/.Xauthority")
                 return True
     return False
-NOYAU = ["-cdrom", ISO, "-kernel", "/tmp/cd/live/vmlinuz", "-initrd", "/tmp/cd/live/initrd.img", "-append",
+# Comme une vraie clé USB
+CLE = ["-drive", f"id=cle,if=none,format=raw,readonly=on,file={ISO}", "-device", "usb-storage,drive=cle,bootindex=1"]
+NOYAU = [*CLE, "-kernel", "/tmp/cd/live/vmlinuz", "-initrd", "/tmp/cd/live/initrd.img", "-append",
          "boot=live components username=volt hostname=volt locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris console=tty0 console=ttyS0,115200"]
 
 if len(sys.argv) > 3:
@@ -114,7 +116,7 @@ if len(sys.argv) > 3:
 # --- 1. Le menu de démarrage, tel que sur un vrai PC (ancien BIOS, puis UEFI)
 ovmf = [f for f in ("/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_CODE.fd") if os.path.exists(f)]
 for nom, opt in [("bios", [])] + ([("uefi", ["-drive", f"if=pflash,format=raw,readonly=on,file={ovmf[0]}"])] if ovmf else []):
-    v = VM(nom, "-cdrom", ISO, "-boot", "d", *opt)
+    v = VM(nom, *CLE, *opt)
     time.sleep(7); v.photo("menu"); time.sleep(75); v.photo("bureau"); v.fin()
 
 # --- 2. Le système lui-même, avec un terminal
