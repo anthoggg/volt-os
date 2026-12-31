@@ -30,8 +30,8 @@ lb config \
   --debian-installer none \
   --firmware-chroot false --firmware-binary false \
   --memtest none --checksums sha256 --cache-packages false --apt-recommends true \
-  --bootappend-live "boot=live components quiet splash username=$SESSION_ESSAI hostname=$CODE locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris" \
-  --bootappend-live-failsafe "boot=live components username=$SESSION_ESSAI hostname=$CODE locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris nomodeset" \
+  --bootappend-live "boot=live components quiet splash username=$SESSION_ESSAI user-fullname=$CODE hostname=$CODE locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris" \
+  --bootappend-live-failsafe "boot=live components username=$SESSION_ESSAI user-fullname=$CODE hostname=$CODE locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris nomodeset" \
   --iso-application "$NOM" --iso-publisher "$NOM" --iso-volume "${CODE^^}_${VERSION}" \
   --image-name "$CODE"
 

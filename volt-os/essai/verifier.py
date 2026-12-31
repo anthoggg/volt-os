@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Démarre l'ISO dans une machine virtuelle, y tape des commandes et photographie l'écran.
-   sudo python3 verifier.py image.iso dossier_de_sortie"""
-import glob, os, re, socket, subprocess, sys, time
+   sudo python3 verifier.py image.iso dossier_de_sortie [scenario.txt]
+   Avec un scénario, il rejoue des clics et des touches : c'est ainsi que l'installation est testée."""
+import glob, json, os, re, shutil, socket, subprocess, sys, time
 ISO, SORTIE = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2])
 os.makedirs(SORTIE, exist_ok=True)
 rapport = open(f"{SORTIE}/rapport.txt", "w", encoding="utf-8")
@@ -15,18 +16,34 @@ class VM:
             if os.path.exists(f): os.remove(f)
         kvm = ["-enable-kvm", "-cpu", "host"] if os.path.exists("/dev/kvm") else []
         self.p = subprocess.Popen(["qemu-system-x86_64", *kvm, "-m", "4096", "-smp", "2", "-display", "none", "-vga", "none",
-            "-device", "virtio-vga,xres=1366,yres=768", "-device", "qemu-xhci", "-device", "usb-tablet", "-nic", "user,model=virtio-net-pci",
-            "-monitor", f"unix:{self.m},server,nowait", "-serial", f"unix:{self.s},server,nowait", *options])
+            "-device", "virtio-vga,xres=1280,yres=800", "-device", "qemu-xhci", "-device", "usb-tablet", "-nic", "user,model=virtio-net-pci",
+            "-monitor", f"unix:{self.m},server,nowait", "-qmp", f"unix:/tmp/{nom}.qmp,server,nowait", "-serial", f"unix:{self.s},server,nowait", *options])
         time.sleep(2)
         self.ser = socket.socket(socket.AF_UNIX); self.ser.connect(self.s); self.ser.settimeout(1); self.tampon = ""
     def moniteur(self, c):
         k = socket.socket(socket.AF_UNIX); k.connect(self.m); k.settimeout(2)
         try: k.recv(4096)
         except OSError: pass
-        k.sendall((c + "\n").encode()); time.sleep(1); k.close()
+        k.sendall((c + "\n").encode()); time.sleep(0.3); k.close()
+    def souris(self, x, y, clics=1):
+        q = socket.socket(socket.AF_UNIX); q.connect(f"/tmp/{self.nom}.qmp"); q.settimeout(1)
+        def dis(o):
+            q.sendall((json.dumps(o) + "\n").encode()); time.sleep(0.08)
+            try: q.recv(4096)
+            except OSError: pass
+        dis({"execute": "qmp_capabilities"})
+        pos = [{"type": "abs", "data": {"axis": a, "value": int(v * 32767 / m)}} for a, v, m in (("x", x, 1280), ("y", y, 800))]
+        dis({"execute": "input-send-event", "arguments": {"events": pos}}); time.sleep(0.2)
+        for _ in range(clics):
+            for bas in (True, False):
+                dis({"execute": "input-send-event", "arguments": {"events": [{"type": "btn", "data": {"button": "left", "down": bas}}]}})
+        q.close()
+    def texte(self, t):  # lettres minuscules, sur un clavier azerty
+        carte = {"a": "q", "q": "a", "z": "w", "w": "z", "m": "semicolon", " ": "spc"}
+        for c in t: self.moniteur("sendkey " + carte.get(c, c))
     def photo(self, nom):
         self.n += 1; f = f"{SORTIE}/{self.nom}-{self.n:02d}-{nom}"
-        self.moniteur(f"screendump {f}.ppm"); time.sleep(1)
+        self.moniteur(f"screendump {f}.ppm"); time.sleep(1.5)
         if os.path.exists(f + ".ppm"):
             subprocess.run(["convert", f + ".ppm", "-colors", "255", f + ".png"]); os.remove(f + ".ppm")
     def lire(self, duree):
@@ -48,12 +65,51 @@ class VM:
         ok = self.attendre(r"FINDECOMMANDE", duree)
         t = re.sub(r"\x1b\[[0-9;?]*[a-zA-Z]|\x1b\][^\x07]*\x07|\r", "", self.tampon)
         t = t.split("FINDECOMMANDE")[0]
-        t = t.split('COMMANDE\n', 1)[-1]
+        t = t.split('COMMANDE\n', 1)[-1] if 'COMMANDE\n' in t else t
         return (t.strip() or "(rien)") + ("" if ok else "\n[délai dépassé]")
     def fin(self):
         try: self.moniteur("quit")
         except OSError: pass
         time.sleep(1); self.p.kill()
+
+def ouvrir_terminal(v):
+    for _ in range(20):
+        v.ecrire("\n")
+        if v.attendre(r"(login:|\$)\s*$", 10):
+            if re.search(r"login:\s*$", v.tampon):
+                v.ecrire("volt\n"); v.attendre(r"(assword|asse).*:\s*$", 10); v.ecrire("live\n"); time.sleep(4)
+            v.tampon = ""; v.ecrire("echo BON\"JOUR\"\n")
+            if v.attendre("BONJOUR", 8):
+                v.commande("stty cols 200; export LC_ALL=C.UTF-8 TERM=dumb DISPLAY=:0 XDG_RUNTIME_DIR=/run/user/$(id -u) PAGER=cat; export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus XAUTHORITY=$HOME/.Xauthority")
+                return True
+    return False
+NOYAU = ["-cdrom", ISO, "-kernel", "/tmp/cd/live/vmlinuz", "-initrd", "/tmp/cd/live/initrd.img", "-append",
+         "boot=live components username=volt hostname=volt locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris console=tty0 console=ttyS0,115200"]
+
+if len(sys.argv) > 3:
+    subprocess.run("mkdir -p /tmp/cd && mount -o loop,ro '%s' /tmp/cd" % ISO, shell=True, check=True)
+    subprocess.run(["qemu-img", "create", "-q", "-f", "qcow2", "/tmp/disque.qcow2", "40G"], check=True)
+    shutil.copy("/usr/share/OVMF/OVMF_VARS_4M.fd", "/tmp/vars.fd")
+    uefi = ["-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd", "-drive", "if=pflash,format=raw,file=/tmp/vars.fd",
+            "-drive", "file=/tmp/disque.qcow2,if=virtio,cache=unsafe"]
+    v = None
+    for ligne in re.split(r"[;\n]", open(sys.argv[3], encoding="utf-8").read()):
+        o, _, a = ligne.strip().partition(" ")
+        if not o: continue
+        print(">", o, a, flush=True)
+        if o == "boot":
+            if v: v.fin()
+            v = VM(a, *uefi, *(NOYAU if a == "iso" else []))
+            if a == "iso": note(f"Terminal : {ouvrir_terminal(v)}")
+        elif o == "attends": time.sleep(float(a))
+        elif o == "photo": v.photo(a)
+        elif o in ("clic", "double"): v.souris(*map(int, a.split()), 2 if o == "double" else 1); time.sleep(1)
+        elif o == "touche": v.moniteur("sendkey " + a); time.sleep(0.5)
+        elif o == "texte": v.texte(a)
+        elif o == "cmd": note(f"\n### {a}\n{v.commande(a, 120)}")
+        else: note(f"ordre inconnu : {o}")
+    if v: v.fin()
+    subprocess.run(["umount", "/tmp/cd"]); sys.exit(0)
 
 # --- 1. Le menu de démarrage, tel que sur un vrai PC (ancien BIOS, puis UEFI)
 ovmf = [f for f in ("/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_CODE.fd") if os.path.exists(f)]
@@ -63,19 +119,9 @@ for nom, opt in [("bios", [])] + ([("uefi", ["-drive", f"if=pflash,format=raw,re
 
 # --- 2. Le système lui-même, avec un terminal
 subprocess.run("mkdir -p /tmp/cd && mount -o loop,ro '%s' /tmp/cd" % ISO, shell=True, check=True)
-v = VM("test", "-cdrom", ISO, "-kernel", glob.glob("/tmp/cd/live/vmlinuz")[0], "-initrd", glob.glob("/tmp/cd/live/initrd.img")[0], "-append",
-       "boot=live components username=volt hostname=volt locales=fr_FR.UTF-8 keyboard-layouts=fr timezone=Europe/Paris console=tty0 console=ttyS0,115200")
-connecte = False
-for _ in range(20):
-    v.ecrire("\n")
-    if v.attendre(r"(login:|\$)\s*$", 10):
-        if re.search(r"login:\s*$", v.tampon):
-            v.ecrire("volt\n"); v.attendre(r"(assword|asse).*:\s*$", 10); v.ecrire("live\n"); time.sleep(4)
-        v.tampon = ""; v.ecrire("echo BON\"JOUR\"\n")
-        if v.attendre("BONJOUR", 8): connecte = True; break
-note(f"Terminal ouvert : {'oui' if connecte else 'NON'}")
+v = VM("test", *NOYAU)
+note(f"Terminal ouvert : {'oui' if ouvrir_terminal(v) else 'NON'}")
 time.sleep(45); v.photo("bureau")
-v.commande("stty cols 200; export TERM=dumb DISPLAY=:0 XDG_RUNTIME_DIR=/run/user/$(id -u) PAGER=cat; export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus XAUTHORITY=$HOME/.Xauthority")
 for titre, c in [
     ("Mémoire au repos", "free -m"),
     ("Système", "grep PRETTY /etc/os-release; uname -r; dpkg -l | grep -c ^ii"),
@@ -102,9 +148,8 @@ for titre, c in [
 for nom, c, attente in [
     ("menu", "xfce4-popup-whiskermenu", 5), ("centre", "volt-centre", 6), ("kali", "volt-kali-menu", 6), ("applications", "volt-packs", 6),
     ("fichiers", "thunar", 6), ("tuto", "xdg-open /usr/share/volt/tuto/tuto.html", 25), ("word", "libreoffice --writer", 30),
-    ("logitheque", "gnome-software", 30), ("installateur", "calamares-install-debian", 25)]:
+    ("logitheque", "gnome-software", 30)]:
     v.commande(f"({c} >/tmp/{nom}.log 2>&1 &)"); time.sleep(attente); v.photo(nom)
-    v.commande("pkill -x zenity; pkill thunar; pkill firefox; pkill soffice; pkill -f gnome-software; pkill -x xfce4-popup-whis; true"); time.sleep(3)
+    v.commande("pkill -x zenity; pkill -i thunar; pkill firefox; pkill soffice; pkill -f gnome-software; pkill -x xfce4-popup-whis; true"); time.sleep(3)
 note("\n### Mémoire après usage\n" + v.commande("free -m"))
-note("\n### Journal de l'installateur\n" + v.commande("cat /tmp/installateur.log | tail -20; pgrep -a calamares"))
 v.fin(); subprocess.run(["umount", "/tmp/cd"])

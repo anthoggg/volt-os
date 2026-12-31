@@ -4,9 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       run: { description: "Numéro de la fabrication", required: true, type: string }
+      scenario: { description: "Clics et touches à rejouer (facultatif)", required: false, type: string }
   workflow_call:
     inputs:
       run: { required: true, type: string }
+      scenario: { required: false, type: string }
 permissions:
   contents: write
   actions: read
@@ -20,15 +22,17 @@ jobs:
         env: { GH_TOKEN: "${{ github.token }}", RUN: "${{ inputs.run }}" }
         run: gh run download "$RUN" -n iso -D /tmp/iso && (cd /tmp/iso && sha256sum -c *.sha256)
       - name: Démarrer et tester
+        env: { SCENARIO: "${{ inputs.scenario }}" }
         run: |
+          if [ -n "$SCENARIO" ]; then printf '%s' "$SCENARIO" > /tmp/scenario.txt; echo "BRANCHE=essais-installateur" >> "$GITHUB_ENV"; else echo "BRANCHE=essais" >> "$GITHUB_ENV"; fi
           sudo apt-get update -q >/dev/null
           sudo apt-get install -yq qemu-system-x86 ovmf imagemagick >/dev/null
-          sudo python3 volt-os/essai/verifier.py "$(ls /tmp/iso/*.iso)" /tmp/essais || echo "ESSAI INTERROMPU" | sudo tee -a /tmp/essais/rapport.txt
+          sudo python3 volt-os/essai/verifier.py "$(ls /tmp/iso/*.iso)" /tmp/essais $([ -n "$SCENARIO" ] && echo /tmp/scenario.txt) || echo "ESSAI INTERROMPU" | sudo tee -a /tmp/essais/rapport.txt
       - name: Ranger les photos
         if: always()
         run: |
-          mkdir -p /tmp/b && cd /tmp/b && git init -q -b essais && sudo cp /tmp/essais/* . && sudo chown -R "$USER" .
+          mkdir -p /tmp/b && cd /tmp/b && git init -q -b "$BRANCHE" && sudo cp /tmp/essais/* . && sudo chown -R "$USER" .
           { echo "# Essais de l'ISO"; echo; echo "Fabrication ${{ inputs.run }}. Détails dans [rapport.txt](rapport.txt)."; for f in *.png; do echo; echo "### ${f%.png}"; echo "![]($f)"; done; } > README.md
           git config user.name "Essais automatiques"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A; git commit -qm "Essais de l'ISO"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" essais
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "$BRANCHE"

@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Fond d'écran
+Exec=/usr/local/lib/volt/fond-ecran
+OnlyShowIn=XFCE;
+NoDisplay=true
