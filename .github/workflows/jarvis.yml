@@ -1,0 +1,26 @@
+name: Essai de Jarvis
+# Installe Jarvis dans un Debian 13 neuf, lui parle avec une voix de synthèse et range le résultat dans la branche « essais-jarvis ».
+on:
+  push: { branches: [jarvis] }
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sonde:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Adresses et versions
+        run: |
+          mkdir -p /tmp/r && cd /tmp/r && exec > rapport.txt 2>&1
+          curl -s https://api.github.com/repos/ollama/ollama/releases/latest | python3 -c 'import json,sys;d=json.load(sys.stdin);print(d["tag_name"]);[print(a["name"],a["size"],a.get("digest")) for a in d["assets"] if "linux-amd64" in a["name"] or "sha" in a["name"]]'
+          for t in qwen3.5:4b qwen3.5:2b gemma3:4b ministral-3:3b gemma4:e2b; do echo "== $t"; curl -s "https://registry.ollama.ai/v2/library/${t%:*}/manifests/${t#*:}" | python3 -c 'import json,sys;d=json.load(sys.stdin);print(sum(l["size"] for l in d.get("layers",[]))/1e9, d.get("errors"))'; done
+          curl -s "https://huggingface.co/api/models/rhasspy/piper-voices/tree/main/fr/fr_FR?recursive=true" | python3 -c 'import json,sys;[print(x["path"],x["size"]) for x in json.load(sys.stdin) if x["path"].endswith("onnx")]'
+          curl -s "https://huggingface.co/api/models/rhasspy/piper-voices" | python3 -c 'import json,sys;print(json.load(sys.stdin)["sha"])'
+          curl -s "https://api.github.com/repos/dscripka/openWakeWord/releases" | python3 -c 'import json,sys;[print(r["tag_name"],a["name"],a["size"]) for r in json.load(sys.stdin) for a in r["assets"] if "jarvis" in a["name"] or "embedding" in a["name"] or "mel" in a["name"]]'
+          docker run --rm debian:trixie bash -c 'apt-get update -q >/dev/null; apt-get install -yq python3-venv python3-pip >/dev/null 2>&1; apt-cache policy brightnessctl playerctl pulseaudio-utils wmctrl whisper.cpp piper | grep -B1 -A1 Installed; python3 -V; python3 -m venv /v; /v/bin/pip download -q --only-binary :all: -d /d faster-whisper piper-tts onnxruntime scipy scikit-learn requests tqdm; ls -la /d | awk "{print \$5,\$9}"; /v/bin/pip download -q --no-deps -d /e openwakeword; ls /e'
+      - name: Ranger
+        if: always()
+        run: |
+          cd /tmp/r && git init -q -b essais-jarvis && git config user.name "Essais automatiques" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Essai de Jarvis" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" essais-jarvis
