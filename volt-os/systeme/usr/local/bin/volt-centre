@@ -11,6 +11,7 @@ while true; do
     packs     "Choisir des applications"   "Plus de 50, par thème : création, électricité, jeux…" \
     steam     "Installer Steam"            "Depuis Flathub" \
     geforce   "Installer GeForce NOW"      "Application officielle NVIDIA" \
+    boosteroid "Installer Boosteroid"      "Application officielle, abonnement nécessaire" \
     kali      "Installer les outils Kali"  "Ensemble courant, prévois 25 Go libres" \
     kali-tout "Installer TOUS les outils Kali" "Très long, prévois 60 Go libres" \
     jarvis    "Installer Jarvis"          "Assistant vocal sur ton PC, prévois 12 Go libres" \
@@ -23,7 +24,7 @@ while true; do
     "") ;;
     bilan) xfce4-terminal --title="Bilan de sécurité" -x bash -c 'bilan; read -rp "Entrée pour fermer."' ;;
     packs) volt-packs ;;
-    photos) volt-photos ;;
+    photos) volt-photos & ;;
     projet) xfce4-terminal --title="Modifications" -x bash -c 'volt-maj; read -rp "Entrée pour fermer."' ;;
     *) xfce4-terminal --title="Centre @NOM@" -x volt-installer "$choix" --pause ;;
   esac

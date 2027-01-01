@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installe un élément.  Usage : volt-installer {maj|nvidia|manette|steam|geforce|kali|kali-tout|kali-retirer|jarvis|jarvis-retirer|vpn|tor}
+# Installe un élément.  Usage : volt-installer {maj|nvidia|manette|steam|geforce|boosteroid|kali|kali-tout|kali-retirer|jarvis|jarvis-retirer|vpn|tor}
 quoi=${1:-}; pause=${2:-}
 FLATHUB=https://dl.flathub.org/repo/flathub.flatpakrepo
 PATH=$PATH:/usr/sbin:/sbin   # dkms et d'autres outils système y sont rangés
@@ -198,6 +198,15 @@ case $quoi in
     flatpak remote-add --user --if-not-exists GeForceNOW \
       https://international.download.nvidia.com/GFNLinux/flatpak/geforcenow.flatpakrepo
     flatpak install --user -y GeForceNOW com.nvidia.geforcenow; relance ;;
+  boosteroid)
+    dire "Installation de Boosteroid (application officielle)"
+    tmp=$(mktemp -d); chmod 755 "$tmp"
+    wget -q --show-progress --tries=5 -O "$tmp/boosteroid.deb" https://boosteroid.com/linux/installer/boosteroid-install-x64.deb
+    [ "$(dpkg-deb -f "$tmp/boosteroid.deb" Package)" = boosteroid ] || { echo "Ce n'est pas le bon fichier : réessaie plus tard."; exit 1; }
+    sudo apt-get update
+    # libxcb-shape0 : nécessaire, mais oublié par Boosteroid dans sa liste
+    sudo apt-get install -y --no-install-recommends libxcb-shape0 libva2 libva-drm2 libva-x11-2 libvdpau1 libxcb-xinerama0 libxcb-xinput0 traceroute "$tmp/boosteroid.deb"
+    rm -r "$tmp"; echo "Pour une nouvelle version, relance cette installation." ;;
   kali)      place 25; espace_kali kali-linux-default ;;
   kali-tout) place 60; espace_kali kali-linux-everything ;;
   kali-retirer)
@@ -221,5 +230,5 @@ case $quoi in
   tor)
     dire "Installation du navigateur Tor"; flathub_systeme
     sudo flatpak install -y flathub org.torproject.torbrowser-launcher; relance ;;
-  *) echo "Usage : volt-installer {maj|nvidia|manette|steam|geforce|kali|kali-tout|kali-retirer|jarvis|jarvis-retirer|vpn|tor}"; exit 2 ;;
+  *) echo "Usage : volt-installer {maj|nvidia|manette|steam|geforce|boosteroid|kali|kali-tout|kali-retirer|jarvis|jarvis-retirer|vpn|tor}"; exit 2 ;;
 esac
