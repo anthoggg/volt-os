@@ -1,0 +1,108 @@
+Unable to find image 'debian:trixie' locally
+trixie: Pulling from library/debian
+b0a8c25fcc4a: Pulling fs layer
+b0a8c25fcc4a: Verifying Checksum
+b0a8c25fcc4a: Download complete
+b0a8c25fcc4a: Pull complete
+Digest: sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+Status: Downloaded newer image for debian:trixie
++ export DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
++ DEBIAN_FRONTEND=noninteractive
++ LANG=C.UTF-8
++ apt-get update -q
++ apt-get install -yq sudo wget ca-certificates python3 python3-gi xdg-user-dirs xfconf pulseaudio dbus-x11 xvfb xdotool imagemagick wmctrl adwaita-icon-theme librsvg2-common fonts-dejavu procps util-linux xfwm4 firefox-esr mousepad
++ . /src/volt-os/commun.sh
+++++ dirname /src/volt-os/commun.sh
++++ cd /src/volt-os
++++ pwd
+++ ICI=/src/volt-os
+++ . /src/volt-os/reglages.conf
++++ NOM='Volt OS'
++++ CODE=volt
++++ VERSION=1.0
++++ DEPOT=https://github.com/anthoggg/volt-os
++++ SESSION_ESSAI=volt
+++ mktemp -d
++ t=/tmp/tmp.COxxsRDCHx
++ preparer_systeme /tmp/tmp.COxxsRDCHx
++ python3 /src/volt-os/tuto/generer.py /src/volt-os/systeme/usr/share/volt/tuto
+tuto : 253 commandes, 68 outils Kali, 53 applications, 37 fiches pratiques
++ mkdir -p /tmp/tmp.COxxsRDCHx
++ cp -a /src/volt-os/systeme/. /tmp/tmp.COxxsRDCHx/
++ chown -R root:root /tmp/tmp.COxxsRDCHx
++ chmod -R u=rwX,go=rX /tmp/tmp.COxxsRDCHx
++ chmod 755 /tmp/tmp.COxxsRDCHx/usr/local/bin/batterie /tmp/tmp.COxxsRDCHx/usr/local/bin/bilan /tmp/tmp.COxxsRDCHx/usr/local/bin/jarvis /tmp/tmp.COxxsRDCHx/usr/local/bin/kali /tmp/tmp.COxxsRDCHx/usr/local/bin/tuto /tmp/tmp.COxxsRDCHx/usr/local/bin/volt-centre /tmp/tmp.COxxsRDCHx/usr/local/bin/volt-installer /tmp/tmp.COxxsRDCHx/usr/local/bin/volt-kali-menu /tmp/tmp.COxxsRDCHx/usr/local/bin/volt-maj /tmp/tmp.COxxsRDCHx/usr/local/bin/volt-packs /tmp/tmp.COxxsRDCHx/usr/local/lib/volt/agent-polkit /tmp/tmp.COxxsRDCHx/usr/local/lib/volt/fiche-kali /tmp/tmp.COxxsRDCHx/usr/local/lib/volt/fond-ecran /tmp/tmp.COxxsRDCHx/usr/local/lib/volt/jarvis /tmp/tmp.COxxsRDCHx/usr/local/lib/volt/kali-outil /tmp/tmp.COxxsRDCHx/usr/local/lib/volt/premiere-session
++ nommer /tmp/tmp.COxxsRDCHx
++ grep -rlIE '@NOM@|@VERSION@|@DEPOT@' /tmp/tmp.COxxsRDCHx
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.COxxsRDCHx/usr/share/applications/volt-centre.desktop
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.COxxsRDCHx/usr/share/volt/tuto/tuto.html
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.COxxsRDCHx/usr/share/volt/tuto/tuto.json
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.COxxsRDCHx/usr/local/bin/volt-centre
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.COxxsRDCHx/usr/local/bin/tuto
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.COxxsRDCHx/usr/local/bin/volt-maj
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.COxxsRDCHx/usr/local/lib/volt/fond-ecran
++ read -r f
++ cp -a /tmp/tmp.COxxsRDCHx/usr/. /usr/
++ gtk-update-icon-cache -q -f /usr/share/icons/hicolor
++ useradd -m -c Anthony -s /bin/bash anthony
++ echo 'anthony ALL=(ALL) NOPASSWD:ALL'
++ chmod 777 /r
++ '[' oreille = oreille ']'
++ sed -i '/dire "3\/5/,/^FIN$/d' /usr/local/bin/volt-installer
++ bash -n /usr/local/bin/volt-installer
++ su - anthony -c 'volt-installer jarvis'
++ grep -v %
++ tail -5
+[1;36m==> 5/5 : raccourcis[0m
+
+Jarvis est prêt : touche Windows+J, ou l'icône sur le Bureau.
+
+[1;32mTerminé.[0m
++ su - anthony -c '/opt/volt-jarvis/python/bin/python3 -B /src/volt-os/essai/jarvis-oreille.py'
+[0;93m2027-01-01 10:23:25.940221264 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+/src/volt-os/essai/jarvis-oreille.py:5: DeprecationWarning: The 'piper' package was renamed to 'piper_tts'; 'import piper' will stop working in piper 2.0
+  from piper import PiperVoice
+
+## small, mots-clés=True, nettoyé=0, beam=3
+net                erreurs  21.5 %   2.3 s/phrase   ['Ouvre Firefox. → Ouvre Wi-Fi X', 'Ouvre Firefox. → Ouvrez-vous les focs !', 'Lance Steam. → Lens Steam']
+très faible        erreurs  47.2 %   3.3 s/phrase   ["Quelle heure est-il ? → Qu'est-ce qu'il y a ?", 'Ouvre Firefox. → Ouvres-fi-fux', "Lance Steam. → L'instine"]
+souffle            erreurs  75.0 %   3.0 s/phrase   ['Mets le volume à trente. → Melevolima 30', 'Pourquoi le ciel est bleu ? → Pourquoi ici les bleus ?', 'Ouvre Firefox. → Ouvres FIFA']
+écho + souffle     erreurs 249.8 %   2.4 s/phrase   ["Quelle heure est-il ? → Sous-titres réalisés par la communauté d'Amara.org", "Mets le volume à trente. → Sous-titres réalisés par la communauté d'Amara.org", "Pourquoi le ciel est bleu ? → Sous-titres réalisés par la communauté d'Amara.org"]
+décalage continu   erreurs  48.1 %   2.9 s/phrase   ['Pourquoi le ciel est bleu ? → Pourquoi aussi les bleus ?', 'Ouvre Firefox. → Ouvres Firefox', 'Lance Steam. → LENSTIME']
+saturé             erreurs 128.1 %   4.3 s/phrase   ["Quelle heure est-il ? → Qu'est-ce que c'est ?", 'Mets le volume à trente. → Mesdames et Messieurs', 'Pourquoi le ciel est bleu ? → OS Wi-Fi']
+
+## small, mots-clés=False, nettoyé=0, beam=3
+net                erreurs  28.4 %   2.3 s/phrase   ['Ouvre Firefox. → Ouvrez-vous.', 'Lance Steam. → Lance Team', 'Coupe le son. → couple son']
+très faible        erreurs  35.4 %   2.3 s/phrase   ['Ouvre Firefox. → Ouvres-fifux.', "Lance Steam. → L'instine.", 'Ouvre Firefox. → ouf, il y a 5x4']
+souffle            erreurs  73.4 %   2.6 s/phrase   ['Mets le volume à trente. → met le volu matrante.', 'Pourquoi le ciel est bleu ? → Pourquoi ici les bleus?', 'Ouvre Firefox. → Ouvres-fifots.']
+écho + souffle     erreurs 180.3 %   2.2 s/phrase   ['Quelle heure est-il ? → ', "Mets le volume à trente. → Sous-titres réalisés par la communauté de l'AMS", 'Pourquoi le ciel est bleu ? → ']
+décalage continu   erreurs  55.3 %   2.3 s/phrase   ['Ouvre Firefox. → Ouvres-y, Foxy.', 'Lance Steam. → Lance Timmy.', "Éteins l'ordinateur. → Éteint l'ordinateur."]
+saturé             erreurs 129.9 %   3.7 s/phrase   ["Quelle heure est-il ? → Qu'est-ce que c'est que ça ?", "Mets le volume à trente. → Mais vous m'attendez.", "Pourquoi le ciel est bleu ? → Au revoir, c'est le but !"]
+
+## small, mots-clés=False, nettoyé=1, beam=5
+net                erreurs  28.1 %   2.3 s/phrase   ['Ouvre Firefox. → Ouvrez-vous.', "Lance Steam. → l'ansteam", 'Coupe le son. → couple son']
+très faible        erreurs  35.8 %   2.4 s/phrase   ['Quelle heure est-il ? → Quel aurait-il ?', 'Ouvre Firefox. → Ouvres-fifux.', "Lance Steam. → L'Instine."]
+souffle            erreurs  62.1 %   2.6 s/phrase   ['Pourquoi le ciel est bleu ? → Pourquoi ici les bleus ?', 'Ouvre Firefox. → Ouvres-fifots.', "Lance Steam. → L'ansteen."]
+écho + souffle     erreurs 182.9 %   2.3 s/phrase   ['Quelle heure est-il ? → ', "Mets le volume à trente. → Sous-titres réalisés par la communauté d'Amara.org", 'Pourquoi le ciel est bleu ? → Merci.']
+décalage continu   erreurs  38.7 %   2.4 s/phrase   ['Pourquoi le ciel est bleu ? → Pourquoi le cilet bleu ?', 'Ouvre Firefox. → Ouvre FIFA X.', 'Lance Steam. → Lance Timmy.']
+saturé             erreurs 133.7 %   3.8 s/phrase   ["Quelle heure est-il ? → Qu'est-ce que tu as vu ?", "Mets le volume à trente. → Mais vous m'attendez.", 'Pourquoi le ciel est bleu ? → Au revoir, Sylvain.']
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+
+## medium, mots-clés=False, nettoyé=1, beam=1
+net                erreurs  23.9 %   6.7 s/phrase   ['Ouvre Firefox. → Ouvre FIFX.', 'Lance Steam. → Lance team', 'Quelle heure est-il ? → Que leur est-il?']
+très faible        erreurs  33.7 %   6.5 s/phrase   ['Ouvre Firefox. → Ouvre FIFOX.', "Lance Steam. → L'enstime.", 'Quelle heure est-il ? → Que leur est-il ?']
+souffle            erreurs  60.8 %   6.6 s/phrase   ['Ouvre Firefox. → Ouvre FIFA.', "Lance Steam. → L'en-stime.", 'Mets le volume à trente. → Mais le volume, maintenant.']
+écho + souffle     erreurs 100.0 %   5.9 s/phrase   ['Quelle heure est-il ? → ', 'Mets le volume à trente. → ', 'Pourquoi le ciel est bleu ? → Merci.']
+décalage continu   erreurs  36.3 %   6.5 s/phrase   ['Ouvre Firefox. → Ouvre FIFOX.', "Lance Steam. → L'en-stime.", 'Mets le volume à trente. → Mais le volume attend.']
+saturé             erreurs 121.7 %   8.6 s/phrase   ['Quelle heure est-il ? → Tu le sais, tu le sais.', "Mets le volume à trente. → Mais je les m'attends.", "Pourquoi le ciel est bleu ? → A quoi c'est le boulot ?"]
+
+## large-v3-turbo, mots-clés=False, nettoyé=1, beam=1
+net                erreurs  19.8 %   10.9 s/phrase   ['Ouvre Firefox. → Ouvre Fifux.', "Lance Steam. → L'Instime", 'Ouvre Firefox. → Ouvre la fabuleuse phoque !']
+très faible        erreurs  28.6 %   11.3 s/phrase   ['Ouvre Firefox. → Ouvre FIFUX.', "Lance Steam. → L'Institut.", 'Mets le volume à trente. → Mais le volume attrape.']
