@@ -143,7 +143,11 @@ class Atelier:
         with open(os.path.join(PROFIL, "user.js"), "w") as f:
             f.writelines(f"user_pref({json.dumps(k)}, {json.dumps(v)});\n" for k, v in prefs.items())
         with open(os.path.join(PROFIL, "chrome", "userChrome.css"), "w") as f:
-            f.write("#navigator-toolbox{min-height:0!important;height:0!important;overflow:hidden!important;border:0!important;padding:0!important}#sidebar-main,#sidebar-box,#sidebar-splitter{display:none!important}\n")
+            f.write("#navigator-toolbox{min-height:0!important;height:0!important;overflow:hidden!important;border:0!important;padding:0!important}#nav-bar,#TabsToolbar,#PersonalToolbar{visibility:collapse!important}#urlbar,#urlbar-container{display:none!important}#sidebar-main,#sidebar-box,#sidebar-splitter{display:none!important}\n")
+        taille = os.path.join(PROFIL, "xulstore.json")
+        if not os.path.exists(taille):                 # première ouverture : en grand
+            with open(taille, "w") as f:
+                json.dump({"chrome://browser/content/browser.xhtml": {"main-window": {"screenX": "0", "screenY": "0", "width": "1400", "height": "820", "sizemode": "maximized"}}}, f)
         while not self.fini.is_set():
             carte = moteur.charger().get("carte", "") if nvidia_la() else ""
             self.relance = False

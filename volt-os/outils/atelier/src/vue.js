@@ -47,7 +47,7 @@ export class Vue {
     this.uni = { uAmb: { value: .86 }, uLmax: { value: 2 }, uTemps: { value: 0 } }; this.noeuds = {}; this.leds = {}; this.cibles = []; this.sale = true; this.anim = null; this._clics(); this.cadrer("ensemble", true)
   }
   async charger(base = "") {
-    const tl = new T.TextureLoader, tex = (n, rep = true) => tl.loadAsync(base + n).then(t => { t.flipY = false; t.colorSpace = T.NoColorSpace; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t })
+    const tl = new T.TextureLoader, tex = (n, rep = true) => tl.loadAsync(base + n).catch(async () => { const r = await fetch(base + n); if (!r.ok) throw new Error(n); return new T.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" })) }).then(t => { t.needsUpdate = true; t.flipY = false; t.colorSpace = T.NoColorSpace; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t })
     const noms = ["alu", "peint", "plast", "fonte", "tapis", "beton"]; const [buf, hdr, fond, lm, ls, ...g] = await Promise.all([fetch(base + "poste.bin").then(r => r.arrayBuffer()), new HDRLoader().loadAsync(base + "sonde.hdr"), tex("fond.webp", false), tex("lumiere.webp", false), tex("lumiere_sol.webp", false), ...noms.map(n => tex(n + ".webp"))])
     this.tex = Object.fromEntries(noms.map((n, i) => [n, g[i]])); lm.channel = ls.channel = 1; lm.anisotropy = 4; this.lm = lm
     hdr.mapping = T.EquirectangularReflectionMapping; const pm = new T.PMREMGenerator(this.r); this.env = pm.fromEquirectangular(hdr).texture; hdr.dispose(); pm.dispose(); this.sc.environment = this.env
