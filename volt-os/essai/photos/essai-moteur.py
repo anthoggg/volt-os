@@ -80,7 +80,7 @@ if __name__ == "__main__" and not VRAI:
 if __name__ == "__main__" and VRAI:
     sh = lambda c: subprocess.run(["adb", "shell", c], capture_output=True, text=True).stdout.replace("\r", "")
     e = Essai(nombre=60, partagees=12); print(e.m.tel.regarder(), e.m.tel.nom, "libre :", e.m.tel.libre()); r = e.go(300, live=True); print(r)
-    f = [l.split(" ", 2) for l in sh("find /sdcard/Pictures -type f -exec stat -c '%s %Y %n' {} +").splitlines()]; print(*f[:12], sep="\n")
+    f = [l.split(" ", 2) for l in sh("find /sdcard/Pictures/iCloud-* -type f -exec stat -c '%s %Y %n' {} +").splitlines()]; print(*f[:12], sep="\n")
     bon("vrai Android : tout copié", r[0] == "fini" and r[1]["photos"] == 72 and r[1]["manque"] == 0 and len(f) == len(e.m.copies) == len(set(e.pris())), (r, len(f), len(set(e.pris()))))
     e.sur_tel = lambda: [x[2] for x in f]
     os.makedirs(e.F + "/tel/sdcard", exist_ok=True); subprocess.run(["adb", "pull", "-q", "/sdcard/Pictures", e.F + "/tel/sdcard/"], stdout=subprocess.DEVNULL)
@@ -90,6 +90,6 @@ if __name__ == "__main__" and VRAI:
     time.sleep(5); g = [l for g in ("images", "video") for l in sh(f"content query --uri content://media/external/{g}/media --projection _display_name:relative_path:datetaken:date_modified").splitlines() if "iCloud-" in l]; print(*g[:8], sep="\n")
     bon("vrai Android : visibles dans la galerie", len(g) == len(f), (len(g), len(f)))
     bon("vrai Android : galerie à la bonne année", all(time.gmtime(int(l.split("date_modified=")[1])).tm_year == int(l.split("iCloud-")[1][:4]) for l in g))
-    ancien = set(x[2] for x in f); open(e.F + "/nombre", "w").write("66"); e.codes = ["123456"]; e.sur_tel = None; r = e.go(200, live=True); n = sh("find /sdcard/Pictures -type f").splitlines()
+    ancien = set(x[2] for x in f); open(e.F + "/nombre", "w").write("66"); e.codes = ["123456"]; e.sur_tel = None; r = e.go(200, live=True); n = sh("find /sdcard/Pictures/iCloud-* -type f").splitlines()
     bon("vrai Android : plus tard, seulement les nouvelles", r[0] == "fini" and ancien < set(n) and len(n) - len(ancien) == r[1]["nouvelles"], (r, len(n)))
     print("\nTout est bon." if not echecs else f"\n{echecs} échec(s)."); os._exit(bool(echecs))
