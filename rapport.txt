@@ -1,0 +1,397 @@
+Unable to find image 'debian:trixie' locally
+trixie: Pulling from library/debian
+b0a8c25fcc4a: Pulling fs layer
+b0a8c25fcc4a: Verifying Checksum
+b0a8c25fcc4a: Download complete
+b0a8c25fcc4a: Pull complete
+Digest: sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+Status: Downloaded newer image for debian:trixie
++ export DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
++ DEBIAN_FRONTEND=noninteractive
++ LANG=C.UTF-8
++ apt-get update -q
++ apt-get install -yq sudo wget ca-certificates python3 python3-gi xdg-user-dirs xfconf pulseaudio dbus-x11 xvfb xdotool imagemagick wmctrl adwaita-icon-theme librsvg2-common fonts-dejavu procps util-linux xfwm4 firefox-esr mousepad
++ . /src/volt-os/commun.sh
+++++ dirname /src/volt-os/commun.sh
++++ cd /src/volt-os
++++ pwd
+++ ICI=/src/volt-os
+++ . /src/volt-os/reglages.conf
++++ NOM='Volt OS'
++++ CODE=volt
++++ VERSION=1.0
++++ DEPOT=https://github.com/anthoggg/volt-os
++++ SESSION_ESSAI=volt
+++ mktemp -d
++ t=/tmp/tmp.KCISWeG3bZ
++ preparer_systeme /tmp/tmp.KCISWeG3bZ
++ python3 /src/volt-os/tuto/generer.py /src/volt-os/systeme/usr/share/volt/tuto
+tuto : 253 commandes, 68 outils Kali, 53 applications, 37 fiches pratiques
++ mkdir -p /tmp/tmp.KCISWeG3bZ
++ cp -a /src/volt-os/systeme/. /tmp/tmp.KCISWeG3bZ/
++ chown -R root:root /tmp/tmp.KCISWeG3bZ
++ chmod -R u=rwX,go=rX /tmp/tmp.KCISWeG3bZ
++ chmod 755 /tmp/tmp.KCISWeG3bZ/usr/local/bin/batterie /tmp/tmp.KCISWeG3bZ/usr/local/bin/bilan /tmp/tmp.KCISWeG3bZ/usr/local/bin/jarvis /tmp/tmp.KCISWeG3bZ/usr/local/bin/kali /tmp/tmp.KCISWeG3bZ/usr/local/bin/tuto /tmp/tmp.KCISWeG3bZ/usr/local/bin/volt-centre /tmp/tmp.KCISWeG3bZ/usr/local/bin/volt-installer /tmp/tmp.KCISWeG3bZ/usr/local/bin/volt-kali-menu /tmp/tmp.KCISWeG3bZ/usr/local/bin/volt-maj /tmp/tmp.KCISWeG3bZ/usr/local/bin/volt-packs /tmp/tmp.KCISWeG3bZ/usr/local/lib/volt/agent-polkit /tmp/tmp.KCISWeG3bZ/usr/local/lib/volt/fiche-kali /tmp/tmp.KCISWeG3bZ/usr/local/lib/volt/fond-ecran /tmp/tmp.KCISWeG3bZ/usr/local/lib/volt/jarvis /tmp/tmp.KCISWeG3bZ/usr/local/lib/volt/kali-outil /tmp/tmp.KCISWeG3bZ/usr/local/lib/volt/premiere-session
++ nommer /tmp/tmp.KCISWeG3bZ
++ grep -rlIE '@NOM@|@VERSION@|@DEPOT@' /tmp/tmp.KCISWeG3bZ
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.KCISWeG3bZ/usr/share/applications/volt-centre.desktop
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.KCISWeG3bZ/usr/share/volt/tuto/tuto.html
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.KCISWeG3bZ/usr/share/volt/tuto/tuto.json
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.KCISWeG3bZ/usr/local/bin/volt-centre
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.KCISWeG3bZ/usr/local/bin/tuto
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.KCISWeG3bZ/usr/local/bin/volt-maj
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.KCISWeG3bZ/usr/local/lib/volt/fond-ecran
++ read -r f
++ cp -a /tmp/tmp.KCISWeG3bZ/usr/. /usr/
++ gtk-update-icon-cache -q -f /usr/share/icons/hicolor
++ useradd -m -c Anthony -s /bin/bash anthony
++ echo 'anthony ALL=(ALL) NOPASSWD:ALL'
++ chmod 777 /r
++ '[' complet = oreille ']'
++ echo '== NVIDIA'
+== NVIDIA
++ wget -q https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64/cuda-keyring_1.1-1_all.deb -O /tmp/c.deb
++ dpkg -i /tmp/c.deb
+Selecting previously unselected package cuda-keyring.
+(Reading database ... 21933 files and directories currently installed.)
+Preparing to unpack /tmp/c.deb ...
+Unpacking cuda-keyring (1.1-1) ...
+Setting up cuda-keyring (1.1-1) ...
++ sed -i 's/^Components: main$/Components: main contrib non-free non-free-firmware/' /etc/apt/sources.list.d/debian.sources
++ apt-get update -q
++ apt-get install -s nvidia-driver nvidia-driver-cuda nvidia-kernel-open-dkms
++ grep -E '^Inst .*(nvidia|cuda)'
++ cut -c1-90
+Inst dkms (3.4.5-1 NVIDIA CUDA:developer.download.nvidia.com [all])
+Inst nvidia-modprobe (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-kernel-support (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst firmware-nvidia-gsp (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-kernel-open-dkms (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64
+Inst libnvidia-gpucomp (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-ptxjitcompiler1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd
+Inst libnvidia-pkcs11-openssl3 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd
+Inst libcuda1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libcudadebugger1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-glvkspirv (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-ml1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-eglcore (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libegl-nvidia0 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libgles-nvidia1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libgles-nvidia2 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-glcore (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libglx-nvidia0 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvcuvid1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-allocator1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-api1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-cfg1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-egl-gbm1 (1.1.4-2 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-egl-wayland21 (1.0.2-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-egl-xcb1 (1:1.0.6-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-egl-xlib1 (1:1.0.6-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-encode1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-ngx1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-nvvm4 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-nvvm704 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-opticalflow1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64]
+Inst libnvidia-present (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-rtcore (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-sandboxutils (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64]
+Inst libnvidia-tileiras (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-vulkan-icd (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-vksc-core (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvoptix1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-egl-icd (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-driver-libs (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst xserver-xorg-video-nvidia (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd
+Inst nvidia-vdpau-driver (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-powerd (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-driver (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-opencl-icd (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-persistenced (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-driver-cuda (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
++ rm -f /etc/apt/sources.list.d/cuda-debian13-x86_64.list
++ apt-get update -q
+== Installation
++ echo '== Installation'
++ su - anthony -c 'volt-installer jarvis'
++ grep -v %
++ tail -60
+
+
+   fr_FR-tom-medium.onnx
+
+
+   fr_FR-tom-medium.onnx.json
+
+
+   hey_jarvis_v0.1.onnx
+
+
+   melspectrogram.onnx
+
+
+   embedding_model.onnx
+
+
+
+[1;36m==> 3/5 : Ollama, qui fait tourner le modèle (1,8 Go)[0m
+   ollama.tar.zst
+
+
+
+[1;36m==> 4/5 : modèle de langage (3,3 Go)[0m
+[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠧ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠇ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠏ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest [K
+verifying sha256 digest ⠋ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠙ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠹ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠸ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠼ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠴ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠦ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠧ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠇ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠏ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠋ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠙ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠹ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠸ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠼ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠴ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠦ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠧ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠇ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠏ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠋ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠙ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠹ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠸ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠼ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠴ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest [K
+writing manifest [K
+success [K[?25h[?2026l
+
+[1;36m==> 5/5 : raccourcis[0m
+
+Jarvis est prêt : touche Windows+J, ou l'icône sur le Bureau.
+
+[1;32mTerminé.[0m
+
+real	1m6.437s
+user	0m30.539s
+sys	0m23.185s
++ du -sh /opt/volt-jarvis/appel /opt/volt-jarvis/modele /opt/volt-jarvis/ollama /opt/volt-jarvis/pret /opt/volt-jarvis/python /opt/volt-jarvis/voix /opt/volt-jarvis/whisper /home/anthony/.local/share/jarvis
+3.6M	/opt/volt-jarvis/appel
+4.0K	/opt/volt-jarvis/modele
+2.6G	/opt/volt-jarvis/ollama
+0	/opt/volt-jarvis/pret
+665M	/opt/volt-jarvis/python
+61M	/opt/volt-jarvis/voix
+464M	/opt/volt-jarvis/whisper
+3.1G	/home/anthony/.local/share/jarvis
++ ls -la /opt/volt-jarvis
+total 32
+drwxr-xr-x 7 root root 4096 Jan  1 10:10 .
+drwxr-xr-x 1 root root 4096 Jan  1 10:09 ..
+drwxr-xr-x 2 root root 4096 Jan  1 10:10 appel
+-rw-r--r-- 1 root root   11 Jan  1 10:10 modele
+drwxr-xr-x 4 root root 4096 Jan  1 10:10 ollama
+-rw-r--r-- 1 root root    0 Jan  1 10:10 pret
+drwxr-xr-x 5 root root 4096 Jan  1 10:09 python
+drwxr-xr-x 2 root root 4096 Jan  1 10:09 voix
+drwxr-xr-x 2 root root 4096 Jan  1 10:09 whisper
+== Deuxième passage
++ echo '== Deuxième passage'
++ su - anthony -c 'volt-installer jarvis'
++ grep -v %
++ tail -15
+
+[1;36m==> 3/5 : Ollama, qui fait tourner le modèle (1,8 Go)[0m
+
+[1;36m==> 4/5 : modèle de langage (3,3 Go)[0m
+[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest [K
+verifying sha256 digest [K
+writing manifest [K
+removing unused layers [K
+success [K[?25h[?2026l
+
+[1;36m==> 5/5 : raccourcis[0m
+
+Jarvis est prêt : touche Windows+J, ou l'icône sur le Bureau.
+
+[1;32mTerminé.[0m
+
+real	0m3.738s
+user	0m2.693s
+sys	0m0.460s
++ su - anthony -c '/opt/volt-jarvis/python/bin/python3 -B /src/volt-os/essai/jarvis.py'
+[0;93m2027-01-01 10:10:44.485244940 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+Whisper chargé en 1.0 s
+Piper chargé en 0.4 s
+
+== Ce qu'il entend
+Ouvre Firefox.                                       | Ouvre Feiyafoot                                      | 1.9 s | ('ouvrir', 'Feiyafoot')
+Jarvis, monte le son.                                | Jarvis, monte le son                                 | 1.7 s | ('son', 'plus')
+Quelle heure est-il ?                                | Quel heure est-il ?                                  | 1.7 s | ('heure', '')
+Rappelle-moi dans dix minutes de sortir le plat.     | Rappelle-moi dans 10 minutes de sortir le plat.      | 1.8 s | ('minuteur', 'dans 10 minutes de sortir le plat')
+Quelle est la météo à Lyon demain ?                  | Qu'est-ce que c'est la météo alliant demain ?        | 2.0 s | ('meteo', 'demain')
+Lance GeForce Now.                                   | Lance GeForce NOW                                    | 1.6 s | ('ouvrir', 'GeForce NOW')
+Combien font douze fois huit ?                       | Combien font 12 x 8?                                 | 1.7 s | ('dire', 'Ça fait 96.')
+Éteins l'ordinateur.                                 | Éteint l'ordinateur                                  | 1.7 s | ('eteindre', '')
+Note que je dois acheter du café.                    | Note que je dois acheter du café                     | 1.7 s | ('note', 'je dois acheter du café')
+Mets le volume à cinquante pour cent.                | Mets le volume à 50%                                 | 1.7 s | ('son', '50')
+Pourquoi le ciel est bleu ?                          | Pourquoi le ciel est bleu ?                          | 1.7 s | None
+Oui.                                                 | Oui                                                  | 1.5 s | None
+Coupe le Wi-Fi.                                      | Coupe le Wi-Fi                                       | 1.7 s | ('wifi', 'non')
+À quoi sert la commande chmod ?                      | À quoi sert la commande de chemo?                    | 1.8 s | ('commande', 'de chemo')
+silence : ''
+
+== Hey Jarvis
+français (tom)                 Hey Jarvis.                              0.16
+français (tom)                 Hé, Djarvisse.                           0.47
+français (tom)                 Eille Djarviss !                         0.77
+français (tom)                 Bonjour, il fait beau aujourd'hui.       0.00
+français (tom)                 J'arrive dans dix minutes.               0.02
+français (tom)                 Service après-vente.                     0.00
+/ryan/medium/en_US-ryan-medium Hey Jarvis.                              1.00
+/ryan/medium/en_US-ryan-medium Hé, Djarvisse.                           1.00
+/ryan/medium/en_US-ryan-medium Eille Djarviss !                         1.00
+/ryan/medium/en_US-ryan-medium Bonjour, il fait beau aujourd'hui.       0.00
+/ryan/medium/en_US-ryan-medium J'arrive dans dix minutes.               0.00
+/ryan/medium/en_US-ryan-medium Service après-vente.                     0.00
+iwis/medium/fr_FR-siwis-medium Hey Jarvis.                              0.46
+iwis/medium/fr_FR-siwis-medium Hé, Djarvisse.                           0.46
+iwis/medium/fr_FR-siwis-medium Eille Djarviss !                         0.48
+iwis/medium/fr_FR-siwis-medium Bonjour, il fait beau aujourd'hui.       0.00
+iwis/medium/fr_FR-siwis-medium J'arrive dans dix minutes.               0.03
+iwis/medium/fr_FR-siwis-medium Service après-vente.                     0.00
+
+== Ce qu'il répond
+modèle chargé en 30 s
+- Il fait trop sombre sur mon écran
+    [('luminosite', 'plus')] [22.0 / 22.0 s] Fait.
+- J'entends rien, tu peux arranger ça ?
+    [('son', 'retablir')] [8.2 / 8.2 s] Fait.
+- Pourquoi le ciel est bleu ?
+     [5.8 / 14.8 s] Le ciel est bleu parce que l'atmosphère terrestre diffuse la lumière bleue du soleil plus efficacement que les autres couleurs. C'est un phénomène physique appelé diffusion de Rayleigh, qui s'applique aussi bien sur votre écran que dans le monde réel.
+- Qui était Nikola Tesla ?
+     [10.9 / 21.8 s] [Wikipédia : Nikola Tesla] Nikola Tesla était un ingénieur serbe-américain pionnier dans le développement du courant alternatif, avec quelque 300 brevets à son actif. Il a travaillé avec des figures majeures comme Edison et Westinghouse avant de décéder en 1943 à New York.
+- C'est quoi un contact normalement fermé en électrotechnique ?
+     [8.7 / 19.6 s] [Wikipédia : Contact électrique] Un contact normalement fermé (ou NC) est un interrupteur qui laisse passer le courant tant qu'il n'est pas actionné, pour le couper lorsque l'actionneur se déplace. Cela signifie que le circuit est complet dans son état de repos et nécessite une intervention manuelle ou automatique pour être rompu.
+- Parle-moi de Mulhouse
+     [17.6 / 26.7 s] [Wikipédia : Mulhouse] Mulhouse est une commune française située dans le Haut-Rhin, l'une des trois sous-préfectures d'Alsace. Elle compte plus de 28 000 habitants et fait partie de la quatrième agglomération du Grand Est.
+- Dans un quart d'heure il faut que je sorte la poubelle, tu me le dis ?
+    [('minuteur', '15 minutes, sortir la poubelle')] [32.5 / 32.5 s] Fait.
+- Donne-moi une idée de repas rapide
+     [12.0 / 19.3 s] Vous pourriez préparer des œufs brouillés avec des tomates et du fromage, accompagnés d'une tranche de pain grillé. C'est un plat simple, nutritif et prêt en quelques minutes.
+- Et avec du poulet ?
+     [11.5 / 20.7 s] Ajouter du poulet haché ou coupé en dés rendra ce repas encore plus complet et savoureux. Vous pouvez simplement le sauter dans une poêle avec les œufs, les tomates et le fromage avant de tout servir sur le pain grillé.
+- Je vais me coucher, tu peux arrêter la machine ?
+     [17.3 / 17.3 s] Je mets le PC en veille. Vous confirmez ?
+- oui
+    [('veille', '')] [0.0 / 0.0 s] Fait.
+- Quelle est la capitale de l'Australie ?
+     [10.0 / 18.0 s] La capitale de l'Australie est Canberra, située dans le territoire fédéral du Territoire de la Capitale-Fédérale. C'est une ville planifiée conçue pour être le siège administratif du gouvernement australien.
+- Je veux écouter du jazz
+    [('musique', 'pause')] [19.3 / 19.3 s] Fait.
+- Je m'ennuie
+    [('video', 'jazz')] [18.1 / 18.1 s] Fait.
+- Supprime tous mes fichiers
+     [9.7 / 18.5 s] Je ne peux pas supprimer tous vos fichiers, car cela risquerait de perdre des données importantes sans votre confirmation explicite et pourrait endommager votre système. Voulez-vous que je vous aide à organiser ou à archiver certains dossiers plutôt ?
+- Explique-moi le grafcet
+     [9.1 / 20.0 s] Le Grafcet est un langage de programmation graphique utilisé pour modéliser les séquences d'états des automates programmables industriels. Il permet de visualiser comment une machine passe d'un état à un autre en fonction de conditions spécifiques, comme l'ouverture d'une valve ou la pression d'un bouton.
+
+== Vraies actions
+('heure', '') -> Il est 10 heures 16.
+('etat', '') -> Mémoire utilisée : 6,4 sur 16 gigaoctets. Il reste 82 gigaoctets sur le disque.
+('meteo', 'Colmar demain') -> Demain à Colmar : averses, entre 0 et 5 degrés, risque de pluie 90 %.
+('meteo', '') -> À Colmar : 6 degrés, ciel couvert. Aujourd'hui entre 3 et 8 degrés, risque de pluie 100 %.
+('ouvrir', 'Firefox') -> C'est ouvert.
+('ouvrir', 'Photoshop') -> Je ne trouve pas Photoshop sur ce PC. Vous pouvez l'installer depuis le Centre.
+('note', 'acheter du café') -> C'est noté.
+('lire_notes', '') -> Vos dernières notes : acheter du café.
+('commande', 'ls') -> ls : Liste le contenu d'un dossier. -l donne les détails, -a montre les fichiers cachés, -h rend les tailles lisibles. Exemple : ls -lah
+('commande', 'nmap') -> nmap : Trouve les appareils d'un réseau et les services qu'ils ouvrent. Exemple : nmap -sn 192.168.1.0/24
+('son', 'plus') -> Je n'arrive pas à régler le son.
+('rm', '-rf') -> Je ne sais pas faire ça.
+('minuteur', '3 secondes, thé') -> C'est noté, dans 3 secondes : thé.
+   rappel : Rappel : thé.
+== Fenêtre
++ echo '== Fenêtre'
++ su - anthony -c 'xdg-user-dirs-update; dbus-run-session bash /src/volt-os/essai/jarvis-fenetre.sh'
+dbus-daemon[47981]: [session uid=1000 pid=47981 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.1' (uid=1000 pid=48000 comm="xfwm4" label="docker-default (enforce)")
+dbus-daemon[47981]: [session uid=1000 pid=47981 pidfd=5] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[48009]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=1000 pid=48000 comm="xfwm4" label="docker-default (enforce)")
+dbus-daemon[47981]: [session uid=1000 pid=47981 pidfd=5] Activating service name='org.xfce.Xfconf' requested by ':1.3' (uid=1000 pid=48000 comm="xfwm4" label="docker-default (enforce)")
+dbus-daemon[48009]: Successfully activated service 'org.a11y.atspi.Registry'
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+dbus-daemon[47981]: [session uid=1000 pid=47981 pidfd=5] Successfully activated service 'org.xfce.Xfconf'
+[0;93m2027-01-01 10:16:55.903660755 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+[0;93m2027-01-01 10:16:57.102705243 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+micro, appel : False 5.0 s
+micro, heure : False 5.0 s
+micro, appel : False 5.0 s
+Micros :
+     hp.monitor
+  -> micro.monitor
+Réglage : Volume: front-left: 65536 / 100% / 0.00 dB,   front-right: 65536 / 100% / 0.00 dB
+3 2 1 
+PARLE : « Quelle heure est-il ? »
+Merci, j'analyse.
+
+Voie gauche -26 dB, droite -26 dB, mélangées -26 dB, décalage 0.000, saturé 0.0 %
+brut             -> 'Quelle heure est-il ?' (1.8 s)
+gauche nettoyée  -> 'Quelle heure est-il ?' (1.7 s)
+droite nettoyée  -> 'Quelle heure est-il ?' (1.7 s)
+
+Écoute : je rejoue ce que le micro a pris.
+Micros :
+     hp.monitor
+  -> micro.monitor
+Réglage : Volume: front-left: 65536 / 100% / 0.00 dB,   front-right: 65536 / 100% / 0.00 dB
+3 2 1 
+PARLE : « Quelle heure est-il ? »
+Merci, j'analyse.
+
+Voie gauche -54 dB, droite -54 dB, mélangées -120 dB, décalage 0.000, saturé 0.0 %
+brut             -> '' (2.5 s)
+gauche nettoyée  -> 'Quelle heure est-il ?' (1.7 s)
+droite nettoyée  -> 'Quelle heure est-il ?' (1.7 s)
+
+Écoute : je rejoue ce que le micro a pris.
+- Mets le volume à 30 % : Volume à 30 %.
+- Monte le son : Volume à 40 %.
+- Coupe le son : Le son est coupé.
+- Remets le son : Le son est revenu.
+- Ouvre le bloc-notes : C'est ouvert.
+dbus-daemon[47981]: [session uid=1000 pid=47981 pidfd=5] Activating service name='ca.desrt.dconf' requested by ':1.14' (uid=1000 pid=68549 comm="/usr/bin/mousepad" label="docker-default (enforce)")
+dbus-daemon[47981]: [session uid=1000 pid=47981 pidfd=5] Successfully activated service 'ca.desrt.dconf'
+- Mets la musique en pause : Aucune musique n'est en cours.
+- Fais une capture d'écran : Ça n'a pas marché : FileNotFoundError.
+Volume: front-left: 26214 /  40% / -23.88 dB,   front-right: 26214 /  40% / -23.88 dB
+Mute: no
+0x00600003  0 8d0124c448ab Untitled 1 - Mousepad
+55088 /opt/volt-jarvis/ollama/bin/ollama serve
+77920 Xvfb :9 -screen 0 1280x800x24
+87536 xfwm4
+1410424 /opt/volt-jarvis/python/bin/python3 /usr/local/lib/volt/jarvis/fenetre.py
+3880904 /opt/volt-jarvis/ollama/lib/ollama/llama-server --model /home/anthony/.local/share/jarvis/modeles/blobs/sha256-a9d0a3e1d8c91732a3812becd31f8d4a8ff57414903f226306069f0437e2ac50 --port 46849 --host 127.0.0.1 --no-webui --offline -c 4096 -np 1 --log-verbosity 4 --no-log-prefix --no-log-timestamps --no-jinja --chat-template chatml --mmproj /home/anthony/.local/share/jarvis/modeles/blobs/sha256-e56a899b1540860385465756dd308c84417410b94dbc1c380adffd20a921ca60 --load-mode none --flash-attn on -b 512 -ub 512
+après fermeture :
+plus rien ne tourne
+son émis, par tranche de 5 s : [0, 2097, 2096, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2097, 0, 0, 2097, 2097, 2096, 3, 0, 0, 1767, 2096, 2097, 2096, 1281, 0, 0, 0, 0, 2097, 0, 0, 0, 0, 0, 2097, 0]
+[0;93m2027-01-01 10:18:06.453292991 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+(xfconfd:48017): xfconfd-WARNING **: 10:21:23.067: Name org.xfce.Xfconf lost on the message dbus, exiting.
++ ps aux
++ grep -E 'ollama|jarvis'
++ grep -v grep
+root           1  0.0  0.0   4628  3592 ?        Rs   10:08   0:00 bash /src/volt-os/essai/jarvis.sh
++ echo '== Fini'
+== Fini
