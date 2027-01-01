@@ -1,0 +1,265 @@
+Terminal ouvert : oui
+
+### Mémoire au repos
+total        used        free      shared  buff/cache   available
+Mem:            3921        1119        2025          44        1039        2801
+Swap:           1960           0        1960
+
+### Système
+PRETTY_NAME="Volt OS 1.0 (Debian 13)"
+6.12.124+deb13-amd64
+1941
+
+### Langue et clavier
+volt@volt:~$ locale | head -2; grep XKBLAYOUT /etc/default/keyboard; setxkbmap -query | tail -2; date; echo FIN"DE"COMMANDE
+LANG=fr_FR.UTF-8
+LANGUAGE=
+XKBLAYOUT="fr"
+model:      pc105
+layout:     fr
+Fri Jan  1 13:27:10 CET 2027
+
+### Services en échec
+(rien)
+
+### Pare-feu
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+### Ports à l'écoute
+volt@volt:~$ sudo ss -tulpnH | awk '{print $1,$5,$7}'; echo FIN"DE"COMMANDE
+udp 0.0.0.0:5353 users:(("avahi-daemon",pid=1460,fd=12))
+udp 0.0.0.0:57523 users:(("avahi-daemon",pid=1460,fd=14))
+udp [::]:5353 users:(("avahi-daemon",pid=1460,fd=13))
+udp [::]:39277 users:(("avahi-daemon",pid=1460,fd=15))
+tcp 127.0.0.1:631 users:(("cupsd",pid=1559,fd=7))
+tcp [::1]:631 users:(("cupsd",pid=1559,fd=6))
+
+### Les plus gourmands
+RSS COMMAND
+146708 xfwm4
+126516 blueman-applet
+117944 nm-applet
+116444 Xorg
+94988 xfdesktop
+83292 wrapper-2.0
+82392 xfce4-session
+78984 xfce4-panel
+78148 wrapper-2.0
+78084 wrapper-2.0
+77212 wrapper-2.0
+44288 applet.py
+36284 unattended-upgr
+
+### Bureau
+/home/volt:
+total 36
+drwx------ 15 volt volt  500 Jan  1 13:27 .
+drwxr-xr-x  1 root root   60 Jan  1 13:26 ..
+-rw-------  1 volt volt    0 Jan  1 13:26 .ICEauthority
+-rw-------  1 volt volt   49 Jan  1 13:26 .Xauthority
+-rw-r--r--  1 volt volt  220 Jan  1 13:26 .bash_logout
+-rw-r--r--  1 volt volt 3526 Jan  1 13:26 .bashrc
+drwxrwxr-x  8 volt volt  160 Jan  1 13:26 .cache
+drwxr-xr-x  8 volt volt  200 Jan  1 13:26 .config
+-rw-r--r--  1 volt volt 5290 Jan  1 13:26 .face
+lrwxrwxrwx  1 volt volt    5 Jan  1 13:26 .face.icon -> .face
+drwx------  3 volt volt   60 Jan  1 13:26 .gnupg
+drwx------  3 volt volt   60 Jan  1 13:26 .kde
+drwx------  4 volt volt   80 Jan  1 13:26 .local
+-rw-r--r--  1 volt volt  807 Jan  1 13:26 .profile
+-rw-rw-r--  1 volt volt   19 Jan  1 13:26 .su-to-rootrc
+-rw-r--r--  1 volt volt    0 Jan  1 13:27 .sudo_as_admin_successful
+-rw-------  1 volt volt 4224 Jan  1 13:26 .xsession-errors
+drwxr-xr-x  2 volt volt  120 Jan  1 13:26 Bureau
+drwxr-xr-x  2 volt volt   40 Jan  1 13:26 Documents
+drwxr-xr-x  2 volt volt   40 Jan  1 13:26 Images
+drwxr-xr-x  2 volt volt   40 Jan  1 13:26 Mod��les
+drwxr-xr-x  2 volt volt   40 Jan  1 13:26 Musique
+drwxr-xr-x  2 volt volt   40 Jan  1 13:26 Public
+drwxr-xr-x  2 volt volt   40 Jan  1 13:26 T��l��chargements
+drwxr-xr-x  2 volt volt   40 Jan  1 13:26 Vid��os
+
+/home/volt/Bureau:
+total 172
+drwxr-xr-x  2 volt volt    120 Jan  1 13:26 .
+drwx------ 15 volt volt    500 Jan  1 13:27 ..
+-rwxr-xr-x  1 volt volt    321 Jan  1 13:26 calamares-install-debian.desktop
+-rw-r--r--  1 volt volt 161672 Jan  1 13:26 tuto.html
+-rwxr-xr-x  1 volt volt    194 Jan  1 13:26 volt-centre.desktop
+-rwxr-xr-x  1 volt volt    202 Jan  1 13:26 volt-kali.desktop
+XDG_DESKTOP_DIR="$HOME/Bureau"
+premiere-session  veille-1
+
+### Fond d'écran
+volt@volt:~$ <r/share/images/desktop-base/desktop-background; readlink -f /usr/share/images/desktop-base/desktop-background; echo FIN"DE"COMMANDE
+/backdrop/screen0/monitor0/last-image                      /usr/share/images/desktop-base/default
+/backdrop/screen0/monitor1/last-image                      /usr/share/images/desktop-base/default
+/backdrop/screen0/monitorVirtual-1/workspace0/last-image   /usr/share/volt/fond.png
+lrwxrwxrwx 1 root root 36 Aug 28  2025 /usr/share/images/desktop-base/desktop-background -> /etc/alternatives/desktop-background
+/usr/share/volt/fond.png
+
+### Barre des tâches
+/configver                                       2
+/panels                                          [1]
+/panels/dark-mode                                true
+/panels/panel-1/icon-size                        26
+/panels/panel-1/length                           100
+/panels/panel-1/plugin-ids                       [1,2,3,4,5,6,7,8,9,10,11,12,13]
+/panels/panel-1/position                         p=10;x=0;y=0
+/panels/panel-1/position-locked                  true
+/panels/panel-1/size                             46
+/plugins/plugin-1                                whiskermenu
+/plugins/plugin-1/button-icon                    volt-menu
+/plugins/plugin-1/button-title                   Menu
+/plugins/plugin-1/favorites                      [firefox-esr.desktop,thunar.desktop,libreoffice-writer.desktop,libreoffice-calc.desktop,org.gnome.Software.desktop,volt-centre.desktop,volt-kali.desktop,volt-tuto.desktop,volt-bilan.desktop,xfce4-terminal.desktop]
+/plugins/plugin-1/launcher-show-description      false
+/plugins/plugin-1/menu-height                    620
+/plugins/plugin-1/menu-width                     560
+/plugins/plugin-1/position-categories-alternate  false
+/plugins/plugin-1/position-search-alternate      true
+/plugins/plugin-1/show-button-icon               true
+/plugins/plugin-1/show-button-title              false
+/plugins/plugin-10                               power-manager-plugin
+/plugins/plugin-11                               clock
+/plugins/plugin-11/digital-date-format           %d/%m/%Y
+/plugins/plugin-11/digital-layout                1
+/plugins/plugin-11/digital-time-format           %H:%M
+/plugins/plugin-11/mode                          2
+/plugins/plugin-12                               notification-plugin
+/plugins/plugin-13                               showdesktop
+/plugins/plugin-2                                launcher
+/plugins/plugin-2/items                          [17988063811.desktop]
+/plugins/plugin-3                                launcher
+/plugins/plugin-3/items                          [17988063812.desktop]
+/plugins/plugin-4                                launcher
+/plugins/plugin-4/items                          [17988063823.desktop]
+/plugins/plugin-5                                separator
+/plugins/plugin-5/style                          0
+/plugins/plugin-6                                tasklist
+/plugins/plugin-6/flat-buttons                   true
+/plugins/plugin-6/grouping                       1
+/plugins/plugin-6/show-handle                    false
+
+### Thèmes
+Arc
+Arc
+Inter-Regular.otf: "Inter" "Regular"
+JetBrainsMono-Regular.ttf: "JetBrains Mono" "Regular"
+
+### Logithèque
+volt@volt:~$ flatpak remotes; ls /etc/apt/sources.list.d; cat /etc/apt/sources.list; echo FIN"DE"COMMANDE
+Name    Options
+flathub system
+volt.sources
+deb http://deb.debian.org/debian/ trixie main contrib non-free non-free-firmware
+deb-src http://deb.debian.org/debian/ trixie main contrib non-free non-free-firmware
+deb http://security.debian.org/ trixie-security main contrib non-free non-free-firmware
+deb-src http://security.debian.org/ trixie-security main contrib non-free non-free-firmware
+deb http://deb.debian.org/debian/ trixie-updates main contrib non-free non-free-firmware
+deb-src http://deb.debian.org/debian/ trixie-updates main contrib non-free non-free-firmware
+
+### Tuto
+volt@volt:~$ tuto wifi | head -12; echo FIN"DE"COMMANDE
+nmcli device wifi list  (R��seau et Wi-Fi)
+  Liste les r��seaux Wi-Fi autour de toi.
+  Exemple : nmcli device wifi list
+            Nom, force du signal, s��curit��
+
+nmcli device wifi connect  (R��seau et Wi-Fi)
+  Se connecte au Wi-Fi. --ask demande le mot de passe sans l'afficher.
+  Exemple : nmcli --ask device wifi connect "MaBox"
+            Connexion en une ligne
+
+nmcli radio wifi  (R��seau et Wi-Fi)
+  Allume (on) ou coupe (off) le Wi-Fi.
+
+### Bilan
+Bilan de s��curit��
+
+  OK        Pare-feu actif
+  OK        Mises �� jour de s��curit�� automatiques
+  OK        Logiciels �� jour (d'apr��s la derni��re v��rification)
+  INFO      Mode essai : le chiffrement du disque se choisit pendant l'installation
+  INFO      Secure Boot : ��tat inconnu sur ce PC
+  OK        Noyau durci
+  OK        Aucun programme n'attend de connexion ext��rieure
+  INFO      VPN non connect��. Utile surtout sur un Wi-Fi public
+
+  R��sultat : 5 sur 5
+
+  Ce que je ne peux pas v��rifier �� ta place :
+   - un mot de passe diff��rent partout, dans KeePassXC
+   - la double authentification sur ta bo��te mail, Steam et ta banque
+   - une sauvegarde r��cente sur un disque d��branch��
+
+  M��me avec tout au vert, aucun PC n'est impiratable. Tuto complet : tuto securite
+
+### Commandes maison
+/usr/local/bin/tuto
+/usr/local/bin/kali
+/usr/local/bin/bilan
+/usr/local/bin/batterie
+/usr/local/bin/volt-centre
+/usr/local/bin/volt-installer
+/usr/local/bin/volt-packs
+/usr/local/bin/volt-maj
+
+### Outils
+volt@volt:~$ <adb gh jstest-gtk powerprofilesctl calamares magick tldr; do command -v $c >/dev/null || echo absent $c; done; echo FIN"DE"COMMANDE
+absent steam
+absent lynis
+
+### Clé de signature partagée (doit être vide)
+volt@volt:~$ ls /var/lib/dkms/mok* 2>/dev/null; echo FIN"DE"COMMANDE
+
+### Internet
+volt@volt:~$ nmcli -t -f STATE,CONNECTIVITY general; ping -c1 -W3 debian.org | tail -2; echo FIN"DE"COMMANDE
+connected:full
+1 packets transmitted, 0 received, 100% packet loss, time 0ms
+
+### Erreurs du journal
+Hint: You are currently not seeing messages from other users and the system.
+      Users in groups 'adm', 'systemd-journal' can see all messages.
+      Pass -q to turn off this notice.
+Jan 01 13:26:30 volt obexd[2192]: Unable to acquire registry: Error calling StartServiceByName for org.gnome.evolution.dataserver.Sources5: Unit evolution-source-registry.service not found.
+Jan 01 13:26:30 volt obexd[2192]: Unable to acquire registry: Error calling StartServiceByName for org.gnome.evolution.dataserver.Sources5: Unit evolution-source-registry.service not found.
+
+### Erreurs de la session
+pas de d��marrage d'une nouvelle instance
+** Message: 13:26:19.437: Failed to fetch _NET_CURRENT_DESKTOP; assuming 0
+
+(xfwm4:1810): xfwm4-WARNING **: 13:26:19.559: Unsupported GL renderer (llvmpipe (LLVM 19.1.7, 256 bits)).
+** Message: 13:26:21.089: Unable to migrate old setting /backdrop/screen0/monitor1/last-single-image; monitor 1 is not currently attached
+** Message: 13:26:21.089: Unable to migrate old setting /backdrop/screen0/monitor1/color2; monitor 1 is not currently attached
+** Message: 13:26:21.089: Unable to migrate old setting /backdrop/screen0/monitor1/brightness; monitor 1 is not currently attached
+** Message: 13:26:21.090: Unable to migrate /backdrop/screen0/monitor0/color1 to RGBA as it contains invalid data
+** Message: 13:26:21.090: Unable to migrate old setting /backdrop/screen0/monitor1/last-image; monitor 1 is not currently attached
+** Message: 13:26:21.091: Unable to migrate old setting /backdrop/screen0/monitor1/image-path; monitor 1 is not currently attached
+** Message: 13:26:21.092: Unable to migrate old setting /backdrop/screen0/monitor1/image-show; monitor 1 is not currently attached
+** Message: 13:26:21.092: Unable to migrate old setting /backdrop/screen0/monitor1/color1; monitor 1 is not currently attached
+** Message: 13:26:21.093: Unable to migrate old setting /backdrop/screen0/monitor1/color-style; monitor 1 is not currently attached
+** Message: 13:26:21.093: Unable to migrate /backdrop/screen0/monitor0/color2 to RGBA as it contains invalid data
+gio: Erreur lors de la d��finition des m��tadonn��es du fichier��: Aucun fichier ou dossier de ce nom
+sha256sum: /home/volt/Desktop/calamares-install-debian.desktop: Aucun fichier ou dossier de ce nom
+gio: Erreur lors de la d��finition des m��tadonn��es du fichier��: Aucun fichier ou dossier de ce nom
+touch: impossible de faire un touch '/home/volt/Desktop/calamares-install-debian.desktop': Aucun fichier ou dossier de ce nom
+ionice��: option invalide -- 'C'
+Try 'ionice --help' for more information.
+/usr/bin/add-calamares-desktop-icon: 43: Syntax error: word unexpected (expecting "do")
+
+(polkit-mate-authentication-agent-1:1856): GLib-CRITICAL **: 13:26:21.347: g_variant_new_string: assertion 'string != NULL' failed
+
+(polkit-mate-authentication-agent-1:1856): polkit-mate-1-WARNING **: 13:26:21.347: Failed to register client: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: The name org.gnome.SessionManager was not provided by any .service files
+blueman-applet 13.26.30 WARNING  PluginManager:153 __load_plugin: Not loading DhcpClient because its conflict has higher priority
+blueman-applet 13.26.30 WARNING  PluginManager:153 __load_plugin: Not loading PPPSupport because its conflict has higher priority
+
+(wrapper-2.0:2090): xfce4-power-manager-plugin-WARNING **: 13:26:30.817: Xfce4-power-manager: The panel plugin is present, so the tray icon gets disabled.
+blueman-applet 13.26.56 WARNING  DiscvManager:122 update_menuitems: warning: Adapter is None
+
+### Mémoire après usage
+total        used        free      shared  buff/cache   available
+Mem:            3921        1081        2068         253        1247        2840
+Swap:           1960         621        1338
