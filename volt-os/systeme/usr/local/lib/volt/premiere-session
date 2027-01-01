@@ -1,5 +1,15 @@
 #!/bin/bash
-# Au tout premier démarrage de session : tuto et icônes sur le Bureau.
+# À l'ouverture de session : réglages à faire une seule fois, tuto et icônes sur le Bureau.
+# Xfce 4.20 peut mettre le PC en veille au bout de 14 minutes, même réglé sur « jamais » : sur secteur, jamais ; sur batterie, 30 minutes
+veille="$HOME/.config/volt/veille-1"
+if [ ! -e "$veille" ]; then
+  mkdir -p "${veille%/*}"
+  for r in "inactivity-on-ac 0" "inactivity-on-battery 30"; do
+    xfconf-query -c xfce4-power-manager -p "/xfce4-power-manager/${r% *}" -n -t uint -s "${r#* }" 2>/dev/null
+  done
+  touch "$veille"
+fi
+
 marque="$HOME/.config/volt/premiere-session"
 [ -e "$marque" ] && exit 0
 mkdir -p "${marque%/*}"
