@@ -7,7 +7,7 @@ rate = 0
 def ok(nom, vrai, detail=""):
     global rate; rate += not vrai; print("OK     " if vrai else "RATÉ   ", nom, "" if vrai else detail)
 
-P = {"Fais-moi mon brief": ("brief", ""), "Jarvis, je suis protégé ?": ("protege", ""), "Range mes téléchargements": ("ranger", ""), "Annule le rangement": ("deranger", ""), "Affiche ma pièce": ("piece", ""),
+P = {"Fais-moi mon brief": ("brief", ""), "C'est moi mon briève": ("brief", ""), "Fais le point": ("brief", ""), "Jarvis, je suis protégé ?": ("protege", ""), "Range mes téléchargements": ("ranger", ""), "Annule le rangement": ("deranger", ""), "Affiche ma pièce": ("piece", ""),
      "Affiche la pièce support moteur": ("piece", "support moteur"), "Montre-moi le vérin": ("piece", "vérin"), "Démonte-la": ("demonter", ""), "Remonte-la": ("remonter", ""), "Montre ta mémoire": ("memoire", ""),
      "Retiens que mon chien s'appelle Max": ("retenir", "mon chien s'appelle Max"), "Oublie mon chien": ("oublier", "mon chien"), "Mon objectif du jour est de finir l'exercice 3": ("objectif", "finir l'exercice 3"), "Objectif atteint": ("objectif_fait", ""),
      "Cette semaine, je suis du matin": ("equipe", "Cette semaine, je suis du matin"), "Passe en grand écran": ("ecran", "grand"), "Mets-toi en petit": ("ecran", "petit"), "Monte le son": ("son", "plus"), "Remets le son": ("son", "retablir"), "Ouvre Steam": ("ouvrir", "Steam"),

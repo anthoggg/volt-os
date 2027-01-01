@@ -15,7 +15,7 @@ export class Orbe {
     this.u = { t: { value: 0 }, niv: { value: 0 }, amp: { value: .05 }, puls: { value: .5 }, lum: { value: .5 }, ch: { value: 0 }, froid: { value: new T.Color(.22, .62, 1) }, chaud: { value: new T.Color(1, .56, .16) } }
     this.niveau = 0; this.etat = ETATS.charge; this.place = { x: 0, y: .1, s: 1 }; this.but = { x: 0, y: .1, s: 1 }; this.temps = 0; this.lents = 0; this.images = 0; this.qualite = 2
     this._bobine(); this._phases(); this._codeur(); this._grains(); this._coeur()
-    this.co = new EffectComposer(r, new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 })); this.co.addPass(new RenderPass(this.sc, this.cam)); this.eclat = new UnrealBloomPass(new T.Vector2(4, 4), .5, .55, .08); this.co.addPass(this.eclat)
+    this.co = new EffectComposer(r, new T.WebGLRenderTarget(4, 4, { type: T.HalfFloatType, samples: 4 })); this.co.addPass(new RenderPass(this.sc, this.cam)); this.eclat = new UnrealBloomPass(new T.Vector2(4, 4), .55, .55, .06); this.co.addPass(this.eclat)
     // Le calque doit rester transparent : la lumière s'additionne au fond de la page
     toile.style.mixBlendMode = "screen"; r.setClearColor(0x000000, 1); addEventListener("resize", () => this.taille()); this.taille(); this.av = performance.now(); const boucle = m => { requestAnimationFrame(boucle); this._image(m) }; requestAnimationFrame(boucle)
   }
@@ -61,10 +61,11 @@ export class Orbe {
     this.av = m; const d = Math.min(.05, dt / 1000), u = this.u, e = this.etat, f = (x, y, k) => x + (y - x) * Math.min(1, d * k)
     // Si le PC peine, on enlève d'abord la lueur, puis on réduit la finesse
     if (this.temps > 2 && document.hasFocus()) { if (dt > 27) this.lents++; if (++this.images >= 150) { if (this.lents > 90 && this.qualite > 0) { this.qualite--; this.taille() } this.images = this.lents = 0 } } this.temps += d
-    u.t.value += d * (1 + e.vit); this.niveau *= Math.exp(-d * 5); u.niv.value = f(u.niv.value, this.niveau, 16); u.amp.value = f(u.amp.value, e.amp, 3); u.puls.value = f(u.puls.value, e.puls, 4); u.lum.value = f(u.lum.value, e.lum, 3); u.ch.value = f(u.ch.value, e.c, 5)
+    u.t.value += d * (1 + e.vit); this.niveau *= Math.exp(-d * 5); u.niv.value = f(u.niv.value, this.niveau, 16); u.amp.value = f(u.amp.value, e.amp, 3); u.puls.value = f(u.puls.value, e.puls, 4); const sobre = this.qualite < 2 || this.discret; u.lum.value = f(u.lum.value, e.lum * (sobre ? 1.9 : 1), 3); // sans la lueur, on dessine plus clair
+    u.ch.value = f(u.ch.value, e.c, 5)
     const p = this.place, b = this.but; for (const k in p) p[k] = f(p[k], b[k], 4.2); const H = 2 * 6 * Math.tan(Math.PI / 9), L = H * this.cam.aspect, k = Math.min(1, this.cam.aspect / 1.15); this.g.position.set(p.x * L / 2, p.y * H / 2, 0); this.g.scale.setScalar(p.s * .74 * k); this.g.rotation.set(Math.sin(u.t.value * .21) * .2 - .12, Math.cos(u.t.value * .17) * .24, 0)
     this.disques.forEach((x, i) => x.rotation.z += d * (i % 2 ? -1 : 1) * (.12 + .5 * (e.vit - .3)) * (1.3 - i * .2)); const s = new Date; this.aiguille.rotation.z = Math.PI / 2 - (s.getSeconds() + s.getMilliseconds() / 1000) / 60 * Math.PI * 2
-    this.noyau.scale.setScalar(.56 + u.niv.value * .5 + .05 * Math.sin(u.t.value * 2)); this.noyau.material.color.setRGB(1, .88 - .2 * u.ch.value, .78 - .45 * u.ch.value); this.fondu.material.color.setRGB(.18 + .5 * u.ch.value, .5 - .14 * u.ch.value, .77 - .6 * u.ch.value); this.fondu.material.opacity = .3 + u.niv.value * .22
+    this.noyau.scale.setScalar(.56 + u.niv.value * .5 + .05 * Math.sin(u.t.value * 2)); this.noyau.material.color.setRGB(1, .88 - .2 * u.ch.value, .78 - .45 * u.ch.value); this.fondu.material.color.setRGB(.18 + .5 * u.ch.value, .5 - .14 * u.ch.value, .77 - .6 * u.ch.value); this.fondu.material.opacity = (sobre ? .62 : .3) + u.niv.value * .22
     this.disques.forEach((x, i) => x.material.color.setRGB(.4 + .6 * u.ch.value, .73 - .13 * u.ch.value, 1 - .7 * u.ch.value)); if (this.qualite > 1 && !this.discret) this.co.render(d); else this.r.render(this.sc, this.cam)
   }
 }

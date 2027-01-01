@@ -679,7 +679,7 @@ def comprendre(texte):
         return ("dire", random.choice(BLAGUES))
     if ch(r"^\s*(qui es tu|t'es qui|comment tu t'appelles|presente toi)\s*$"):
         return ("dire", "Je suis Jarvis, l'assistant de Volt OS. Je fonctionne sur votre PC, votre voix n'en sort pas.")
-    if ch(r"\b(brief|briefing)\b|^\s*(resume|raconte)(?: moi)? ma journee|^\s*(c'est quoi|quel est) (le|mon) programme|^\s*quoi de prevu|\bqu'est ce que j'ai (de )?prevu"): return ("brief", "")
+    if ch(r"\b(brief|briefing|debrief)\b|\bmoi mon (brieve?s?|breves?|brif|bref|brefs)\b|^\s*fais(?: moi)? (le|un) point(?: (sur|de) ma journee)?\s*$|^\s*(resume|raconte)(?: moi)? ma journee|^\s*(c'est quoi|quel est) (le|mon) programme|^\s*quoi de prevu|\bqu'est ce que j'ai (de )?prevu"): return ("brief", "")
     if ch(r"\b(je suis|suis je|on est|le pc est|mon pc est)\b.*\b(protege|en securite)\b|\b(bilan|etat|point|verifie)\b.*\bsecurite\b"): return ("protege", "")
     if ch(r"\bannule\b.*\brangement\b|\bremets?\b.*\btelechargements?\b.*\b(comme avant|en desordre)\b"): return ("deranger", "")
     if ch(r"\b(range|trie|classe|organise)r?\b.*\btelechargements?\b"): return ("ranger", "")

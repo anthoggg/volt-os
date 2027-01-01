@@ -20,15 +20,20 @@ for n, t in (("brief", "Fais-moi mon brief."), ("piece", "Montre-moi le vérin."
 P
 mkdir -p ~/.config/jarvis ~/Projets; echo '{"grand": true, "ville": "Lyon"}' > ~/.config/jarvis/reglages.json
 t=$SECONDS; jarvis >/r/grand.log 2>&1 & attendre ff 30; ok "le grand écran s'ouvre tout seul" ff
-attendre '[ -n "$(xdotool search --onlyvisible --name "^Jarvis$" | head -1)" ]' 40; sleep 14; photo 1-accueil; echo "ouvert en $((SECONDS-t)) s"
+attendre '[ "$(wmctrl -l | grep -c Jarvis)" = 1 ]' 40; echo "fenêtre après $((SECONDS-t)) s"; sleep 20; photo 1-accueil; echo "ouvert en $((SECONDS-t)) s"
 ok "la petite fenêtre reste cachée" '[ "$(wmctrl -l | grep -c Jarvis)" = 1 ]'; wmctrl -l
 xdotool mousemove 585 520 click 1; sleep 2; photo 2-accord     # « Oui, souvenez-vous »
+/opt/volt-jarvis/python/bin/python3 -B -c "
+import sys; sys.path.insert(0, '/usr/local/lib/volt/jarvis'); import actions
+try: print('météo :', actions._prevoir('Lyon')[0]['name'])
+except Exception as x: print('météo :', type(x).__name__, x)
+print(actions.previsions())"
 ok "son accord est noté" 'grep -q "\"souvenirs\": true" ~/.config/jarvis/reglages.json'; cat ~/.config/jarvis/reglages.json | tr -d '\n'; echo
 parler() { jarvis; sleep "${3:-1.3}"; photo "$2-ecoute"; paplay --device=micro "/tmp/g_$1.wav"; }
 ecrire "Mon objectif du jour est de finir l'exercice 3"; sleep 6; ecrire "Rappelle-moi mardi a 14 heures de passer au garage"; sleep 8
 parler brief 3; sleep 9; photo 4-brief; sleep 14
 parler piece 5; sleep 12; photo 6-piece; parler demonte 7; sleep 9; photo 8-demonte
-ecrire "Je suis protege ?"; sleep 12; photo 9-protege
+ecrire "Je suis protege ?"; sleep 12; photo 9-protege; sleep 14
 parler memoire 10; sleep 9; photo 11-memoire
 ok "il a entendu et gardé les échanges" 'grep -qi "brief" ~/.local/share/jarvis/echanges.json && grep -qi "vérin" ~/.local/share/jarvis/echanges.json'
 python3 -c "import json,os; [print('  ', x['s'], '|', x['q'], '->', x['r'][:150]) for x in json.load(open(os.path.expanduser('~/.local/share/jarvis/echanges.json')))]"
