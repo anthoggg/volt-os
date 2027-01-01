@@ -51,7 +51,7 @@ export class Compteur {
 // ---------------------------------------------------------------- expressions et texte structuré
 const MOTS = { ET: "AND", OU: "OR", NON: "NOT", OUX: "XOR", VRAI: "TRUE", FAUX: "FALSE", SI: "IF", ALORS: "THEN", SINON: "ELSE", SINON_SI: "ELSIF", FIN_SI: "END_IF" }
 function decouper(src) {
-  const r = [], re = /\s+|\/\/[^\n]*|\(\*[\s\S]*?\*\)|(T#)?(\d+(?:[.,]\d+)?)(ms|s|min)(?![\wÀ-ÿ])|(16#[0-9A-Fa-f]+|2#[01]+|\d+(?:\.\d+)?)|(%[A-Za-z]+\d+(?:\.(?:\d+|[A-Za-z]))?(?::X\d+)?)|([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)|(:=|<>|<=|>=|[-+*/()=<>;:,&.↑↓])/gy
+  const r = [], re = /\s+|\/\/[^\n]*|\(\*[\s\S]*?\*\)|(T#)?(\d+(?:[.,]\d+)?)(ms|s|min)(?![\wÀ-ÿ])|(16#[0-9A-Fa-f]+|2#[01]+|\d+(?:\.\d+)?(?!\d*[A-Za-z]+\d))|(%[A-Za-z]+\d+(?:\.(?:\d+|[A-Za-z]))?(?::X\d+)?)|([A-Za-zÀ-ÿ_][\wÀ-ÿ]*|\d+[A-Za-z]+\d+(?![\wÀ-ÿ]))|(:=|<>|<=|>=|[-+*/()=<>;:,&.↑↓])/gy
   let p = 0, l = 1; while (p < src.length) {
     re.lastIndex = p; const m = re.exec(src); if (!m) throw new Erreur(`Caractère inattendu : « ${src[p]} »`, p); const d = p; p = re.lastIndex; l += m[0].split("\n").length - 1
     if (m[3]) r.push({ k: "duree", v: parseFloat(m[2].replace(",", ".")) * { ms: 1, s: 1000, min: 60000 }[m[3]], p: d, t: m[0] }); else if (m[4]) r.push({ k: "nb", v: m[4].includes("#") ? parseInt(m[4].split("#")[1], +m[4].split("#")[0]) : Math.trunc(+m[4]), p: d, t: m[4] })
@@ -185,7 +185,7 @@ export class Automate {
     for (const t of pou.trans) { const o = { trans: t.id }; if (!t.de.length || !t.vers.length) msg.push({ grave: 1, pou: ip, ...o, t: `La transition ${t.id} doit relier deux étapes.` }); tr.push({ ...t, de: t.de.filter(n => et.has(n)), vers: t.vers.filter(n => et.has(n)), f: essaie(o, c => condition(t.cond || "", c))?.f, s: 0 }) }
     for (const e of pou.etapes) for (const [ia, a] of (e.act || []).entries()) { const o = { etape: e.n, act: ia }; if (!a.a?.trim()) { msg.push({ grave: 0, pou: ip, ...o, t: `Étape ${e.n} : une action est vide.` }); continue }
       if (a.q == "OP") { const f = essaie(o, c => operation(a.a, c)); act.push({ n: e.n, q: "OP", f }); continue }
-      const x = essaie(o, ctx => { const L = new Lecteur(a.a, ctx), b = L.adr(null); if (L.x.k != "fin") throw new Erreur(`« ${a.a} » n'est pas une adresse.`, 0); if (b.z == "TM") { ctx.use(b, "E"); return b } if (!b.bit || !ecrivable(b)) throw new Erreur(b.z == "I" ? `${b.t} est une entrée : une étape ne peut pas la commander.` : `Une étape ne peut pas commander ${b.t}.`, 0); ctx.use(b, "E"); return b }); if (x) { let c = null; if (a.si?.trim()) c = essaie(o, ctx => condition(a.si, ctx))?.f; act.push({ n: e.n, q: a.q || "N", a: x, c }); if (x.z != "TM") bob(x, o, (a.q || "N") == "N" ? "=" : a.q) } }
+      const x = essaie(o, ctx => { const L = new Lecteur(a.a, ctx), b = L.adr(null); if (L.x.k != "fin") throw new Erreur(`« ${a.a} » n'est pas une adresse.`, 0); if (b.z == "TM") { ctx.use(b, "E"); return b } if (!b.bit || !ecrivable(b)) throw new Erreur(b.z == "I" ? `${b.t} est un capteur ou un bouton : une étape ne peut pas le commander. Mets-le dans la condition, sous l'étape.` : `Une étape ne peut pas commander ${b.t}.`, 0); ctx.use(b, "E"); return b }); if (x) { let c = null; if (a.si?.trim()) c = essaie(o, ctx => condition(a.si, ctx))?.f; act.push({ n: e.n, q: a.q || "N", a: x, c }); if (x.z != "TM") bob(x, o, (a.q || "N") == "N" ? "=" : a.q) } }
     return { ip, k: "SFC", pou, tr, act, init: pou.etapes.filter(e => e.init).map(e => e.n) }
   }
   _grafcet(P) {
