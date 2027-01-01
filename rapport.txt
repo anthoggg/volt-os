@@ -1,0 +1,53 @@
+Unable to find image 'debian:trixie' locally
+trixie: Pulling from library/debian
+b0a8c25fcc4a: Pulling fs layer
+b0a8c25fcc4a: Verifying Checksum
+b0a8c25fcc4a: Download complete
+b0a8c25fcc4a: Pull complete
+Digest: sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+Status: Downloaded newer image for debian:trixie
+/tmp/essai.deb : 4.0K
+OK      paquet installé
+OK      fichiers .desktop valides
+[Xfce]
+  [Settings]
+    Panel
+    [Screensavers]
+    Window Manager
+    Window Manager Tweaks
+    Workspaces
+    Xfce Terminal Settings
+  [Accessories]
+  [Development]
+    Python (v3.13)
+  [Education]
+  [Games]
+  [Graphics]
+    ImageMagick (color depth=q16)
+  [Internet]
+    Firefox ESR
+  [Mes applis]
+    ?ssai d?appli
+  [Multimedia]
+  [Office]
+  [Other]
+    Create Launcher on the panel
+    Zenity
+  [Science]
+  [System]
+    Xfce Terminal
+OK      dossier « Mes applis » dans le menu
+fenêtre : COPIE-1
+OK      sans Internet, la copie s'ouvre
+fenêtre : COPIE-2
+OK      ce qui a été fait est gardé
+OK      double-clic sur .deb
+  standard::content-type: application/vnd.debian.binary-package
+OK      fenêtre de confirmation
+Setting up mes-applis (2027.01.01) ...
+Processing triggers for hicolor-icon-theme (0.18-2) ...
+Processing triggers for desktop-file-utils (0.28-1) ...
+
+C'est installé. Cherche l'application dans le menu.
+OK      installation par volt-deb
+FIN 0
