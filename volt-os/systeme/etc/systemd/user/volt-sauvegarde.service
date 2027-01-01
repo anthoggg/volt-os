@@ -1,0 +1,7 @@
+[Unit]
+Description=Copie datée des projets
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/volt-sauvegarde --auto
+Nice=15
+IOSchedulingClass=idle

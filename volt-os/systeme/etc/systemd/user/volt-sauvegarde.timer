@@ -1,0 +1,7 @@
+[Unit]
+Description=Sauvegarde des projets, quelques minutes après l'ouverture de la session puis toutes les 6 heures
+[Timer]
+OnStartupSec=5min
+OnUnitActiveSec=6h
+[Install]
+WantedBy=timers.target

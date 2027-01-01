@@ -1,0 +1,13 @@
+#!/bin/bash
+# Où en est l'imprimante Bambu Lab ?     volt-imprimante --regler : la relier au PC
+p=/usr/local/lib/volt/atelier/imprimante.py; export PYTHONDONTWRITEBYTECODE=1
+[ "${1:-}" = --regler ] || exec /usr/bin/python3 $p
+while true; do
+  r=$(zenity --forms --title="Relier l'imprimante 3D" --width=460 --separator=$'\n' --ok-label="Relier" --cancel-label="Annuler" \
+    --text="Ces trois informations sont dans les réglages de l'imprimante, sur son écran.\nElles restent sur ce PC." \
+    --add-entry="Adresse IP" --add-entry="Numéro de série" --add-password="Code d'accès réseau local" 2>/dev/null) || exit 0
+  if m=$(/usr/bin/python3 $p --regler <<< "$r" 2>&1); then
+    zenity --info --width=400 --title="Imprimante reliée" --text="$m\n\nTu peux demander à Jarvis : « où en est l'impression ? »" 2>/dev/null; exit 0
+  fi
+  zenity --question --width=400 --title="Pas encore reliée" --no-markup --ok-label="Réessayer" --cancel-label="Annuler" --text="$m" 2>/dev/null || exit 1
+done

@@ -1,0 +1,46 @@
+#!/bin/bash
+# Copie datée de tes projets, seulement quand ils ont changé.
+#   volt-sauvegarde          : copie maintenant        volt-sauvegarde --ouvrir : voir les copies
+#   volt-sauvegarde --auto   : lancé tout seul chaque jour
+# Une clé ou un disque USB nommé SAUVEGARDE reçoit la même copie dès qu'il est branché.
+set -u
+D=${VOLT_SAUVE:-$HOME/Sauvegardes}; liste=$HOME/.config/volt/sauvegarde.txt
+if [ ! -f "$liste" ]; then
+  mkdir -p "${liste%/*}"
+  printf '# Dossiers à sauvegarder, un par ligne, à partir de ton dossier personnel\nProjets\nArduino\nQElectroTech\n' > "$liste"
+fi
+[ "${1:-}" = --ouvrir ] && { mkdir -p "$D"; exec xdg-open "$D"; }
+mapfile -t dossiers < <(grep -vE '^\s*(#|$)' "$liste")
+copier() { # destination : un dossier par date ; les fichiers inchangés ne prennent pas de place en plus
+  local vers=$1 dernier nouveau=$1/.en-cours n ok=0 present=0
+  mkdir -p "$vers" || return 1
+  dernier=$(find "$vers" -maxdepth 1 -type d -name '20*' | sort | tail -1)
+  rm -rf "$nouveau"; mkdir "$nouveau" || return 1
+  for n in "${dossiers[@]}"; do
+    [ -d "$HOME/$n" ] || continue
+    present=1; mkdir -p "$nouveau/$n"
+    rsync -a --exclude build/ --exclude .cache/ ${dernier:+--link-dest="$dernier/$n"} "$HOME/$n/" "$nouveau/$n/" || ok=1
+  done
+  if [ $present = 0 ]; then rm -rf "$nouveau"; return 3; fi
+  if [ $ok != 0 ]; then rm -rf "$nouveau"; return 1; fi
+  if [ -n "$dernier" ] && [ -z "$(rsync -rlnc --delete --out-format=%n "$nouveau/" "$dernier/")" ]; then rm -rf "$nouveau"; return 2; fi
+  mv "$nouveau" "$vers/$(date +%Y-%m-%d_%Hh%M)"
+  # garde les 20 dernières copies, et la dernière de chaque mois plus ancien
+  find "$vers" -maxdepth 1 -type d -name '20*' | sort | head -n -20 | awk -F/ '{m=substr($NF,1,7); if (m==p) print a; p=m; a=$0}' | while read -r v; do rm -rf "$v"; done
+}
+dire() { echo "$1"; [ "${2:-}" != muet ] && command -v notify-send >/dev/null && notify-send -i document-save "Sauvegarde" "$1" 2>/dev/null; return 0; }
+copier "$D"; r=$?; silence=$([ "${1:-}" = --auto ] && echo muet)
+case $r in
+  0) dire "Tes projets sont copiés dans « Sauvegardes »." "$silence" ;;
+  2) dire "Rien n'a changé depuis la dernière copie." "$silence" ;;
+  3) dire "Aucun projet à copier pour l'instant." "$silence"; exit 0 ;;
+  *) dire "La sauvegarde a échoué. Vérifie la place sur le disque."; exit 1 ;;
+esac
+for m in "${VOLT_MEDIA:-/media/$USER}"/SAUVEGARDE*; do
+  [ -w "$m" ] || continue
+  # une clé en FAT ou exFAT ne connaît pas les liens entre fichiers : elle garde une seule copie, à jour
+  if ln "$liste" "$m/.essai" 2>/dev/null || { cp "$liste" "$m/.a" && ln "$m/.a" "$m/.essai" 2>/dev/null; }; then rm -f "$m/.essai" "$m/.a"; copier "$m/Volt"; u=$?
+  else rm -f "$m/.a"; u=0; for n in "${dossiers[@]}"; do [ -d "$HOME/$n" ] && { mkdir -p "$m/Volt/$n"; rsync -rt --modify-window=2 --exclude build/ "$HOME/$n/" "$m/Volt/$n/" || u=1; }; done; fi
+  [ $u = 1 ] && dire "La copie sur la clé SAUVEGARDE a échoué." || dire "Copie faite aussi sur la clé SAUVEGARDE." "$silence"
+done
+exit 0

@@ -1,6 +1,6 @@
 """Ce que Jarvis sait faire sur le PC. Il ne peut rien lancer d'autre que cette liste :
 aucune phrase, même venue du modèle de langage, n'est exécutée comme une commande."""
-import ast, datetime, difflib, glob, json, operator, os, random, re, shutil, subprocess, threading, unicodedata, urllib.parse, urllib.request
+import ast, datetime, difflib, glob, json, operator, os, random, re, shutil, socket, subprocess, threading, unicodedata, urllib.parse, urllib.request
 
 import reglages
 
@@ -31,6 +31,9 @@ ACTIONS = {
     "eteindre": ("éteindre ou arrêter le PC, la machine, l'ordinateur", ""),
     "redemarrer": ("redémarrer le PC", ""),
     "maj": ("mettre le système à jour", ""),
+    "imprimante": ("dire où en est l'imprimante 3D", ""),
+    "machine": ("l'Atelier : donner l'état de la machine virtuelle, lancer un cycle ou l'arrêter", "etat, cycle ou arret"),
+    "sauvegarde": ("copier les projets dans le dossier Sauvegardes", ""),
     "commande": ("dire à quoi sert une commande Linux ou un outil Kali, sans la lancer", "son nom, comme ls ou nmap"),
 }
 
@@ -41,7 +44,7 @@ APPLIS = {  # façon de le dire : morceau du nom du fichier .desktop
     "parametres": "xfce-settings-manager", "reglages": "xfce-settings-manager", "steam": "com.valvesoftware.steam", "geforce now": "com.nvidia.geforcenow",
     "geforce": "com.nvidia.geforcenow", "ge force now": "com.nvidia.geforcenow", "kali": "volt-kali", "outils kali": "volt-kali", "tuto": "volt-tuto",
     "centre": "volt-centre", "centre volt": "volt-centre", "volt": "volt-centre", "logitheque": "org.gnome.software", "logiciels": "org.gnome.software",
-    "gestionnaire des taches": "xfce4-taskmanager", "tor": "torbrowser", "proton": "proton", "vpn": "proton", "bloc notes": "mousepad",
+    "gestionnaire des taches": "xfce4-taskmanager", "tor": "torbrowser", "proton": "proton", "vpn": "proton", "bloc notes": "mousepad", "atelier": "volt-atelier", "openplc": "openplc-editor", "open plc": "openplc-editor",
 }
 SITES = {"youtube": "https://www.youtube.com", "gmail": "https://mail.google.com", "google": "https://www.google.com", "netflix": "https://www.netflix.com",
          "github": "https://github.com/anthoggg", "twitch": "https://www.twitch.tv", "claude": "https://claude.ai", "facebook": "https://www.facebook.com",
@@ -377,6 +380,49 @@ def maj(_=""):
     return "La fenêtre de mise à jour est ouverte. Tapez votre mot de passe dedans."
 
 
+# --- L'Atelier : trois ordres connus, envoyés à la machine virtuelle. C'est toujours le programme de l'automate qui décide.
+def imprimante(_=""):
+    try:
+        r = subprocess.run(["volt-imprimante"], capture_output=True, text=True, timeout=25)
+    except (OSError, subprocess.TimeoutExpired):
+        return "L'imprimante ne répond pas."
+    return r.stdout.strip() or "L'imprimante ne répond pas."
+
+
+def machine(v):
+    p = plat(v)
+    ordre = "arret" if re.search(r"arret|stop|coupe", p) else "depart" if re.search(r"cycle|depart|lance|demarre", p) else "etat"
+    try:
+        with socket.socket(socket.AF_UNIX) as s:
+            s.settimeout(4)
+            s.connect(os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "volt-poste.sock"))
+            s.sendall(ordre.encode())
+            e = json.loads(s.recv(65536))
+    except (OSError, ValueError):
+        return "L'Atelier n'est pas ouvert. Dites : ouvre l'Atelier."
+    if ordre == "arret":
+        return "Arrêt d'urgence enclenché."
+    if not e["relie"]:
+        return "La machine attend : aucun programme ne tourne dans l'automate."
+    if ordre == "depart":
+        if e["au"]:
+            return "L'arrêt d'urgence est enclenché. Déverrouillez-le d'abord."
+        return "J'ai appuyé sur départ, le vérin est en mouvement." if not e["capteurs"]["VerinRentre"] or e["sorties"]["SortirVerin"] else "J'ai appuyé sur départ, mais le vérin n'est pas parti. Regardez votre programme."
+    n, r = e["bonnes"], e["rebut"]
+    dit = f"{n} pièce{'s' if n > 1 else ''} bonne{'s' if n > 1 else ''}, {r} au rebut"
+    if e["cadence"]:
+        dit += f", cadence de {e['cadence']} pièces par heure"
+    return dit + "." + (" L'arrêt d'urgence est enclenché." if e["au"] else " Il y a une panne." if e["panne"] else " Le magasin est vide." if not e["magasin"] else "")
+
+
+def sauvegarde(_=""):
+    try:
+        r = subprocess.run(["volt-sauvegarde", "--auto"], capture_output=True, text=True, timeout=120)
+    except (OSError, subprocess.TimeoutExpired):
+        return "La sauvegarde a échoué."
+    return (r.stdout.strip().splitlines() or ["La sauvegarde a échoué."])[0]
+
+
 # --- Calcul exact, sans passer par le modèle de langage
 _OP = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 
@@ -479,6 +525,12 @@ def comprendre(texte):
         return ("video", orig(mm))
     if mm := ch(r"^\s*(?:cherche|recherche|google)r?\s+(?:moi )?(?:sur (?:internet|le web|google|le net) )?(.+?)(?:\s+sur (?:internet|le web|google|le net))?\s*$"):
         return ("chercher", orig(mm))
+    if ch(r"\b(impression|imprimante|imprime)\b") and ch(r"\b(ou en est|etat|avance|fini[et]?|termine[er]?|reste|combien|imprime|pourcentage)\b") and not ch(r"\b(document|page|papier|feuille)s?\b"):
+        return ("imprimante", "")
+    if ch(r"\b(lance|demarre|fais|envoie)\b.*\bcycle\b"): return ("machine", "cycle")
+    if ch(r"\barret d'urgence\b|\b(arrete|stoppe)r? (la machine virtuelle|le verin|la production)\b"): return ("machine", "arret")
+    if ch(r"\b(ou en est|etat de|combien de pieces|cadence)\b.*\b(machine|production|pieces?|cadence|verin|atelier)\b|\bcombien de pieces\b|\bquelle (est la )?cadence\b"): return ("machine", "etat")
+    if ch(r"^\s*(sauvegarde[rz]?|fais (moi )?une (copie|sauvegarde))\b"): return ("sauvegarde", "")
     if ch(r"\bcapture (d'ecran|l'ecran|ecran)|\bscreenshot"):
         return ("capture", "")
     if ch(r"\b(musique|chanson|morceau|titre|piste)\b.*\b(suivant|prochain)|^\s*suivant"): return ("musique", "suivant")

@@ -15,6 +15,9 @@ while true; do
     kali      "Installer les outils Kali"  "Ensemble courant, prévois 25 Go libres" \
     kali-tout "Installer TOUS les outils Kali" "Très long, prévois 60 Go libres" \
     jarvis    "Installer Jarvis"          "Assistant vocal sur ton PC, prévois 12 Go libres" \
+    atelier   "Installer l'Atelier"       "OpenPLC et une machine virtuelle à programmer, 9 Go libres" \
+    imprimante "Relier l'imprimante 3D"   "Bambu Lab, pour suivre les impressions avec Jarvis" \
+    sauver    "Sauvegarder mes projets"  "Se fait aussi tout seul, chaque jour" \
     photos    "Photos iCloud vers Android" "Tu te connectes, tu branches le téléphone, il fait tout" \
     vpn       "Installer Proton VPN"       "Offre gratuite, compte nécessaire" \
     tor       "Installer le navigateur Tor" "Navigation plus anonyme, mais lente" \
@@ -25,6 +28,8 @@ while true; do
     bilan) xfce4-terminal --title="Bilan de sécurité" -x bash -c 'bilan; read -rp "Entrée pour fermer."' ;;
     packs) volt-packs ;;
     photos) volt-photos & ;;
+    imprimante) volt-imprimante --regler ;;
+    sauver) m=$(volt-sauvegarde 2>&1); zenity --question --no-markup --width=420 --title="Sauvegarde" --ok-label="Voir les copies" --cancel-label="Fermer" --text="$m" 2>/dev/null && volt-sauvegarde --ouvrir ;;
     projet) xfce4-terminal --title="Modifications" -x bash -c 'volt-maj; read -rp "Entrée pour fermer."' ;;
     *) xfce4-terminal --title="Centre @NOM@" -x volt-installer "$choix" --pause ;;
   esac

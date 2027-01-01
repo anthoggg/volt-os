@@ -1,0 +1,5 @@
+#!/bin/bash
+# Ouvre l'éditeur OpenPLC (ou sa ligne de commande : volt-openplc --cli …)
+a=/opt/openplc/OpenPLC-Editor.AppImage
+[ -x $a ] || { zenity --info --width=360 --title="OpenPLC" --text="OpenPLC n'est pas encore installé.\n\nOuvre le Centre, puis « Installer l'Atelier »." 2>/dev/null; exit 1; }
+exec $a "$@"

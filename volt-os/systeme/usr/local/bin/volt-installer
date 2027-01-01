@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installe un élément.  Usage : volt-installer {maj|nvidia|manette|steam|geforce|boosteroid|kali|kali-tout|kali-retirer|jarvis|jarvis-retirer|vpn|tor}
+# Installe un élément.  Usage : volt-installer {maj|nvidia|manette|steam|geforce|boosteroid|kali|kali-tout|kali-retirer|jarvis|jarvis-retirer|atelier|atelier-retirer|vpn|tor}
 quoi=${1:-}; pause=${2:-}
 FLATHUB=https://dl.flathub.org/repo/flathub.flatpakrepo
 PATH=$PATH:/usr/sbin:/sbin   # dkms et d'autres outils système y sont rangés
@@ -114,6 +114,38 @@ FIN
   echo; echo "Jarvis est prêt : touche Windows+J, ou l'icône sur le Bureau."
 }
 
+atelier_openplc() {
+  place 9; E=/opt/openplc; image=$(sed -n 's/^IMAGE = "\(.*\)"/\1/p' /usr/local/lib/volt/atelier/moteur.py)
+  echo "L'Atelier contient OpenPLC (automate et éditeur) et une machine virtuelle à programmer."
+  r=; [ "$pause" = --pause ] && read -rp "Ajouter aussi FreeCAD, QElectroTech, Bambu Studio et Arduino IDE ? [o/N] " r
+  dire "1/3 : outils nécessaires"
+  sudo apt-get update
+  sudo apt-get install -y podman uidmap libfuse2t64 python3-gi python3-gi-cairo gir1.2-gtk-3.0 rsync wget libnss3 libgtk-3-0t64 libasound2t64 libgbm1 libxss1 libxtst6
+  # l'automate tourne sans droits d'administrateur : il lui faut une plage de numéros d'utilisateurs à lui
+  if ! grep -q "^$(id -un):" /etc/subuid 2>/dev/null; then
+    sudo usermod --add-subuids 200000-265535 --add-subgids 200000-265535 "$(id -un)"; podman system migrate || true
+  fi
+  dire "2/3 : éditeur OpenPLC (270 Mo)"
+  prendre https://github.com/Autonomy-Logic/openplc-editor/releases/download/v4.4.1/OpenPLC.Editor-4.4.1.AppImage \
+    7f1ea9a59bbba67e3eb317cb5d2bcaca117d1a32f79067a53b228fa9e80dc81d $E/OpenPLC-Editor.AppImage
+  sudo chmod 755 $E/OpenPLC-Editor.AppImage
+  tmp=$(mktemp -d); (cd "$tmp" && $E/OpenPLC-Editor.AppImage --appimage-extract open-plc-editor.png >/dev/null 2>&1) || true
+  [ -s "$tmp/squashfs-root/open-plc-editor.png" ] && sudo install -Dm644 "$tmp/squashfs-root/open-plc-editor.png" /usr/share/pixmaps/openplc-editor.png
+  rm -rf "$tmp"
+  printf '[Desktop Entry]\nType=Application\nName=OpenPLC Editor\nComment=Écrire des programmes d'\''automate\nExec=volt-openplc\nIcon=openplc-editor\nTerminal=false\nCategories=Development;Electronics;\nStartupWMClass=OpenPLC Editor\n' | sudo tee /usr/share/applications/openplc-editor.desktop >/dev/null
+  dire "3/3 : automate OpenPLC (image officielle)"
+  podman pull "$image"
+  podman rm -f openplc >/dev/null 2>&1 || true   # sera recréé avec cette version ; ton programme est gardé à part
+  if [[ $r == [oOyY]* ]]; then dire "Logiciels de conception"; volt-packs FreeCAD QElectroTech "Bambu Studio" "Arduino IDE" || echo "Tu peux réessayer plus tard avec « Choisir des applications »."; fi
+  echo; echo "Ouvre « Atelier » dans le menu."
+}
+atelier_retirer() {
+  read -rp "Supprimer OpenPLC et l'automate ? Tes projets restent. [o/N] " r; [[ $r == [oOyY]* ]] || exit 1
+  podman rm -f openplc 2>/dev/null || true; podman volume rm openplc-donnees 2>/dev/null || true
+  podman images -q ghcr.io/autonomy-logic/openplc-runtime | sort -u | xargs -r podman rmi -f
+  sudo rm -rf /opt/openplc /usr/share/applications/openplc-editor.desktop /usr/share/pixmaps/openplc-editor.png
+}
+
 autoriser_pilotes() { # Secure Boot n'accepte que les pilotes signés par une clé que tu as approuvée
   [ -f /var/lib/dkms/mok.pub ] || return 0
   if sudo mokutil --test-key /var/lib/dkms/mok.pub 2>&1 | grep -q 'already enrolled'; then return 0; fi
@@ -216,6 +248,8 @@ case $quoi in
   jarvis-retirer)
     read -rp "Supprimer Jarvis et ses réglages ? Tes notes restent. [o/N] " r; [[ $r == [oOyY]* ]] || exit 1
     sudo rm -rf /opt/volt-jarvis; rm -rf "$HOME/.local/share/jarvis" "$HOME/.config/jarvis"; rm -f "$(xdg-user-dir DESKTOP)/volt-jarvis.desktop" ;;
+  atelier) atelier_openplc ;;
+  atelier-retirer) atelier_retirer ;;
   vpn)
     dire "Installation de Proton VPN (dépôt officiel)"
     base=https://repo.protonvpn.com/debian/dists/stable/main/binary-all
@@ -230,5 +264,5 @@ case $quoi in
   tor)
     dire "Installation du navigateur Tor"; flathub_systeme
     sudo flatpak install -y flathub org.torproject.torbrowser-launcher; relance ;;
-  *) echo "Usage : volt-installer {maj|nvidia|manette|steam|geforce|boosteroid|kali|kali-tout|kali-retirer|jarvis|jarvis-retirer|vpn|tor}"; exit 2 ;;
+  *) echo "Usage : volt-installer {maj|nvidia|manette|steam|geforce|boosteroid|kali|kali-tout|kali-retirer|jarvis|jarvis-retirer|atelier|atelier-retirer|vpn|tor}"; exit 2 ;;
 esac

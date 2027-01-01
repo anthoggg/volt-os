@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Atelier
+Comment=Une machine virtuelle à programmer avec OpenPLC
+Exec=volt-atelier
+Icon=volt-atelier
+Terminal=false
+Categories=Development;Electronics;Education;
+Keywords=automate;openplc;ladder;vérin;grafcet;supervision;
+StartupNotify=true
+StartupWMClass=volt-atelier
