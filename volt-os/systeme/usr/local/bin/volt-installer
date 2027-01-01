@@ -180,7 +180,14 @@ case $quoi in
   manette) pilote_manette ;;
   steam)
     dire "Installation de Steam"; flathub_systeme
-    sudo flatpak install -y flathub com.valvesoftware.Steam; relance ;;
+    sudo flatpak install -y flathub com.valvesoftware.Steam
+    if command -v nvidia-smi >/dev/null && lspci | grep -iE '(vga|3d|display)' | grep -qvi nvidia; then
+      # PC portable à deux cartes : les jeux prennent la carte NVIDIA, le Bureau garde la carte économe
+      sudo flatpak override --env=__NV_PRIME_RENDER_OFFLOAD=1 --env=__GLX_VENDOR_LIBRARY_NAME=nvidia --env=__VK_LAYER_NV_optimus=NVIDIA_only com.valvesoftware.Steam
+      sudo flatpak update -y # ajoute la version Flatpak du pilote NVIDIA
+      echo "Steam utilisera ta carte NVIDIA."
+    fi
+    relance ;;
   geforce)
     dire "Installation de GeForce NOW"
     flatpak remote-add --user --if-not-exists flathub "$FLATHUB"

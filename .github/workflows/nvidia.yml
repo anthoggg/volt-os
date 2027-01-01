@@ -8,3 +8,10 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: docker run --rm -v "$GITHUB_WORKSPACE:/src" debian:trixie bash /src/volt-os/essai/nvidia.sh
+      - name: Pilote NVIDIA pour les applications Flatpak (Steam)
+        if: always()
+        run: |
+          sudo apt-get install -yq flatpak >/dev/null 2>&1
+          sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak remote-ls flathub --all --columns=ref,version | grep -E "GL32?.nvidia-6[0-9]{2}" | sort | tail -12
+          flatpak remote-info flathub com.valvesoftware.Steam | head -14
