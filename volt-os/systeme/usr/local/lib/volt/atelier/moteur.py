@@ -196,13 +196,16 @@ class Moteur:
                 try:
                     c.settimeout(2)
                     ordre = c.recv(40).decode("ascii", "ignore").strip()
+                    t0 = self.poste.t
                     if ordre == "depart":
                         self.appuyer()
-                        time.sleep(0.9)
+                        time.sleep(0.8)
                     elif ordre == "arret":
                         with self.verrou:
                             self.poste.au = True
-                    c.sendall(json.dumps(self.resume()).encode())
+                    with self.verrou:
+                        parti = any(t >= t0 and e == "part" for t, e in self.poste.evenements)
+                    c.sendall(json.dumps({**self.resume(), "parti": parti}).encode())
                 except OSError:
                     pass
 

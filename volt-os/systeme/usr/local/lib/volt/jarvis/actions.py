@@ -407,7 +407,7 @@ def machine(v):
     if ordre == "depart":
         if e["au"]:
             return "L'arrêt d'urgence est enclenché. Déverrouillez-le d'abord."
-        return "J'ai appuyé sur départ, le vérin est en mouvement." if not e["capteurs"]["VerinRentre"] or e["sorties"]["SortirVerin"] else "J'ai appuyé sur départ, mais le vérin n'est pas parti. Regardez votre programme."
+        return "J'ai appuyé sur départ, le vérin est parti." if e.get("parti") else "J'ai appuyé sur départ, mais le vérin n'est pas parti. Regardez votre programme."
     n, r = e["bonnes"], e["rebut"]
     dit = f"{n} pièce{'s' if n > 1 else ''} bonne{'s' if n > 1 else ''}, {r} au rebut"
     if e["cadence"]:

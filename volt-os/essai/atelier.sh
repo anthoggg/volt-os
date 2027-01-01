@@ -37,17 +37,10 @@ P
 }
 sleep 6; etat etat | tee /tmp/e1; if ! grep -q '"relie": true' /tmp/e1; then moi "$C debug open Projets/Automates/Poste-ST --target 'OpenPLC Runtime v4' $A --no-json; $C debug start --no-json; $C debug close --all" 2>&1 | grep -vE 'dbus|ERROR:' | tail; sleep 6; etat etat | tee /tmp/e1; fi
 ok "machine reliée à l'automate" "grep -q '\"relie\": true' /tmp/e1"; ok "sortie commandée : H1 allumé" "grep -q '\"VoyantVert\": 1' /tmp/e1"
-python3 - <<'P'
-import socket,json,time
-def o(x):
-    s=socket.socket(socket.AF_UNIX); s.connect("/run/user/1000/volt-poste.sock"); s.sendall(x.encode()); return json.loads(s.recv(65536))
-import threading
-v=[]; f=[False]
-def regarde():
-    while not f[0]: e=o("etat"); v.append((time.time(),e["sorties"]["SortirVerin"],e["capteurs"]["VerinRentre"])); time.sleep(.02)
-P
-etat depart >/tmp/e2 & sleep .25; etat etat > /tmp/e3; wait $!; ok "appui sur S1 : le vérin sort" "grep -q '\"SortirVerin\": 1' /tmp/e3"; cat /tmp/e3
+etat depart > /tmp/e2; cut -c1-120 /tmp/e2; ok "appui sur S1 : le vérin sort" "grep -q '\"parti\": true' /tmp/e2"
+ok "Jarvis lance un cycle" "moi 'python3 -B -c \"import sys; sys.path.insert(0,\\\"/usr/local/lib/volt/jarvis\\\"); import actions; print(actions.executer(*actions.comprendre(\\\"Jarvis, lance un cycle\\\")))\"' | tee /dev/stderr | grep -q 'est parti'"
 import -window root /r/atelier-relie.png; moi "podman logs openplc 2>&1 | tail -30"; ps aux --sort=-rss | awk '/plc_main|webserver|python3/ && !/awk/ {print $6/1024" Mo", $3"%", $11,$12,$13}' | head -6
 W=$(xdotool search --name '^Atelier$' | tail -1); xdotool windowclose $W; sleep 12; ok "tout s'arrête avec la fenêtre" "! ss -ltn | grep -qE ':8443|:5020'"
-moi "podman start openplc >/dev/null; sleep 15; podman logs --tail 5 openplc"; 
+moi "dbus-run-session -- bash -c 'xfwm4 & sleep 1; exec volt-atelier'" > /tmp/atelier2 2>&1 </dev/null &
+for i in $(seq 40); do sleep 1; etat etat 2>/dev/null | grep -q '"relie": true' && break; done; ok "rouvert : le programme gardé repart tout seul en ${i} s" "etat etat | grep -q '\"VoyantVert\": 1'"; pkill -f fenetre.py
 echo "FIN $e"; exit $e
