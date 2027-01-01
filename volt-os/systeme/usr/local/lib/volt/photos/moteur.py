@@ -3,7 +3,7 @@
 icloudpd télécharge dans un dossier de passage ; chaque fichier est copié par câble, vérifié sur le téléphone, puis
 vidé sur le PC. Il reste un fichier creux de même taille (0 octet sur le disque) : icloudpd sait ainsi qu'il est déjà pris.
 Rien n'est jamais supprimé d'iCloud. Le mot de passe reste en mémoire, il n'est écrit nulle part."""
-import collections, fcntl, json, os, pty, queue, re, select, shlex, shutil, signal, subprocess, termios, threading, time, traceback
+import collections, fcntl, glob, json, os, pty, queue, re, select, shlex, shutil, signal, subprocess, termios, threading, time, traceback
 
 VERSION = "1.37.1"  # icloudpd
 BASE = os.path.expanduser("~/.local/share/volt-photos")
@@ -12,6 +12,7 @@ ALBUM = "/sdcard/Pictures/iCloud-"  # + année. Pas dans DCIM, que Google Photos
 GO = 1 << 30
 RESERVE = float(os.environ.get("VOLT_RESERVE", 8)) * GO  # à garder libre sur le PC
 AVANCE = float(os.environ.get("VOLT_AVANCE", 20)) * GO   # téléchargé mais pas encore copié, au plus
+SILENCE = float(os.environ.get("VOLT_SILENCE", 600))  # secondes sans aucune nouvelle d'iCloud avant de relancer
 ATTENTES = [int(x) for x in os.environ.get("VOLT_ATTENTES", "30,60,120,300,600").split(",")]
 WEB = ("Apple bloque l'accès aux photos. Sur ton iPhone ou ton iPad : Réglages, ton nom, iCloud. Active « Accéder aux données iCloud "
        "sur le Web » et désactive « Protection avancée des données ». Puis réessaie.")
@@ -86,7 +87,7 @@ class Moteur:
         self.arret, self.actif, self.ferme = False, False, False
         self.reponses = queue.Queue()
         self.mdp, self.verrou = None, threading.Lock()
-        self.total, self.cette_fois, self.en_attente = 0, {}, 0
+        self.total, self.cette_fois, self.en_attente, self.copie = 0, {}, 0, None
         self._lire_copies()
         threading.Thread(target=self._veiller, daemon=True).start()
 
@@ -191,7 +192,29 @@ class Moteur:
         self.en_attente = sum(x[1] for x in l)
         return sorted(l)
 
+    def recu(self):
+        """Octets déjà reçus du fichier en cours de téléchargement : une grosse vidéo peut durer plusieurs minutes."""
+        plus_recent = (0, 0)
+        for dossier in glob.glob(TRANSIT + "/*/"):
+            for e in os.scandir(dossier):
+                if e.name.endswith(".part"):
+                    try:
+                        s = e.stat()
+                        plus_recent = max(plus_recent, (s.st_mtime, s.st_size))
+                    except FileNotFoundError:
+                        pass
+        return plus_recent[1] if time.time() - plus_recent[0] < 90 else 0
+
     def _copier(self, fin):
+        while not self.arret:
+            try:
+                return self._copier_tout(fin)
+            except Exception:
+                self._ecrire(traceback.format_exc())
+                self.dire("etape", texte="Petit problème pendant la copie, je recommence…")
+                self._dormir(5)
+
+    def _copier_tout(self, fin):
         galerie, rate = time.time(), 0
         while not self.arret:
             l = self._a_copier()
@@ -222,7 +245,9 @@ class Moteur:
                 os.link(os.path.join(TRANSIT, rel), os.path.join(LOT, os.path.basename(c)))
                 envoi[c] = (rel, t)
             self.dire("copie", nom=os.path.basename(c), annee=an)
+            self.copie = octets
             vu = self.tel.copier([os.path.join(LOT, os.path.basename(c)) for c in envoi], os.path.dirname(c), 120 + octets / 2e6)
+            self.copie = None
             bons = [(rel, t, c) for c, (rel, t) in envoi.items() if vu.get(c) == t]
             for b in bons:
                 self._noter(*b)
@@ -389,6 +414,7 @@ class Moteur:
         os.close(esclave)
         ecrire = lambda t: os.write(maitre, (t + "\n").encode())
         reste, dernieres, numeros, mdp_envoye, raison, controle = b"", collections.deque(maxlen=60), [], False, None, 0
+        vivant, taille = time.time(), 0
         erreurs, partagees, self.recus = set(), [], 0
         try:
             while True:
@@ -399,6 +425,7 @@ class Moteur:
                         d = b""
                     if not d:
                         break
+                    vivant = time.time()
                     *lignes, reste = (reste + d).replace(b"\r", b"").split(b"\n")
                     for l in lignes:
                         l = l.decode(errors="replace")
@@ -438,6 +465,11 @@ class Moteur:
                         raison = "arret"
                     elif self.en_attente > AVANCE or shutil.disk_usage(TRANSIT).free < RESERVE:
                         raison = "place"
+                    t, taille = taille, self.recu()
+                    if t != taille:
+                        vivant = time.time()
+                    elif time.time() - vivant > SILENCE:  # plus rien ne bouge : on relance, il reprendra au même endroit
+                        raison = "attendre"
                     if raison:
                         self._tuer(p)
                         break
@@ -450,7 +482,7 @@ class Moteur:
             self._tuer(p)
             os.close(maitre)
         if raison or self.arret:
-            return raison or "arret", ""
+            return raison or "arret", "Le téléchargement ne bougeait plus."
         t = "\n".join([*dernieres, reste.decode(errors="replace")])
         if p.returncode == 0 and "--list-libraries" in options:
             return "fini", partagees

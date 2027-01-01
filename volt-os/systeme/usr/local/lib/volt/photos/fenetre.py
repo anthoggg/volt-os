@@ -39,6 +39,11 @@ TELEPHONE = {
     "autoriser": ("orange", "Regarde l'écran de ton téléphone", "Déverrouille-le, coche « Toujours autoriser », puis touche « Autoriser »."),
     "droits": ("orange", "Débranche et rebranche le câble", "Si ça ne change rien, redémarre le PC."),
 }
+CALME = "Téléchargement en cours. Tu peux faire autre chose, mais laisse cette fenêtre ouverte et le chargeur branché."
+
+
+def poids(o):
+    return f"{o / 1e9:.1f} Go".replace(".", ",") if o >= 1e9 else f"{o / 1e6:.0f} Mo"
 
 
 def nombre(n):
@@ -124,6 +129,7 @@ class Photos(Gtk.Application):
         tout.set_property("margin", 16)
         self.fen.add(tout)
         self.fen.connect("delete-event", self._croix)
+        GLib.timeout_add_seconds(2, self._activite)
         self.fen.show_all()
         self.m = moteur.Moteur(lambda e, **i: GLib.idle_add(self._evenement, e, i))
         GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, self._partir)
@@ -236,7 +242,7 @@ class Photos(Gtk.Application):
             self.etape.set_text({"plein": f"{i.get('nom')} est plein. Fais de la place dessus : je continuerai tout seul.", "copie_refusee": "Le téléphone refuse la copie. Débranche le câble, rebranche-le, et garde l'écran allumé un instant."}.get(e) or i["texte"])
             self.etape.set_visible(self.mode == "marche")
         elif e == "connecte":
-            self.etape.set_text("Téléchargement en cours. Tu peux faire autre chose, mais laisse cette fenêtre ouverte et le chargeur branché.")
+            self.etape.set_text(CALME)
             self._passer("marche")
         elif e == "copie":
             self.detail.set_text(f"En ce moment : {i['nom']}  ·  {i['annee']}" + self._reste())
@@ -266,6 +272,18 @@ class Photos(Gtk.Application):
                 self._partir()
 
     mode_fin = False
+
+    def _activite(self):
+        """Pendant une grosse vidéo, le compteur n'avance pas : on montre les octets reçus."""
+        if self.mode == "marche" and self.m.total and not self.m.arret:
+            copie, recu = self.m.copie or 0, self.m.recu()
+            t = (f"Je copie {poids(copie)} sur le téléphone…" if copie > 100e6 else "") or (f"Grosse vidéo en cours de téléchargement : {poids(recu)} reçus." if recu > 30e6 else "")
+            if t or self.grosse:
+                self.etape.set_text(t or CALME)
+            self.grosse = bool(t)
+        return True
+
+    grosse = False
 
     def _reste(self):
         if len(self.cadence) < 2 or not self.m.total:

@@ -1,5 +1,5 @@
 """Le vrai icloudpd, mais devant un faux iCloud : vraies questions, vrais noms de fichiers, vraie reprise. Pour les essais seulement.
-FAUX (dossier) : nombre, debit (octets/s), coupe (une erreur après n téléchargements), panne (plus d'Internet pour les photos), web (accès bloqué)."""
+FAUX (dossier) : nombre, debit (octets/s), coupe (une erreur après n téléchargements), panne (plus d'Internet pour les photos), bloque (plus aucune réponse après n), grosse (numéro d'une vidéo de 90 Mo), web (accès bloqué)."""
 import base64, hashlib, io, json, os, random, re, sys, time
 import pyicloud_ipd.base as base
 import icloudpd.authentication as auth
@@ -14,6 +14,7 @@ def reglage(n, defaut=0):
 def contenu(i, genre, cote=None):
     """Une vraie image, différente pour chaque numéro. Les vidéos sont des octets quelconques."""
     r = random.Random(f"{i}{genre}")
+    if genre == "mov" and i == reglage("grosse", -1): return r.randbytes(90_000_000)
     if genre in ("mov", "heic"): return r.randbytes(r.randint(200_000, 900_000))
     from PIL import Image, ImageDraw
     im = Image.new("RGB", (640, 480), tuple(r.randint(40, 220) for _ in "rgb")); ImageDraw.Draw(im).text((40, 40), f"{genre} {i}", fill="white")
@@ -60,6 +61,7 @@ class Session:
         Session.pris += 1
         if (c := reglage("coupe")) and Session.pris > c:
             os.rename(f"{D}/coupe", f"{D}/coupe-faite"); raise PyiCloudConnectionErrorException("Cannot connect to Apple iCloud service")
+        if (b := reglage("bloque")) and Session.pris > b: os.rename(f"{D}/bloque", f"{D}/bloque-fait"); time.sleep(999)
         if os.path.exists(f"{D}/panne"): raise PyiCloudConnectionErrorException("Cannot connect to Apple iCloud service")
         i, g = url.split("/")[-2:]; open(f"{D}/pris", "a").write(url + "\n")
         return Reponse(c=contenu(int(i), g), debut=int(re.search(r"\d+", (headers or {}).get("Range", "0"))[0]))

@@ -62,6 +62,13 @@ if __name__ == "__main__" and not VRAI:
     e = Essai(web=1); r = e.go(); bon("accès web bloqué", r[0] == "erreur" and "Accéder aux données" in r[1]["texte"], r)
     e = Essai(coupe=9); r = e.go(); bon("coupure d'Internet : il reprend seul", r[0] == "fini" and len(e.sur_tel()) == 24 == len(e.pris()), (r, len(e.pris())))
     e = Essai(panne=1); threading.Timer(14, lambda: os.rename(e.F + "/panne", e.F + "/reparee")).start(); r = e.go(); bon("longue panne d'Internet", r[0] == "fini" and r[1]["manque"] == 0 and contenus(e), r)
+    moteur.SILENCE = 8; e = Essai(bloque=7); r = e.go(); moteur.SILENCE = 600; bon("iCloud ne répond plus : il relance", r[0] == "fini" and contenus(e), r)
+    e = Essai(); v, n = e.m.tel.copier, [0]
+    def casse(*a):
+        n[0] += 1
+        if n[0] == 2: raise OSError("essai")
+        return v(*a)
+    e.m.tel.copier = casse; r = e.go(); bon("erreur pendant la copie : il continue", r[0] == "fini" and contenus(e), r)
     e = Essai(tronque=1); r = e.go(); bon("copie incomplète : refaite", r[0] == "fini" and contenus(e), r)
     e = Essai(debranche=1); threading.Timer(12, lambda: open(e.F + "/etat", "w").write("device")).start(); r = e.go()
     bon("câble débranché puis rebranché", r[0] == "fini" and contenus(e) and ("telephone", "absent") in [(x, i.get("etat")) for x, i in e.ev], r)
