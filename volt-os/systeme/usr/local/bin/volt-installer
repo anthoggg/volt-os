@@ -25,7 +25,10 @@ place() { # Go libres nécessaires
 }
 sources_completes() { # l'installateur de Debian peut oublier les sections contrib et non-free
   apt-cache policy | grep -q 'c=non-free,' && return 0
-  cle=/usr/share/keyrings/debian-archive-keyring.gpg; [ -e $cle ] || cle=${cle%.gpg}.pgp
+  # même fichier de clés que les sources déjà en place, sinon apt refuse tout
+  cle=$(grep -rhoE '/usr/share/keyrings/debian-archive-keyring\.(gpg|pgp)' /etc/apt/sources.list /etc/apt/sources.list.d 2>/dev/null | head -1 || true)
+  [ -n "$cle" ] || cle=/usr/share/keyrings/debian-archive-keyring.gpg
+  [ -e "$cle" ] || cle=${cle%.*}.pgp
   printf 'Types: deb\nURIs: http://deb.debian.org/debian\nSuites: trixie trixie-updates\nComponents: contrib non-free\nSigned-By: %s\n' "$cle" \
     | sudo tee /etc/apt/sources.list.d/volt.sources >/dev/null
 }
