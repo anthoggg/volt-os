@@ -6,7 +6,7 @@ from piper import PiperVoice
 from faster_whisper import WhisperModel
 H = "https://huggingface.co/rhasspy/piper-voices/resolve/main/fr/fr_FR/"
 V = {}
-for n in ("siwis/medium/fr_FR-siwis-medium", "gilles/low/fr_FR-gilles-low", "upmc/medium/fr_FR-upmc-medium"):
+for n in ("siwis/medium/fr_FR-siwis-medium", "gilles/medium/fr_FR-gilles-medium", "upmc/medium/fr_FR-upmc-medium"):
     for e in ("", ".json"):
         urllib.request.urlretrieve(H + n + ".onnx" + e, "/tmp/v.onnx" + e)
     V[n.split("/")[0]] = PiperVoice.load("/tmp/v.onnx")
@@ -27,9 +27,8 @@ CAS = {
     "décalage continu": lambda a: a * .05 + .2 + rose(len(a)) * .002,
     "saturé": lambda a: np.clip(piece(a) * 12 + rose(len(a)) * .1, -1, 1),
 }
-def nettoyer(a):
-    a = sosfilt(butter(4, 90, "highpass", fs=16000, output="sos"), a - a.mean()).astype(np.float32)
-    return a * (.7 / max(1e-4, np.percentile(np.abs(a), 99.7)))
+sys.path.insert(0, "/usr/local/lib/volt/jarvis")
+from voix import nettoyer
 sons = {(c, v, q): f(dire(V[v], q)) for c, f in CAS.items() for v in V for q in Q}
 import unicodedata, re
 def mots(t): return re.sub(r"[^a-z0-9 ]", " ", unicodedata.normalize("NFD", t.lower().replace("30", "trente").replace("10", "dix")).encode("ascii", "ignore").decode()).split()

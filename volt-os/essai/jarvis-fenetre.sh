@@ -17,11 +17,17 @@ P
 import subprocess, sys, threading, time, numpy as np; sys.path.insert(0, "/usr/local/lib/volt/jarvis"); import voix
 o = voix.Oreille(); o.charger_appel()
 for n in ("appel", "heure", "appel"):
-    o.appel.reset(); p = o.micro(); threading.Timer(1.5, lambda: subprocess.run(["paplay", "--device=micro", f"/tmp/{n}.wav"])).start(); m, k, fort = 0, time.time(), 0
-    while time.time() - k < 5:
-        a = np.frombuffer(p.stdout.read(2560), np.int16); m = max(m, max(o.appel.predict(a).values())); fort = max(fort, int(np.abs(a).max()))
-    p.kill(); print("micro,", n, f": {m:.2f}, niveau {fort}")
+    k = time.time(); threading.Timer(1.5, lambda: subprocess.run(["paplay", "--device=micro", f"/tmp/{n}.wav"])).start()
+    print("micro,", n, ":", o.attendre_appel(lambda: time.time() - k < 5), f"{time.time() - k:.1f} s")
 P
+(sleep 6; paplay --device=micro /tmp/heure.wav) & jarvis --micro
+# Micro très faible, et dont les deux voies s'annulent quand on les mélange
+/opt/volt-jarvis/python/bin/python3 -B - <<'P'
+import wave, numpy as np
+w = wave.open("/tmp/heure.wav"); a = np.frombuffer(w.readframes(w.getnframes()), np.int16) // 25; hz = w.getframerate()
+w = wave.open("/tmp/inverse.wav", "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(hz); w.writeframes(np.stack([a, -a], 1).tobytes()); w.close()
+P
+(sleep 6; paplay --device=micro /tmp/inverse.wav) & jarvis --micro
 parecord --device=hp.monitor --file-format=wav /tmp/sortie.wav &
 for q in "Mets le volume à 30 %" "Monte le son" "Coupe le son" "Remets le son" "Ouvre le bloc-notes" "Mets la musique en pause" "Fais une capture d'écran"; do echo "- $q : $(jarvis --texte "$q")"; done
 sleep 3; pactl get-sink-volume hp | head -1; pactl get-sink-mute hp; wmctrl -l; pkill mousepad
@@ -33,6 +39,7 @@ f=$(xdotool search --name '^Jarvis$' | tail -1); xdotool windowfocus $f; xdotool
 sed -i 's/"appel": false/"appel": true/' ~/.config/jarvis/reglages.json 2>/dev/null || { mkdir -p ~/.config/jarvis; echo '{"appel": true}' > ~/.config/jarvis/reglages.json; }
 sleep 12; xdotool type --delay 60 "merci"; xdotool key Return; sleep 8; photo 9-appel-actif
 paplay --device=micro /tmp/appel.wav; sleep 1.2; photo 10-appel-entendu; paplay --device=micro /tmp/calcul.wav; sleep 9; photo 11-calcul
+jarvis; sleep 1.2; paplay --device=micro /tmp/inverse.wav; sleep 8; photo 12-micro-inverse
 ps -o rss,args -u anthony | sort -n | tail -5
 pkill -TERM -f jarvis/fenetre.py; sleep 3; echo "après fermeture :"; pgrep -af "ollama|fenetre.py" || echo "plus rien ne tourne"
 pkill parecord; /opt/volt-jarvis/python/bin/python3 -c "

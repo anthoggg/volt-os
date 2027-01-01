@@ -7,4 +7,5 @@ if [ ! -e /opt/volt-jarvis/pret ]; then
   exec xfce4-terminal --title="Installation de Jarvis" -x volt-installer jarvis --pause
 fi
 export PYTHONDONTWRITEBYTECODE=1
-exec /opt/volt-jarvis/python/bin/python3 /usr/local/lib/volt/jarvis/fenetre.py "$@"
+module=fenetre; [ "${1:-}" = --micro ] && module=micro
+exec /opt/volt-jarvis/python/bin/python3 /usr/local/lib/volt/jarvis/$module.py "$@"

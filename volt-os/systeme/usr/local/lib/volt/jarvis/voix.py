@@ -5,6 +5,51 @@ import numpy as np
 
 RACINE = "/opt/volt-jarvis"
 HZ = 16000
+BLOC = 1280           # 80 ms
+
+
+def sources():
+    """Micros du PC, sans les « monitor » qui réécoutent les haut-parleurs."""
+    try:
+        t = subprocess.run(["pactl", "list", "short", "sources"], capture_output=True, text=True, timeout=5).stdout
+        d = subprocess.run(["pactl", "get-default-source"], capture_output=True, text=True, timeout=5).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return [], ""
+    noms = [l.split("\t")[1] for l in t.splitlines() if "\t" in l]
+    vrais = [n for n in noms if not n.endswith(".monitor")]
+    return vrais or noms, d if d in vrais or not vrais else vrais[0]
+
+
+class Micro:
+    """Lit le micro en stéréo et garde la meilleure des deux voies : sur certains portables, elles s'annulent quand on les mélange."""
+
+    def __init__(self):
+        _, source = sources()
+        self.p = subprocess.Popen(["parec", f"--rate={HZ}", "--channels=2", "--format=s16le", "--latency-msec=60", "--client-name=Jarvis"]
+                                  + ([f"--device={source}"] if source else []), stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        self.energie, self.moyenne = np.zeros(2), np.zeros(2)
+
+    def lire(self):
+        """80 ms de son, entre -1 et 1, ou None si le micro s'arrête."""
+        b = self.p.stdout.read(BLOC * 4)
+        if len(b) < BLOC * 4:
+            return None
+        a = np.frombuffer(b, np.int16).reshape(-1, 2).astype(np.float32) / 32768
+        self.moyenne += .1 * (a.mean(0) - self.moyenne)
+        a = a - self.moyenne.astype(np.float32)
+        self.energie = .98 * self.energie + (a ** 2).mean(0)
+        return a[:, int(self.energie[1] > self.energie[0] * 1.5)]
+
+    def fermer(self):
+        self.p.kill()
+        self.p.wait()
+
+
+def nettoyer(a, maximum=60):
+    """Enlève les grondements et met la voix à un bon niveau."""
+    from scipy.signal import butter, sosfilt
+    a = sosfilt(butter(4, 90, "highpass", fs=HZ, output="sos"), a - a.mean()).astype(np.float32)
+    return np.clip(a * min(maximum, .7 / max(1e-5, float(np.percentile(np.abs(a), 99.7)))), -1, 1)
 
 
 class Oreille:
@@ -23,34 +68,28 @@ class Oreille:
         self.appel = Model(wakeword_models=[d + "hey_jarvis_v0.1.onnx"], inference_framework="onnx",
                            melspec_model_path=d + "melspectrogram.onnx", embedding_model_path=d + "embedding_model.onnx")
 
-    @staticmethod
-    def micro():
-        return subprocess.Popen(["parec", f"--rate={HZ}", "--channels=1", "--format=s16le", "--latency-msec=60", "--client-name=Jarvis"],
-                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
-
     def ecouter(self, continuer, niveau=None, patience=6, maximum=20):
         """Enregistre une phrase, jusqu'au silence. Rend le son, ou None si personne n'a parlé."""
         from faster_whisper.vad import VadOptions, get_speech_timestamps
         reglage = VadOptions(threshold=0.5, min_speech_duration_ms=150, min_silence_duration_ms=300, speech_pad_ms=100)
-        p, morceaux, n, fini, vu = self.micro(), [], 0, None, False
+        p, morceaux, n, fini, vu = Micro(), [], 0, None, False
         try:
             while continuer():
-                b = p.stdout.read(2560)
-                if len(b) < 2560:
+                a = p.lire()
+                if a is None:
                     break
-                a = np.frombuffer(b, np.int16)
                 morceaux.append(a)
                 n += 1
                 if niveau:
-                    niveau(min(1.0, float(np.sqrt(np.mean((a / 32768.0) ** 2))) * 9))
+                    niveau(min(1.0, float(np.sqrt(np.mean(a ** 2))) * 9))
                 if n % 4:
                     continue
-                son = np.concatenate(morceaux).astype(np.float32) / 32768.0
-                paroles = get_speech_timestamps(son, reglage)
+                son = np.concatenate(morceaux)
+                paroles = get_speech_timestamps(nettoyer(son), reglage)
                 if paroles:
                     vu = True
                     if len(son) - paroles[-1]["end"] > 0.9 * HZ:
-                        fini = son[max(0, paroles[0]["start"] - 3200):paroles[-1]["end"] + 3200]
+                        fini = son[max(0, paroles[0]["start"] - 4800):paroles[-1]["end"] + 4800]
                         break
                 elif len(son) > patience * HZ:
                     break
@@ -58,10 +97,9 @@ class Oreille:
                     fini = son
                     break
         finally:
-            p.kill()
-            p.wait()
+            p.fermer()
         if fini is None and vu and morceaux:
-            fini = np.concatenate(morceaux).astype(np.float32) / 32768.0
+            fini = np.concatenate(morceaux)
         return fini
 
     def transcrire(self, son):
@@ -74,18 +112,19 @@ class Oreille:
     def attendre_appel(self, continuer, seuil=0.35):
         """Tourne jusqu'à entendre « Hey Jarvis ». Rend True, ou False si on l'arrête."""
         self.appel.reset()
-        p = self.micro()
+        p, gain = Micro(), 1.0
         try:
             while continuer():
-                b = p.stdout.read(2560)
-                if len(b) < 2560:
+                a = p.lire()
+                if a is None:
                     time.sleep(1)
                     return False
-                if max(self.appel.predict(np.frombuffer(b, np.int16)).values()) > seuil:
+                fort = float(np.abs(a).max())
+                gain = min(gain * 1.02, 30, .5 / max(fort, 1e-4)) if fort * gain > .9 or fort * gain < .3 else gain  # micro trop faible : on amplifie
+                if max(self.appel.predict((np.clip(a * gain, -1, 1) * 32767).astype(np.int16)).values()) > seuil:
                     return True
         finally:
-            p.kill()
-            p.wait()
+            p.fermer()
         return False
 
 
