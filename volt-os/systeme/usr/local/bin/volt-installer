@@ -204,8 +204,8 @@ case $quoi in
     wget -q --show-progress --tries=5 -O "$tmp/boosteroid.deb" https://boosteroid.com/linux/installer/boosteroid-install-x64.deb
     [ "$(dpkg-deb -f "$tmp/boosteroid.deb" Package)" = boosteroid ] || { echo "Ce n'est pas le bon fichier : réessaie plus tard."; exit 1; }
     sudo apt-get update
-    # libxcb-shape0 : nécessaire, mais oublié par Boosteroid dans sa liste
-    sudo apt-get install -y --no-install-recommends libxcb-shape0 libva2 libva-drm2 libva-x11-2 libvdpau1 libxcb-xinerama0 libxcb-xinput0 traceroute "$tmp/boosteroid.deb"
+    # libxcb-shape0 et libpcre2-16-0 : nécessaires, mais oubliés par Boosteroid dans sa liste
+    sudo apt-get install -y --no-install-recommends libxcb-shape0 libpcre2-16-0 libva2 libva-drm2 libva-x11-2 libvdpau1 libxcb-xinerama0 libxcb-xinput0 traceroute "$tmp/boosteroid.deb"
     rm -r "$tmp"; echo "Pour une nouvelle version, relance cette installation." ;;
   kali)      place 25; espace_kali kali-linux-default ;;
   kali-tout) place 60; espace_kali kali-linux-everything ;;
