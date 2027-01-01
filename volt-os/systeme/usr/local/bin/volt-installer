@@ -139,7 +139,7 @@ pilote_manette() {
   else
     echo "Debian 13 ne le fournit pas : je prends la version de ses auteurs, sur $source"
     # la dernière version numérotée : leurs programmes ont besoin de ce numéro, et le dossier doit appartenir à root
-    version=$(git ls-remote --tags --refs --sort=-v:refname "$source" 'v*' | sed 's|.*refs/tags/||' | grep -viE 'rc|beta|alpha|pre' | head -1)
+    version=$(git ls-remote --tags --refs --sort=-v:refname "$source" | sed 's|.*refs/tags/||' | grep -E '^v?[0-9]' | grep -viE 'rc|beta|alpha|pre' | head -1)
     echo "Version : ${version:-la plus récente}"
     tmp=$(mktemp -d); sudo git -c advice.detachedHead=false clone -q --depth 1 ${version:+--branch "$version"} "$source" "$tmp/pilote"
     (cd "$tmp/pilote" && sudo $pose); sudo rm -rf "$tmp"
