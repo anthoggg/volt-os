@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Santé du PC
+Comment=Température, processeur, mémoire : est-ce que ton PC travaille trop ?
+Exec=volt-sante
+Icon=volt-sante
+Terminal=false
+Categories=System;Monitor;
+Keywords=performance;température;ventilateur;lent;test;benchmark;processeur;
+StartupNotify=true
+StartupWMClass=volt-sante
+Actions=Repos;Effort;
+
+[Desktop Action Repos]
+Name=Test au repos
+Exec=volt-sante 1
+
+[Desktop Action Effort]
+Name=Test en effort
+Exec=volt-sante 2

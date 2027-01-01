@@ -223,6 +223,79 @@
   ]
  },
  {
+  "id": "sante",
+  "titre": "Mon PC travaille trop ? Il chauffe ?",
+  "blocs": [
+   {
+    "t": "Le test au repos",
+    "liste": [
+     "Démarre le PC, attends 3 minutes, ferme tes fenêtres.",
+     "Ouvre <b>Santé du PC</b> dans le menu (ou <b>Centre @NOM@</b> → « Santé de mon PC »).",
+     "Onglet <b>Test au repos</b>, lance le test et ne touche à rien pendant une minute.",
+     "Le résultat dit si c'est normal, et quel programme travaille pour rien."
+    ]
+   },
+   {
+    "t": "Lire les constantes",
+    "table": [
+     [
+      "Constante",
+      "Normal au repos"
+     ],
+     [
+      "Processeur",
+      "Moins de 5 %"
+     ],
+     [
+      "Température",
+      "Moins de 60 °C"
+     ],
+     [
+      "Ventilateur",
+      "Moins de 3000 tours/min, ou arrêté"
+     ],
+     [
+      "Mémoire",
+      "Moins de 50 %"
+     ],
+     [
+      "Disque",
+      "Moins de 2 Mo/s"
+     ],
+     [
+      "Carte NVIDIA",
+      "Endormie"
+     ]
+    ]
+   },
+   {
+    "t": "Le test en effort",
+    "liste": [
+     "Branche le chargeur et pose le PC sur une table.",
+     "Il pousse tous les cœurs pendant une minute. Le bruit des ventilateurs est normal.",
+     "Il garde le résultat : refais le test dans quelques mois pour voir si le PC a perdu en puissance (souvent, c'est la poussière)."
+    ]
+   },
+   {
+    "t": "Les alertes",
+    "liste": [
+     "Une bulle apparaît quand le PC est vraiment trop sollicité : à fond pendant 1 min 30, plus de 95 °C pendant 30 secondes, mémoire ou disque presque pleins.",
+     "Pour les couper : Santé du PC → <b>Journal et alertes</b>.",
+     "À la voix : « Jarvis, est-ce que le PC chauffe ? »"
+    ]
+   },
+   {
+    "t": "S'il chauffe",
+    "liste": [
+     "Ne le pose pas sur un lit ou un canapé : il aspire l'air par dessous.",
+     "Surélève l'arrière de 2 ou 3 cm.",
+     "Passe un coup de bombe à air dans les grilles, PC éteint.",
+     "Mode silencieux : clic sur la batterie, en haut ou en bas de l'écran → économie d'énergie."
+    ]
+   }
+  ]
+ },
+ {
   "id": "atelier",
   "titre": "Atelier : automates, 3D et Arduino",
   "blocs": [

@@ -17,6 +17,7 @@ ACTIONS = {
     "date": ("donner la date", ""),
     "batterie": ("donner l'état de la batterie", ""),
     "etat": ("donner la mémoire, la place sur le disque et la température du PC", ""),
+    "sante": ("dire si le PC travaille ou chauffe trop, et quel programme en est la cause", ""),
     "meteo": ("donner la météo", "la ville, ou vide"),
     "minuteur": ("lancer un minuteur ou un rappel", "la durée, puis le motif. Exemple : 10 minutes, sortir le plat"),
     "note": ("écrire une note", "le texte de la note"),
@@ -228,6 +229,23 @@ def etat(_=""):
         except (OSError, ValueError):
             pass
     return (r + (f" Le processeur est à {max(t)} degrés." if t else "")).replace(".", ",", 1)
+
+
+def sante(_=""):
+    import sys, time
+    sys.path.insert(0, "/usr/local/lib/volt/sante")
+    try:
+        import mesures
+    except ImportError:
+        return etat()
+    m = mesures.Mesures()
+    m.programmes()
+    time.sleep(3)
+    x, p = m.lire(carte=False), [a for a in m.programmes() if a[0] not in ("Santé du PC", "Jarvis")]
+    d = f"Le processeur travaille à {x['cpu']:.0f} %" + (f", il est à {x['temp']:.0f} degrés" if x["temp"] else "") + "."
+    if x["cpu"] < 15 and (x["temp"] or 0) < 75:
+        return d + " Tout va bien."
+    return d + (f" Ce qui travaille le plus : {p[0][0]}." if p and p[0][1] > 3 else "") + (" Il chauffe beaucoup : dégage les grilles." if (x["temp"] or 0) >= 93 else "")
 
 
 CIEL = [((0,), "ciel dégagé"), ((1, 2), "quelques nuages"), ((3,), "ciel couvert"), ((45, 48), "brouillard"), (range(51, 58), "bruine"), (range(61, 68), "pluie"),
@@ -516,6 +534,8 @@ def comprendre(texte):
         return ("date", "")
     if ch(r"\bbatterie\b") and not ch(r"\b(pourquoi|comment|economi)"):
         return ("batterie", "")
+    if ch(r"\b(pc|ordinateur|ordi|processeur)\b.*\b(travaille|chauffe|force|souffle|rame|surcharge|sollicite)|\b(qu est ce qui|qui|quoi)\b.*\b(ralentit|fait ramer|fait chauffer)\b|\bca (rame|chauffe)\b"):
+        return ("sante", "")
     if ch(r"\b(etat|temperature|sante) (du|de l'|de mon) ?(pc|ordinateur|ordi|systeme|processeur)|\b(memoire|place|espace)\b.*\b(reste|libre|utilise)"):
         return ("etat", "")
     if ch(r"\bmeteo\b|\bquel temps\b|\bil (va )?(pleu|faire (beau|chaud|froid))|\bva t il pleuvoir"):

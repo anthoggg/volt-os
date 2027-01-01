@@ -1,0 +1,27 @@
+#!/bin/bash
+# Santé du PC.  volt-sante : la fenêtre ; volt-sante repos|effort [secondes] : le test dans le terminal ; volt-sante --veille : la surveillance
+export PYTHONDONTWRITEBYTECODE=1; d=/usr/local/lib/volt/sante
+case ${1:-} in
+  --veille) exec python3 $d/veille.py ;;
+  repos|effort) exec python3 - "$1" "${2:-60}" <<'P'
+import sys, time; sys.path.insert(0, "/usr/local/lib/volt/sante")
+import mesures as M
+g, d = sys.argv[1], float(sys.argv[2]); m, l = M.Mesures(), []
+if g == "repos":
+    print("Ne touche à rien pendant", int(d), "secondes…", flush=True); time.sleep(min(8, d / 3)); m.programmes(); m.lire(False)
+    for _ in range(int(d * .85)): time.sleep(1); l.append(m.lire(False))
+    p = m.programmes(); l[-1]["nv"] = m.lire()["nv"]; r = M.juger_repos(l, p)
+else:
+    print("Le PC travaille à fond pendant", int(d), "secondes (Ctrl+C pour arrêter)…", flush=True); e, ry, n, t = M.Effort(d), [], 0, time.monotonic(); avant = next((x for x in reversed(M.tests()) if x["genre"] == "effort"), None)
+    try:
+        for i in range(int(d)):
+            time.sleep(1); x, k = time.monotonic(), e.total()
+            if i > 1: ry.append((i, (k - n) / (x - t))); l.append(m.lire())
+            n, t = k, x
+    except KeyboardInterrupt: e.arreter(); sys.exit(1)
+    e.arreter(); print("Le disque…", flush=True); r = M.juger_effort(l, ry, M.vitesse_disque(), avant)
+M.garder(r); print("\n" + M.en_texte(r))
+P
+  ;;
+  *) exec python3 $d/fenetre.py "${1:-0}" ;;
+esac

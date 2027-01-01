@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Santé du PC (surveillance)
+Comment=Prévient quand le PC est trop sollicité
+Exec=volt-sante --veille
+OnlyShowIn=XFCE;
+NoDisplay=true
