@@ -30,7 +30,7 @@ AIDE = [("Ouvre OpenPLC", "Bouton « OpenPLC » en haut. Sur sa page d'accueil, 
         ("Déclare tes variables", "« + Add variable ». Type : Base Type → BOOL. Dans « Location », choisis le capteur ou la sortie : leurs noms sont déjà dans la liste."),
         ("Écris ton programme", "En Ladder : « Create new rung », puis fais glisser les contacts et les bobines de la barre de gauche."),
         ("Connecte-toi à l'automate", "À gauche : Device → Configuration → Connect. La première fois, tu inventes un nom et un mot de passe. Ils restent sur ce PC."),
-        ("Envoie et lance", "Dans la barre de gauche, l'icône avec une flèche vers le bas envoie le programme. Le triangle le démarre. Ici, la ligne du haut devient verte.")]
+        ("Envoie et lance", "Dans la barre de gauche, l'icône avec une flèche vers le bas envoie le programme et le démarre. S'il reste à l'arrêt, clique sur le triangle. Ici, la ligne du haut devient verte.")]
 
 
 def mot(t, *classes, **o):
