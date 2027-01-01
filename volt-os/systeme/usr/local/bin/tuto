@@ -21,12 +21,11 @@ def main():
     d = json.load(open(os.path.join(DOSSIER, "tuto.json"), encoding="utf-8"))
     mots = [simple(m) for m in sys.argv[1:]]
     if not mots or mots[0] in ("h", "help"):
-        page = os.path.join(DOSSIER, "tuto.html")
         print("Usage : tuto MOT       (exemples : tuto wifi, tuto copier, tuto nmap)")
         print("        tuto --tout    (tout afficher)")
         if not sys.argv[1:] and os.environ.get("DISPLAY"):
             print("J'ouvre aussi le guide complet dans le navigateur.")
-            subprocess.Popen(["xdg-open", page], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            subprocess.Popen(["volt-tuto"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         return
     tout = mots == ["tout"]
     coul = sys.stdout.isatty()

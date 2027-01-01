@@ -1,0 +1,7 @@
+# Applications par défaut. Sans ça, une application ajoutée plus tard (Android Studio, par exemple) peut s'attribuer
+# les textes et les dossiers. Ce que tu choisis dans Paramètres → Applications par défaut reste prioritaire.
+[Default Applications]
+text/plain=org.xfce.mousepad.desktop;
+inode/directory=thunar.desktop;
+text/html=firefox-esr.desktop;firefox.desktop;
+application/xhtml+xml=firefox-esr.desktop;firefox.desktop;

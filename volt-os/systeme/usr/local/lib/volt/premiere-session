@@ -10,13 +10,27 @@ if [ ! -e "$veille" ]; then
   touch "$veille"
 fi
 
+bureau=$(xdg-user-dir DESKTOP 2>/dev/null); [ -d "$bureau" ] || { bureau="$HOME/Bureau"; mkdir -p "$bureau"; }
+# Marque les icônes comme sûres, sinon Xfce demande une confirmation (celle de l'installateur comprise)
+approuver() {
+  [ $# -gt 0 ] || set -- "$bureau"/*.desktop
+  for f in "$@"; do
+    [ -f "$f" ] || continue
+    chmod +x "$f"
+    gio set -t string "$f" metadata::xfce-exe-checksum "$(sha256sum "$f" | cut -d' ' -f1)" 2>/dev/null
+    touch "$f"
+  done
+}
+
 marque="$HOME/.config/volt/premiere-session"
+# Avant, le Bureau avait une copie du tuto, jamais mise à jour : elle devient une icône qui ouvre toujours la dernière version
+if [ -e "$marque" ] && [ -f "$bureau/tuto.html" ] && [ ! -L "$bureau/tuto.html" ] && grep -q "<title>tuto" "$bureau/tuto.html"; then
+  cp -f /usr/share/applications/volt-tuto.desktop "$bureau/" && rm -f "$bureau/tuto.html" && approuver "$bureau/volt-tuto.desktop"
+fi
 [ -e "$marque" ] && exit 0
 mkdir -p "${marque%/*}"
-bureau=$(xdg-user-dir DESKTOP 2>/dev/null); [ -d "$bureau" ] || { bureau="$HOME/Bureau"; mkdir -p "$bureau"; }
 
-cp -f /usr/share/volt/tuto/tuto.html "$bureau/tuto.html"
-for a in volt-centre volt-kali; do cp -f "/usr/share/applications/$a.desktop" "$bureau/"; done
+for a in volt-centre volt-tuto volt-kali; do cp -f "/usr/share/applications/$a.desktop" "$bureau/"; done
 
 # En mode essai, l'écran ne doit ni s'éteindre ni se verrouiller : ça gênerait l'installation
 if [ -d /run/live/medium ]; then
@@ -26,15 +40,6 @@ if [ -d /run/live/medium ]; then
   xset s off -dpms 2>/dev/null
 fi
 
-# Marque les icônes comme sûres, sinon Xfce demande une confirmation (celle de l'installateur comprise)
-approuver() {
-  for f in "$bureau"/*.desktop; do
-    [ -f "$f" ] || continue
-    chmod +x "$f"
-    gio set -t string "$f" metadata::xfce-exe-checksum "$(sha256sum "$f" | cut -d' ' -f1)" 2>/dev/null
-    touch "$f"
-  done
-}
 approuver
 if [ -d /run/live/medium ]; then sleep 8; approuver; fi
 touch "$marque"

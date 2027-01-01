@@ -1,0 +1,18 @@
+name: Essai dans un Debian neuf
+# Lance volt-os/essai/<essai>.sh dans un conteneur ; résultat dans la branche « essais-<essai> ».
+on:
+  workflow_dispatch:
+    inputs:
+      essai: { type: choice, default: tuto, options: [tuto, boosteroid] }
+permissions: { contents: write }
+jobs:
+  essai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env: { ESSAI: "${{ inputs.essai }}" }
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          mkdir -p /tmp/r; docker run --rm -v "$GITHUB_WORKSPACE:/src:ro" -v /tmp/r:/r debian:trixie bash "/src/volt-os/essai/$ESSAI.sh" > /tmp/r/rapport.txt 2>&1 || true
+          sudo chown -R "$USER" /tmp/r; cd /tmp/r && git init -q -b "essais-$ESSAI" && git config user.name "Essais automatiques" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Essai : $ESSAI" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" "essais-$ESSAI"

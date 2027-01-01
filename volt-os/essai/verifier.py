@@ -151,7 +151,7 @@ for titre, c in [
     note(f"\n### {titre}\n{v.commande(c)}")
 for nom, c, attente in [
     ("menu", "xfce4-popup-whiskermenu", 5), ("centre", "volt-centre", 6), ("kali", "volt-kali-menu", 6), ("applications", "volt-packs", 6),
-    ("fichiers", "thunar", 6), ("tuto", "xdg-open /usr/share/volt/tuto/tuto.html", 25), ("word", "libreoffice --writer", 30),
+    ("fichiers", "thunar", 6), ("tuto", "volt-tuto", 25), ("word", "libreoffice --writer", 30),
     ("logitheque", "gnome-software", 30)]:
     v.commande(f"({c} >/tmp/{nom}.log 2>&1 &)"); time.sleep(attente); v.photo(nom)
     v.commande("pkill -x zenity; pkill -i thunar; pkill firefox; pkill soffice; pkill -f gnome-software; pkill -x xfce4-popup-whis; true"); time.sleep(3)

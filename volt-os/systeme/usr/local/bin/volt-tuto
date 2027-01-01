@@ -1,0 +1,5 @@
+#!/bin/bash
+# Ouvre le tuto dans Firefox, quelle que soit l'application choisie pour les fichiers .html
+page=/usr/share/volt/tuto/tuto.html
+for n in firefox-esr firefox; do command -v "$n" >/dev/null && exec "$n" "$page"; done
+exec xdg-open "$page"
