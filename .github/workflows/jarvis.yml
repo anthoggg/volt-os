@@ -1,8 +1,9 @@
 name: Essai de Jarvis
 # Installe Jarvis dans un Debian 13 neuf, lui parle avec une voix de synthèse et range le résultat dans la branche « essais-jarvis ».
 on:
-  push: { branches: [jarvis] }
   workflow_dispatch:
+    inputs:
+      essai: { description: "jarvis.sh (complet) ou oreille", default: "complet" }
 permissions:
   contents: write
 jobs:
@@ -13,7 +14,7 @@ jobs:
       - uses: actions/checkout@v6
       - name: Installer et essayer
         run: |
-          mkdir -p /tmp/r; docker run --rm -v "$GITHUB_WORKSPACE:/src" -v /tmp/r:/r debian:trixie bash /src/volt-os/essai/jarvis.sh > /tmp/r/rapport.txt 2>&1 || true
+          mkdir -p /tmp/r; docker run --rm -e ESSAI=${{ inputs.essai }} -v "$GITHUB_WORKSPACE:/src" -v /tmp/r:/r debian:trixie bash /src/volt-os/essai/jarvis.sh > /tmp/r/rapport.txt 2>&1 || true
           sudo chown -R "$USER" /tmp/r
       - name: Ranger
         if: always()

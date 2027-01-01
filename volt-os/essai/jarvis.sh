@@ -6,6 +6,11 @@ apt-get update -q >/dev/null
 apt-get install -yq sudo wget ca-certificates python3 python3-gi xdg-user-dirs xfconf pulseaudio dbus-x11 xvfb xdotool imagemagick wmctrl adwaita-icon-theme librsvg2-common fonts-dejavu procps util-linux xfwm4 firefox-esr mousepad >/dev/null 2>&1
 . /src/volt-os/commun.sh; t=$(mktemp -d); preparer_systeme "$t"; cp -a "$t/usr/." /usr/; gtk-update-icon-cache -q -f /usr/share/icons/hicolor
 useradd -m -c "Anthony" -s /bin/bash anthony; echo "anthony ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/a; chmod 777 /r
+if [ "${ESSAI:-}" = oreille ]; then # seulement la reconnaissance de la voix
+  sed -i '/dire "3\/5/,/^FIN$/d' /usr/local/bin/volt-installer; bash -n /usr/local/bin/volt-installer
+  su - anthony -c "volt-installer jarvis" 2>&1 | grep -v "%" | tail -5
+  su - anthony -c "/opt/volt-jarvis/python/bin/python3 -B /src/volt-os/essai/jarvis-oreille.py"; exit
+fi
 echo "== NVIDIA"; ( wget -q https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64/cuda-keyring_1.1-1_all.deb -O /tmp/c.deb && dpkg -i /tmp/c.deb && sed -i 's/^Components: main$/Components: main contrib non-free non-free-firmware/' /etc/apt/sources.list.d/debian.sources && apt-get update -q >/dev/null; apt-get install -s nvidia-driver nvidia-driver-cuda nvidia-kernel-open-dkms | grep -E "^Inst .*(nvidia|cuda)" | cut -c1-90 )
 rm -f /etc/apt/sources.list.d/cuda*; apt-get update -q >/dev/null
 echo "== Installation"; time su - anthony -c "volt-installer jarvis" 2>&1 | grep -v "%" | tail -60
