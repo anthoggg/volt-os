@@ -17,6 +17,7 @@ KiCad ¦ Circuits électroniques et cartes à graver ¦ apt ¦ kicad
 FreeCAD ¦ Conception mécanique en 3D ¦ apt ¦ freecad
 LibreCAD ¦ Plans en 2D, proche d'AutoCAD ¦ apt ¦ librecad
 OpenSCAD ¦ Pièces 3D décrites par du code ¦ apt ¦ openscad
+Bambu Studio ¦ Prépare et lance les impressions 3D sur une imprimante Bambu Lab ¦ flatpak ¦ com.bambulab.BambuStudio
 Arduino IDE ¦ Programme les cartes Arduino et ESP32 ¦ flatpak ¦ cc.arduino.IDE2
 Qucs-S ¦ Simule des circuits électriques ¦ flatpak ¦ io.github.ra3xdh.qucs_s
 mbpoll ¦ Lit et écrit dans un automate en Modbus, au terminal ¦ apt ¦ mbpoll

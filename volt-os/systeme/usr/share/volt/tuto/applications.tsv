@@ -13,6 +13,7 @@ Création (images, vidéo, son)	Blender	Animation et objets en 3D	apt	blender
 Électricité et automatisme	FreeCAD	Conception mécanique en 3D	apt	freecad
 Électricité et automatisme	LibreCAD	Plans en 2D, proche d'AutoCAD	apt	librecad
 Électricité et automatisme	OpenSCAD	Pièces 3D décrites par du code	apt	openscad
+Électricité et automatisme	Bambu Studio	Prépare et lance les impressions 3D sur une imprimante Bambu Lab	flatpak	com.bambulab.BambuStudio
 Électricité et automatisme	Arduino IDE	Programme les cartes Arduino et ESP32	flatpak	cc.arduino.IDE2
 Électricité et automatisme	Qucs-S	Simule des circuits électriques	flatpak	io.github.ra3xdh.qucs_s
 Électricité et automatisme	mbpoll	Lit et écrit dans un automate en Modbus, au terminal	apt	mbpoll
