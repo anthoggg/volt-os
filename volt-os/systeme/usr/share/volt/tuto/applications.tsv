@@ -7,6 +7,7 @@ Création (images, vidéo, son)	Shotcut	Montage vidéo plus simple	apt	shotcut
 Création (images, vidéo, son)	OBS Studio	Enregistre l'écran et diffuse en direct	apt	obs-studio
 Création (images, vidéo, son)	HandBrake	Convertit et allège des vidéos	apt	handbrake
 Création (images, vidéo, son)	Audacity	Enregistre et monte du son	apt	audacity
+Création (images, vidéo, son)	LMMS	Compose de la musique, dans l'esprit de FL Studio	apt	lmms fluid-soundfont-gm
 Création (images, vidéo, son)	Blender	Animation et objets en 3D	apt	blender
 Électricité et automatisme	QElectroTech	Schémas électriques : commande, puissance, borniers	apt	qelectrotech
 Électricité et automatisme	KiCad	Circuits électroniques et cartes à graver	apt	kicad

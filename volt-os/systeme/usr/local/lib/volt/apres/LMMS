@@ -1,0 +1,14 @@
+#!/bin/bash
+# Lancé par volt-packs après l'installation de LMMS : les instruments General MIDI sont prêts, sans questions au premier démarrage.
+# Sans « audiodev », LMMS rouvre sa fenêtre de réglage audio à chaque lancement.
+f=$HOME/.lmmsrc.xml; [ -e "$f" ] && exit 0
+cat > "$f" <<'X'
+<?xml version="1.0"?>
+<!DOCTYPE lmms-config-file>
+<lmms version="1.2.2" configversion="1">
+  <paths defaultsf2="/usr/share/sounds/sf2/FluidR3_GM.sf2"/>
+  <mixer audiodev="SDL (Simple DirectMedia Layer)"/>
+  <app configured="1" nomsgaftersetup="1" disablebackup="0"/>
+</lmms>
+X
+echo "LMMS : les instruments sont prêts (lecteur Sf2 Player)."

@@ -10,6 +10,7 @@ Shotcut ¦ Montage vidéo plus simple ¦ apt ¦ shotcut
 OBS Studio ¦ Enregistre l'écran et diffuse en direct ¦ apt ¦ obs-studio
 HandBrake ¦ Convertit et allège des vidéos ¦ apt ¦ handbrake
 Audacity ¦ Enregistre et monte du son ¦ apt ¦ audacity
+LMMS ¦ Compose de la musique, dans l'esprit de FL Studio ¦ apt ¦ lmms fluid-soundfont-gm
 Blender ¦ Animation et objets en 3D ¦ apt ¦ blender
 ## Électricité et automatisme
 QElectroTech ¦ Schémas électriques : commande, puissance, borniers ¦ apt ¦ qelectrotech

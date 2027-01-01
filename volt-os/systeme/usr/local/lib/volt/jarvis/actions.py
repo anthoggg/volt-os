@@ -46,6 +46,7 @@ APPLIS = {  # façon de le dire : morceau du nom du fichier .desktop
     "geforce": "com.nvidia.geforcenow", "ge force now": "com.nvidia.geforcenow", "kali": "volt-kali", "outils kali": "volt-kali", "tuto": "volt-tuto",
     "centre": "volt-centre", "centre volt": "volt-centre", "volt": "volt-centre", "logitheque": "org.gnome.software", "logiciels": "org.gnome.software",
     "gestionnaire des taches": "xfce4-taskmanager", "tor": "torbrowser", "proton": "proton", "vpn": "proton", "bloc notes": "mousepad", "atelier": "volt-atelier", "openplc": "openplc-editor", "open plc": "openplc-editor",
+    "lmms": "lmms", "l m m s": "lmms", "fl studio": "lmms", "f l studio": "lmms", "flstudio": "lmms", "logiciel de musique": "lmms", "de musique": "lmms",
 }
 SITES = {"youtube": "https://www.youtube.com", "gmail": "https://mail.google.com", "google": "https://www.google.com", "netflix": "https://www.netflix.com",
          "github": "https://github.com/anthoggg", "twitch": "https://www.twitch.tv", "claude": "https://claude.ai", "facebook": "https://www.facebook.com",

@@ -17,25 +17,27 @@ case $1 in
   --pause) shift; trap 'read -rp "Entrée pour fermer."' EXIT; noms=("$@") ;;
   *) noms=("$@") ;;
 esac
-apt=(); flat=(); rate=()
+apt=(); aptnoms=(); flat=(); rate=(); faits=()
 for n in "${noms[@]}"; do
   IFS=$'\t' read -r _ nom _ type ids < <(awk -F'\t' -v n="$n" 'tolower($2)==tolower(n)' "$L")
   if [ -z "$nom" ]; then rate+=("$n (inconnue : volt-packs --liste)")
   elif [ "$type" = flatpak ]; then flat+=("$ids|$nom")
   else
     bons=(); for p in $ids; do [ -n "$(apt-cache show "$p" 2>/dev/null)" ] && bons+=("$p"); done
-    if [ ${#bons[@]} -eq 0 ]; then rate+=("$nom (absente de Debian 13)"); else apt+=("${bons[@]}"); fi
+    if [ ${#bons[@]} -eq 0 ]; then rate+=("$nom (absente de Debian 13)"); else apt+=("${bons[@]}"); aptnoms+=("$nom"); fi
   fi
 done
 libre=$(df --output=avail -BG / | tail -1 | tr -dc 0-9); besoin=$((3 + (${#apt[@]} + ${#flat[@]}) / 2))
 [ "$libre" -ge "$besoin" ] || { echo "Prévois environ $besoin Go libres. Il t'en reste $libre."; exit 1; }
 if [ ${#apt[@]} -gt 0 ]; then
-  sudo apt-get update; sudo apt-get install -y "${apt[@]}" || rate+=("les paquets Debian : ${apt[*]}")
+  sudo apt-get update; if sudo apt-get install -y "${apt[@]}"; then faits+=("${aptnoms[@]}"); else rate+=("les paquets Debian : ${apt[*]}"); fi
 fi
 if [ ${#flat[@]} -gt 0 ]; then
   sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-  for f in "${flat[@]}"; do sudo flatpak install -y flathub "${f%%|*}" || rate+=("${f#*|}"); done
+  for f in "${flat[@]}"; do if sudo flatpak install -y flathub "${f%%|*}"; then faits+=("${f#*|}"); else rate+=("${f#*|}"); fi; done
 fi
+# réglages de départ de certaines applications, sans toucher à ce que tu as déjà réglé
+for n in "${faits[@]}"; do a=/usr/local/lib/volt/apres/$n; [ ! -f "$a" ] || { echo; bash "$a" || true; }; done
 echo
 if [ ${#rate[@]} -eq 0 ]; then echo "Tout est installé."; else printf 'Pas installé : %s\n' "${rate[@]}"; fi
 [ ${#flat[@]} -eq 0 ] || echo "Ferme ta session puis rouvre-la pour voir les nouvelles applications dans le menu."
