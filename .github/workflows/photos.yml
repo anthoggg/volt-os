@@ -1,0 +1,26 @@
+name: Essai des photos iCloud
+# Faux iCloud, mais vrai icloudpd et vrai Android (émulateur). Résultats dans les branches « essais-photos-… ».
+on: [workflow_dispatch]
+permissions: { contents: write }
+jobs:
+  essai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { sur: [android, debian] } }
+    steps:
+      - uses: actions/checkout@v6
+      - name: Essayer
+        run: |
+          mkdir -p /tmp/r
+          if [ ${{ matrix.sur }} = android ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules >/dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+            bash volt-os/essai/photos/essai-android.sh > /tmp/r/rapport.txt 2>&1 || true; tail -40 /tmp/emulateur.log > /tmp/r/emulateur.txt || true
+          else
+            docker run --rm -v "$GITHUB_WORKSPACE:/src" -v /tmp/r:/r debian:trixie bash /src/volt-os/essai/photos/essai-debian.sh > /tmp/r/rapport.txt 2>&1 || true
+            sudo chown -R "$USER" /tmp/r
+          fi
+      - name: Ranger
+        if: always()
+        run: |
+          cd /tmp/r && git init -q -b essais-photos-${{ matrix.sur }} && git config user.name "Essais automatiques" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Essai des photos" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" essais-photos-${{ matrix.sur }}

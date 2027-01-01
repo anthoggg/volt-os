@@ -146,6 +146,8 @@ keyutils
 !sudo
 !python3
 python3-venv
+python3-gi
+gir1.2-gtk-3.0
 python3-pip
 curl
 wget
@@ -201,6 +203,7 @@ meld
 build-essential
 sqlite3
 adb
+android-sdk-platform-tools-common
 gamemode
 mangohud
 btop

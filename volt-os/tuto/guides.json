@@ -212,12 +212,12 @@
    {
     "t": "Copier ses photos iCloud sur un téléphone Android, par câble",
     "liste": [
-     "Centre @NOM@ → « Photos iCloud vers Android », ou <code>volt-photos</code> dans un terminal. Rien ne passe par Google Photos et rien n'est supprimé d'iCloud.",
-     "Sur l'iPhone ou l'iPad : Réglages, ton nom, iCloud → active « Accéder aux données iCloud sur le Web » et désactive « Protection avancée des données ».",
-     "Tape ton adresse, ton mot de passe, puis le code envoyé par Apple. Si aucun code n'arrive, tape la lettre affichée devant ton numéro pour le recevoir par SMS.",
-     "Trop de photos pour le PC ? Donne une année, copie-la sur le téléphone, accepte de libérer la place, puis passe à la suivante.",
-     "Coupure ou arrêt avec Ctrl+C : relance, il reprend où il en était. <code>volt-photos copier</code> refait seulement la copie vers le téléphone.",
-     "Sur le téléphone, coupe la sauvegarde dans Google Photos avant la copie, et désactive « Débogage USB » à la fin."
+     "Centre @NOM@ → « Photos iCloud vers Android », ou le menu des applications. Tout se fait dans une seule fenêtre : rien ne passe par Google Photos et rien n'est supprimé d'iCloud.",
+     "Branche le téléphone. La première fois : Paramètres → À propos du téléphone → touche 7 fois « Numéro de build », puis Système → Options pour les développeurs → « Débogage USB ».",
+     "Tape ton adresse et ton mot de passe Apple, clique sur « Tout transférer », puis recopie le code affiché sur ton iPhone (ou demande un SMS).",
+     "Chaque photo est copiée, vérifiée sur le téléphone, puis retirée du PC : même une énorme photothèque passe. Tu peux arrêter et reprendre quand tu veux.",
+     "Les photos arrivent dans des albums « iCloud-2019 », « iCloud-2020 »… Une photo modifiée sur l'iPhone arrive modifiée. Relance l'outil plus tard : il ne prend que les nouvelles.",
+     "Dans Google Photos, vérifie que la sauvegarde est coupée si tu ne veux rien envoyer chez Google. À la fin, désactive « Débogage USB »."
     ]
    }
   ]

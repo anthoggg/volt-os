@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Photos iCloud vers Android
+Comment=Copie toutes tes photos iCloud sur ton téléphone, par câble
+Exec=volt-photos
+Icon=volt-photos
+Terminal=false
+Categories=Utility;
+Keywords=photos;icloud;iphone;pixel;android;téléphone;transfert;
+StartupNotify=true
