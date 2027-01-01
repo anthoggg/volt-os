@@ -1,0 +1,114 @@
+Unable to find image 'debian:trixie' locally
+trixie: Pulling from library/debian
+b0a8c25fcc4a: Pulling fs layer
+b0a8c25fcc4a: Verifying Checksum
+b0a8c25fcc4a: Download complete
+b0a8c25fcc4a: Pull complete
+Digest: sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+Status: Downloaded newer image for debian:trixie
+-rw-r--r-- 1 root root 71275556 Dec 17 11:39 /tmp/b.deb
+4fa22bf47d8335a398d1bb63a98d0b79870f9bf2adf9aa0c7bb2f9550d2f5674  /tmp/b.deb
+Architecture: amd64
+Depends: libxcb-cursor0, libxcb-icccm4, libxcb-keysyms1, libxcb-xkb1, libxkbcommon-x11-0, libopengl0
+Description: Boosteroid Desktop Client
+Homepage: http://boosteroid.com
+Maintainer: Boosteroid
+Package: boosteroid
+Priority: optional
+Recommends: libva2, libva-drm2, libva-x11-2, libvdpau1, libxcb-xinerama0, libxcb-xinput0, traceroute, libpcre2-dev
+Section: devel
+Version: 1.10.26
+Installed-Size: 133146
+
+--- scripts
+## postrm
+#!/bin/bash
+
+awk -F: '/bash/{ print $1}' /etc/passwd | while read name; do
+    #echo "Removing: /home/$name/.config/'Boosteroid Games S.R.L.'"
+    rm -r -f /home/$name/.config/'Boosteroid Games S.R.L.'
+    rm -r -f /home/$name/.local/share/'Boosteroid Games S.R.L.'
+done
+
+--- installation
+Preparing to unpack .../13-libxcb-xinput0_1.17.0-2+b1_amd64.deb ...
+Unpacking libxcb-xinput0:amd64 (1.17.0-2+b1) ...
+Setting up libxcb-xinput0:amd64 (1.17.0-2+b1) ...
+Setting up traceroute (1:2.1.6-1) ...
+update-alternatives: using /usr/bin/traceroute.db to provide /usr/bin/traceroute (traceroute) in auto mode
+update-alternatives: using /usr/bin/traceroute6.db to provide /usr/bin/traceroute6 (traceroute6) in auto mode
+update-alternatives: using /usr/bin/lft.db to provide /usr/bin/lft (lft) in auto mode
+update-alternatives: using /usr/bin/traceproto.db to provide /usr/bin/traceproto (traceproto) in auto mode
+update-alternatives: using /usr/sbin/tcptraceroute.db to provide /usr/sbin/tcptraceroute (tcptraceroute) in auto mode
+Setting up libxcb-keysyms1:amd64 (0.4.1-1) ...
+Setting up libxcb-shape0:amd64 (1.17.0-2+b1) ...
+Setting up libxcb-render-util0:amd64 (0.3.10-1) ...
+Setting up libxcb-icccm4:amd64 (0.4.2-1) ...
+Setting up libpcre2-16-0:amd64 (10.46-1~deb13u3) ...
+Setting up libopengl0:amd64 (1.7.0-1+b2) ...
+Setting up libxcb-xkb1:amd64 (1.17.0-2+b1) ...
+Setting up libxcb-image0:amd64 (0.4.0-2+b2) ...
+Setting up libxcb-xinerama0:amd64 (1.17.0-2+b1) ...
+Setting up libxcb-cursor0:amd64 (0.1.5-1) ...
+Setting up libxkbcommon-x11-0:amd64 (1.7.0-2) ...
+Setting up boosteroid (1.10.26) ...
+Processing triggers for libc-bin (2.41-12+deb13u6) ...
+Pour une nouvelle version, relance cette installation.
+
+[1;32mTerminé.[0m
+--- fichiers
+/opt
+/opt/BoosteroidGamesS.R.L.
+/opt/BoosteroidGamesS.R.L./bin
+/opt/BoosteroidGamesS.R.L./bin/Boosteroid
+/opt/BoosteroidGamesS.R.L./bin/ToU.txt
+/opt/BoosteroidGamesS.R.L./lib
+/usr
+/usr/local
+/usr/local/lib
+/usr/local/share
+/usr/local/share/man
+/usr/local/share/man/man3
+[Desktop Entry]
+Encoding=UTF-8
+Version=1.0
+Type=Application
+Terminal=false
+Exec=/opt/BoosteroidGamesS.R.L./bin/Boosteroid
+Name=Boosteroid
+Comment=Boosteroid cloud gaming client
+Icon=/usr/share/icons/Boosteroid/icon.svg
+--- bibliothèques absentes (/opt/BoosteroidGamesS.R.L./bin/Boosteroid)
+--- en marche
+7146 /opt/BoosteroidGamesS.R.L./bin/Boosteroid
+dbus-daemon[7145]: [session uid=1000 pid=7145 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.0' (uid=1000 pid=7147 comm="xfwm4" label="docker-default (enforce)")
+dbus-daemon[7145]: [session uid=1000 pid=7145 pidfd=5] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[7156]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=1000 pid=7147 comm="xfwm4" label="docker-default (enforce)")
+dbus-daemon[7145]: [session uid=1000 pid=7145 pidfd=5] Activating service name='org.xfce.Xfconf' requested by ':1.2' (uid=1000 pid=7147 comm="xfwm4" label="docker-default (enforce)")
+dbus-daemon[7156]: Successfully activated service 'org.a11y.atspi.Registry'
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+dbus-daemon[7145]: [session uid=1000 pid=7145 pidfd=5] Successfully activated service 'org.xfce.Xfconf'
+
+(xfwm4:7147): xfwm4-WARNING **: 12:57:43.867: Another compositing manager is running on screen 0
+
+(xfwm4:7147): xfwm4-WARNING **: 12:57:43.868: Failed to connect to session manager: Failed to connect to the session manager: SESSION_MANAGER environment variable not defined
+Start logging to the "/home/lino/.local/share/Boosteroid Games S.R.L./bstr_client.log"
+[2027-01-01 12:57:45.388] [linux_dbg] [debug] [             default]: 			===>>> Current app version: stable
+[2027-01-01 12:57:45.388] [linux_dbg] [info] [             default]: Starting  "Boosteroid" "1.10.26 (Beta)" b22a0de (c) "Boosteroid Games S.R.L."
+[uvgRTP][[34mINFO[0m][::context] uvgRTP version: 3.1.6-b22a0de
+[uvgRTP][[31mERROR[0m][::get_username] Inappropriate ioctl for device
+[uvgRTP][[34mINFO[0m][::context] uvgRTP version: 3.1.6-b22a0de
+[uvgRTP][[31mERROR[0m][::get_username] Inappropriate ioctl for device
+[2027-01-01 12:57:45.389] [linux_dbg] [info] [             default]: Using UA: BoosteroidLinuxClient v.1.10.26 (Beta);Debian GNU/Linux 13 (trixie) x86_64 7.0.0-1020-azure
+[2027-01-01 12:57:45.389] [linux_dbg] [debug] [             default]: Added sequence: "Alt+Enter" symbol: ""
+[2027-01-01 12:57:45.389] [linux_dbg] [debug] [             default]: Added sequence: "Ctrl+F2" symbol: ""
+[2027-01-01 12:57:45.390] [linux_dbg] [debug] [             default]: Added sequence: "Alt+R" symbol: "r"
+[2027-01-01 12:57:45.390] [linux_dbg] [debug] [             default]: Added sequence: "Alt+M" symbol: "m"
+[2027-01-01 12:57:45.393] [linux_dbg] [warning] [             default]: QStandardPaths: XDG_RUNTIME_DIR not set, defaulting to '/tmp/runtime-lino'
+[2027-01-01 12:57:45.401] [linux_dbg] [info] [      Linux Platform]: Net monitor started
+[2027-01-01 12:57:45.401] [linux_dbg] [info] [      Linux Platform]: Sound monitor started
+[2027-01-01 12:57:45.401] [linux_dbg] [info] [      Linux Platform]: Bluetooth monitor started
+[2027-01-01 12:57:45.401] [linux_dbg] [info] [      Linux Platform]: Mouse monitor started
+[2027-01-01 12:57:45.630] [linux_dbg] [info] [         AudioRender]: Trying with PulseAudio first...
+
+RtApiPulse::DeviceIn
