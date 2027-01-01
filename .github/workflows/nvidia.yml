@@ -1,4 +1,4 @@
-name: Essai du pilote NVIDIA
+name: Essai des pilotes
 on: [workflow_dispatch]
 permissions: { contents: read }
 jobs:
@@ -18,3 +18,9 @@ jobs:
           sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak remote-ls flathub --all --columns=ref | grep -E "nvidia-(5[89]|6)[0-9]" | sort | tail -30
           flatpak remote-info flathub com.valvesoftware.Steam | head -14
+  manette:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker run --rm -v "$GITHUB_WORKSPACE:/src" debian:trixie bash /src/volt-os/essai/manette.sh

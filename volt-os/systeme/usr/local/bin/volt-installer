@@ -138,7 +138,11 @@ pilote_manette() {
   if [ -n "$(apt-cache show $paquet 2>/dev/null)" ]; then sudo apt-get install -y $paquet
   else
     echo "Debian 13 ne le fournit pas : je prends la version de ses auteurs, sur $source"
-    tmp=$(mktemp -d); git clone -q --depth 1 "$source" "$tmp/pilote"; (cd "$tmp/pilote" && sudo $pose); sudo rm -rf "$tmp"
+    # la dernière version numérotée : leurs programmes ont besoin de ce numéro, et le dossier doit appartenir à root
+    version=$(git ls-remote --tags --refs --sort=-v:refname "$source" 'v*' | sed 's|.*refs/tags/||' | grep -viE 'rc|beta|alpha|pre' | head -1)
+    echo "Version : ${version:-la plus récente}"
+    tmp=$(mktemp -d); sudo git -c advice.detachedHead=false clone -q --depth 1 ${version:+--branch "$version"} "$source" "$tmp/pilote"
+    (cd "$tmp/pilote" && sudo $pose); sudo rm -rf "$tmp"
   fi
   autoriser_pilotes
   echo; echo "Redémarre, puis associe la manette : tuto manette"
