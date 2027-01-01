@@ -1,0 +1,63 @@
+Unable to find image 'debian:trixie' locally
+trixie: Pulling from library/debian
+b0a8c25fcc4a: Pulling fs layer
+b0a8c25fcc4a: Verifying Checksum
+b0a8c25fcc4a: Download complete
+b0a8c25fcc4a: Pull complete
+Digest: sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+Status: Downloaded newer image for debian:trixie
+OK   PC calme : tout va bien
+OK   trop au repos, avec le coupable et un conseil : Oui, ton PC travaille trop au repos Surtout à cause de : Firefox.
+OK   chaud sans travailler
+OK   carte NVIDIA réveillée : à surveiller
+OK   mémoire pleine
+OK   effort tenu
+OK   surchauffe reconnue : Il chauffe trop quand il travaille
+OK   rien à signaler : silence
+OK   une minute à fond : silence
+OK   ça dure : une alerte ['Ton PC est à fond depuis 1 min 30']
+OK   pas de répétition
+OK   surchauffe signalée Ton PC chauffe : 97 °C
+OK   mémoire signalée
+OK   retour au calme
+OK   Isolated Web Co → Firefox
+OK   steamwebhelper → Steam
+OK   kworker/u16:3 → Noyau Linux et pilotes
+OK   ollama_llama_se → Jarvis (cerveau)
+OK   Xorg → Affichage (Xorg)
+OK   gimp-3.0 → gimp-3.0
+OK   vraies mesures : processeur 27 %, premier sante.py 26 %
+FIN 0
+OK      jugements et alertes
+Ne touche à rien pendant 12 secondes…
+
+Santé du PC, test au repos, 01/01/2027 19:42
+Microsoft Corporation Virtual Machine, AMD EPYC 9V74 80-Core Processor, 4 fils, Linux 7.0.0-1020-azure
+
+Ton PC va bien, avec un point à surveiller. À surveiller : activité du disque.
+
+   Processeur : 0,3 %  (normal : moins de 5 %)
+   Mémoire utilisée : 6 % (0,9 Go sur 16)  (normal : moins de 50 %)
+ ! Activité du disque : 5,2 Mo/s  (normal : moins de 2 Mo/s)
+   Température du disque : 50 °C  (normal : moins de 60 °C)
+   Place libre sur le disque : 90 Go  (normal : plus de 15 %)
+OK      test au repos dans le terminal
+Le PC travaille à fond pendant 12 secondes (Ctrl+C pour arrêter)…
+Le disque…
+
+Santé du PC, test en effort, 01/01/2027 19:42
+Microsoft Corporation Virtual Machine, AMD EPYC 9V74 80-Core Processor, 4 fils, Linux 7.0.0-1020-azure
+
+Il tient l'effort, avec un point à surveiller. À surveiller : disque : écriture, disque : lecture.
+
+   Puissance de calcul : 6349 Mo/s  (normal : premier test : ta référence)
+   Il ralentit en chauffant : 2 %  (normal : moins de 20 %)
+ ! Disque : écriture : 200 Mo/s  (normal : plus de 300)
+ ! Disque : lecture : 149 Mo/s  (normal : plus de 400)
+OK      test en effort dans le terminal
+OK      la fenêtre s'ouvre
+6035
+OK      la surveillance est partie avec elle
+       surveillance : 19.4531 Mo, 0.0 %
+OK      le journal se remplit
+FIN 0
