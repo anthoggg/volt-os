@@ -1,0 +1,10 @@
+name: Essai du pilote NVIDIA
+on: [workflow_dispatch]
+permissions: { contents: read }
+jobs:
+  essai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker run --rm -v "$GITHUB_WORKSPACE:/src" debian:trixie bash /src/volt-os/essai/nvidia.sh

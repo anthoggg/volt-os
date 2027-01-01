@@ -2,6 +2,11 @@
 # Installe un élément.  Usage : volt-installer {maj|nvidia|manette|steam|geforce|kali|kali-tout|kali-retirer|jarvis|jarvis-retirer|vpn|tor}
 quoi=${1:-}; pause=${2:-}
 FLATHUB=https://dl.flathub.org/repo/flathub.flatpakrepo
+PATH=$PATH:/usr/sbin:/sbin   # dkms et d'autres outils système y sont rangés
+# Empêche la mise en veille pendant l'installation
+if [ -z "${VOLT_EVEILLE:-}" ] && systemd-inhibit --what=idle:sleep true 2>/dev/null; then
+  export VOLT_EVEILLE=1; exec systemd-inhibit --what=idle:sleep --who="Volt OS" --why="Installation en cours" "$0" "$@"
+fi
 
 dire() { printf '\n\033[1;36m==> %s\033[0m\n' "$*"; }
 fin() {
@@ -154,7 +159,7 @@ pilote_nvidia() {
   echo "options nvidia-drm modeset=1" | sudo tee /etc/modprobe.d/volt-nvidia.conf >/dev/null
   for s in nvidia-suspend nvidia-resume nvidia-hibernate; do sudo systemctl enable "$s" 2>/dev/null || true; done
   sudo update-initramfs -u
-  dkms status | grep -i nvidia | grep -q installed || { echo "Le pilote ne s'est pas compilé pour ton noyau. Ne redémarre pas : lis les messages au-dessus."; exit 1; }
+  sudo dkms status | grep -i nvidia | grep -q installed || { echo "Le pilote ne s'est pas compilé pour ton noyau. Ne redémarre pas : lis les messages au-dessus."; exit 1; }
   autoriser_pilotes
   echo; echo "Redémarre, puis vérifie avec : nvidia-smi. Ensuite, tape : flatpak update"
 }
