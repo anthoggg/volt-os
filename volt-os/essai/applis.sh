@@ -23,7 +23,7 @@ chmod 777 /r; export DISPLAY=:9; Xvfb :9 -screen 0 1200x800x24 >/dev/null 2>&1 &
 ouvrir() { su lino -c "export DISPLAY=:9 XDG_CURRENT_DESKTOP=XFCE; dbus-run-session -- bash -c 'xfwm4 & sleep 1; exec $1'" >/tmp/j 2>&1 </dev/null & }
 titre() { xwininfo -root -tree | grep -o 'COPIE-[0-9]*' | head -1; }
 ouvrir "mon-appli essai"; for i in $(seq 40); do sleep 1; [ -n "$(titre)" ] && break; done; echo "fenêtre : $(titre)"; import -window root /r/appli.png
-ok "sans Internet, la copie s'ouvre" '[ "$(titre)" = COPIE-1 ]'; sleep 3; pkill -u lino firefox; sleep 4; pkill -9 -u lino
+ok "sans Internet, la copie s'ouvre" '[ "$(titre)" = COPIE-1 ]'; sleep 12; pkill -u lino firefox; sleep 6; pkill -9 -u lino
 ouvrir "mon-appli essai --sans-internet"; for i in $(seq 40); do sleep 1; [ -n "$(titre)" ] && break; done; echo "fenêtre : $(titre)"
 ok "ce qui a été fait est gardé" '[ "$(titre)" = COPIE-2 ]'; pkill -9 -u lino
 # double-clic sur un .deb
