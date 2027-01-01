@@ -52,6 +52,7 @@ export class Libre {
     document.addEventListener("wheel", e => { if (!this.actif || e.target != this.vue?.toile || this.fige || !this.M) return; const t = this.M.viser(...this.vl.rayon(e)); if (t?.e?.t == "potentiometre") { t.e.r = Math.max(0, Math.min(1, (t.e.r ?? .5) - Math.sign(e.deltaY) * .02)); e.preventDefault(); e.stopPropagation() } }, { capture: true, passive: false })
   }
   _bas(ev) {
+    const foc = document.activeElement; if (/INPUT|SELECT|TEXTAREA/.test(foc?.tagName)) foc.blur()   // ce qui vient d'être tapé à droite est gardé
     if (ev.button != 0) return; const M = this.M, r = this.vl.rayon(ev), stop = () => { ev.stopImmediatePropagation(); this.vue.toile.setPointerCapture(ev.pointerId) }; fermer()
     if (!this.fige) { const t = M.viser(...r), e = t?.e; if (this.a.mod == 5) { this.sel.clear(); if (e && !e.c.sol) this.sel.add(e.d.id); this.majInsp() } if (!e) return; if (e.t == "ecran") { const G = this.vl.els.get(e.d.id), c = this.vl._rc; this.vl.rayon(ev); const i = c.intersectObject(G.n.ecran.children[0])[0]; if (i?.uv && this.a.ecran.toucher(i.uv.x, 1 - i.uv.y, true)) { this.tenu = "ecran"; stop() } return } if (e.c.appui) { e.app = true; this.tenu = e; stop(); this.a.son.choc?.(900, .15, .02) } else if (e.c.clic) { e.c.clic(e); this.tenu = 1; stop(); this.a.son.choc?.(900, .15, .02) } return }
     if (this.vl.gizmo?.axis) return

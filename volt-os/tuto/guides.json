@@ -304,7 +304,7 @@
     "liste": [
      "Ouvre <b>Atelier</b> dans le menu. Rien à installer : la machine, l'automate et le logiciel sont dedans.",
      "À droite, la machine en 3D. Tourne autour avec la souris. Les boutons du pupitre marchent, dans la 3D et en dessous.",
-     "Au centre, ton programme. Choisis un élément dans la barre, puis clique dans une case. Les entrées et sorties ont déjà leurs noms.",
+     "Au centre, ton programme. Choisis un élément dans la barre, puis clique dans une case. Les entrées et sorties ont déjà leurs noms. Tu peux aussi écrire le repère : <code>S1</code>, <code>1Y1</code>, <code>KM1</code>.",
      "<b>Démarrer</b> met l'automate en RUN. Le courant s'affiche en vert dans le schéma.",
      "Suis les 10 exercices. Un indice n'apparaît que si tu le demandes."
     ]
