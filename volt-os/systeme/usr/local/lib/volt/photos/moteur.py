@@ -353,6 +353,8 @@ class Moteur:
                 continue
             if partagee and (r == "classement" or r == "refus" or r == "attendre" and essais >= 2):  # ne bloque pas le reste
                 illisibles.add(a_faire[0])
+                totaux.pop(a_faire[0], None)
+                self.total = sum(totaux.values())
                 r, i = "fini", [] if a_faire[0] == "liste" else set()
             if r == "classement":
                 r = "attendre"
