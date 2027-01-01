@@ -1,0 +1,31 @@
+yes: standard output: Broken pipe
+* daemon not running; starting now at tcp:5037
+* daemon started successfully
+pret sdk_gphone64_x86_64 libre : 5280309248
+('fini', {'photos': 72, 'total': 72, 'nouvelles': 84, 'manque': 0})
+['856693', '1531569600', '/sdcard/Pictures/iCloud-2018/IMG_0000.HEIC']
+['868323', '1531569600', '/sdcard/Pictures/iCloud-2018/IMG_0000_HEVC.MOV']
+['7000', '1531569600', '/sdcard/Pictures/iCloud-2018/IMG_0004.JPG']
+['504174', '1531569600', '/sdcard/Pictures/iCloud-2018/IMG_0008.MOV']
+['802660', '1531569600', '/sdcard/Pictures/iCloud-2018/IMG_0012.HEIC']
+['779158', '1531569600', '/sdcard/Pictures/iCloud-2018/IMG_0012_HEVC.MOV']
+['7000', '1531569600', '/sdcard/Pictures/iCloud-2018/IMG_0016.JPG']
+['662326', '1531569600', '/sdcard/Pictures/iCloud-2018/IMG_0020.MOV']
+['840121', '1531569600', '/sdcard/Pictures/iCloud-2018/IMG_0024.HEIC']
+['661710', '1531569600', '/sdcard/Pictures/iCloud-2018/IMG_0024_HEVC.MOV']
+['7000', '1531569600', '/sdcard/Pictures/iCloud-2018/IMG_0028.JPG']
+['873539', '1531569600', '/sdcard/Pictures/iCloud-2018/IMG_0032.MOV']
+OK     vrai Android : tout copié 
+OK     vrai Android : contenu identique 
+OK     vrai Android : dates gardées 
+Row: 0 _display_name=IMG_0000.HEIC, relative_path=Pictures/iCloud-2018/, datetaken=NULL, date_modified=1531569600
+Row: 1 _display_name=IMG_0004.JPG, relative_path=Pictures/iCloud-2018/, datetaken=NULL, date_modified=1531569600
+Row: 2 _display_name=IMG_0012.HEIC, relative_path=Pictures/iCloud-2018/, datetaken=NULL, date_modified=1531569600
+Row: 3 _display_name=IMG_0016.JPG, relative_path=Pictures/iCloud-2018/, datetaken=NULL, date_modified=1531569600
+Row: 4 _display_name=IMG_0024.HEIC, relative_path=Pictures/iCloud-2018/, datetaken=NULL, date_modified=1531569600
+Row: 5 _display_name=IMG_0028.JPG, relative_path=Pictures/iCloud-2018/, datetaken=NULL, date_modified=1531569600
+Row: 6 _display_name=IMG_0036.HEIC, relative_path=Pictures/iCloud-2018/, datetaken=NULL, date_modified=1531569600
+Row: 7 _display_name=IMG_0040.JPG, relative_path=Pictures/iCloud-2018/, datetaken=NULL, date_modified=1531569600
+OK     vrai Android : visibles dans la galerie 
+OK     vrai Android : galerie à la bonne année 
+OK     vrai Android : plus tard, seulement les nouvelles 
