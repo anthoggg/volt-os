@@ -5,3 +5,4 @@ text/plain=org.xfce.mousepad.desktop;
 inode/directory=thunar.desktop;
 text/html=firefox-esr.desktop;firefox.desktop;
 application/xhtml+xml=firefox-esr.desktop;firefox.desktop;
+application/vnd.debian.binary-package=volt-deb.desktop;

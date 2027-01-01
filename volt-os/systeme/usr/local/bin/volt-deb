@@ -1,0 +1,26 @@
+#!/bin/bash
+# Installe un fichier .deb téléchargé (double-clic dans le gestionnaire de fichiers).  volt-deb fichier.deb
+f=$(readlink -f "${1:-}" 2>/dev/null)
+champ() { dpkg-deb -f "$f" "$1" 2>/dev/null; }
+if [ "${2:-}" = --installer ]; then
+  trap 'read -rp "Entrée pour fermer."' EXIT
+  # apt lit le fichier sous un autre nom d'utilisateur : une copie lisible évite l'avertissement « unsandboxed »
+  t=$(mktemp -d) && chmod 755 "$t" && install -m 644 "$f" "$t/" || exit 1
+  echo "Installation de $(champ Package)."; sudo apt-get update -q
+  if sudo apt-get install -y "$t/${f##*/}"; then echo; echo "C'est installé. Cherche l'application dans le menu."; ok=0
+  else echo; echo "Ça n'a pas marché. Lis le message au-dessus."; ok=1; fi
+  rm -rf "$t"; exit $ok
+fi
+nom=$(champ Package)
+[ -n "$nom" ] || { zenity --error --title="Installer" --text="Ce fichier n'est pas une application Debian (.deb)." 2>/dev/null; exit 1; }
+archi=$(champ Architecture)
+case $archi in all|"$(dpkg --print-architecture)") ;; *) zenity --error --title="Installer" --text="Cette version est faite pour un autre type de PC ($archi). Prends la version amd64 (64 bits)." 2>/dev/null; exit 1 ;; esac
+deja=$(dpkg-query -W -f='${db:Status-Abbrev}${Version}' "$nom" 2>/dev/null | sed -n 's/^ii *//p')
+texte="$nom, version $(champ Version)
+$(champ Description | head -1)
+${deja:+
+Déjà installée en version $deja.
+}
+Installe seulement un fichier qui vient du site officiel : il aura tous les droits sur le PC."
+zenity --question --no-markup --title="Installer cette application ?" --width=460 --ok-label="Installer" --cancel-label="Annuler" --text="$texte" 2>/dev/null || exit 0
+exec xfce4-terminal --title="Installation de $nom" -x volt-deb "$f" --installer
