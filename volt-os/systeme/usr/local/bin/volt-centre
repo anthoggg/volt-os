@@ -14,6 +14,7 @@ while true; do
     kali      "Installer les outils Kali"  "Ensemble courant, prévois 25 Go libres" \
     kali-tout "Installer TOUS les outils Kali" "Très long, prévois 60 Go libres" \
     jarvis    "Installer Jarvis"          "Assistant vocal sur ton PC, prévois 12 Go libres" \
+    photos    "Photos iCloud vers Android" "Par câble, sans passer par Google Photos" \
     vpn       "Installer Proton VPN"       "Offre gratuite, compte nécessaire" \
     tor       "Installer le navigateur Tor" "Navigation plus anonyme, mais lente" \
     bilan     "Vérifier ma sécurité"       "Pare-feu, mises à jour, chiffrement" \
@@ -22,6 +23,7 @@ while true; do
     "") ;;
     bilan) xfce4-terminal --title="Bilan de sécurité" -x bash -c 'bilan; read -rp "Entrée pour fermer."' ;;
     packs) volt-packs ;;
+    photos) xfce4-terminal --title="Photos iCloud" -x volt-photos --pause ;;
     projet) xfce4-terminal --title="Modifications" -x bash -c 'volt-maj; read -rp "Entrée pour fermer."' ;;
     *) xfce4-terminal --title="Centre @NOM@" -x volt-installer "$choix" --pause ;;
   esac
