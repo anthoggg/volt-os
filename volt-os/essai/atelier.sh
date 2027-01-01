@@ -3,7 +3,7 @@
 # Les programmes d'essai recopient un bouton sur une sortie : ce n'est la solution d'aucun exercice.
 export DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8; V=$(cd "$(dirname "$0")/.." && pwd); s=$V/systeme; e=0
 ok() { if eval "$2"; then echo "OK      $1"; else echo "RATÉ    $1"; e=1; fi; }
-apt-get update -q >/dev/null; apt-get install -yq sudo wget zenity xvfb xfwm4 dbus-x11 imagemagick procps x11-utils xdotool iproute2 openssl ca-certificates fonts-noto-core firefox-esr firefox-esr-l10n-fr libgl1-mesa-dri libnotify-bin >/tmp/apt 2>&1 || tail -3 /tmp/apt
+apt-get update -q >/dev/null; apt-get install -yq python3 sudo wget zenity xvfb xfwm4 dbus-x11 imagemagick procps x11-utils xdotool iproute2 openssl ca-certificates fonts-noto-core firefox-esr firefox-esr-l10n-fr libgl1-mesa-dri libnotify-bin >/tmp/apt 2>&1 || tail -3 /tmp/apt
 useradd -m -s /bin/bash lino; chown lino:lino /home/lino; echo "lino ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/x; chmod 440 /etc/sudoers.d/x
 cp -r $s/usr/local/. /usr/local/; cp -r $s/usr/share/volt /usr/share/ 2>/dev/null; cp $s/usr/share/applications/volt-atelier.desktop /usr/share/applications/; mkdir -p /etc/firefox; cp -r $s/etc/firefox/. /etc/firefox/; chmod -R a+rX /usr/local /etc/firefox; chmod 777 /r
 mkdir -p /run/user/1000 && chown lino:lino /run/user/1000 && chmod 700 /run/user/1000
