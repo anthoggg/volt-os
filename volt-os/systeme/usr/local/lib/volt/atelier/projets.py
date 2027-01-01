@@ -11,7 +11,7 @@ def projet(dossier, nom, langage):
         f = os.path.join(d, f); os.makedirs(os.path.dirname(f), exist_ok=True)
         open(f, "w", encoding="utf-8").write(t if isinstance(t, str) else json.dumps(t, indent=2, ensure_ascii=False) + "\n")
     ecrire("project.json", {"meta": {"name": nom, "type": "plc-project"}, "data": {"pous": [], "dataTypes": [], "libraries": [], "configuration": {"resource": {
-        "tasks": [{"name": "task0", "triggering": "Cyclic", "interval": "20ms", "priority": 1}], "instances": [{"name": "instance0", "program": "main", "task": "task0"}], "globalVariables": []}}}})
+        "tasks": [{"name": "task0", "triggering": "Cyclic", "interval": "T#20ms", "priority": 1}], "instances": [{"name": "instance0", "program": "main", "task": "task0"}], "globalVariables": []}}}})
     ecrire("devices/configuration.json", {"deviceBoard": "OpenPLC Runtime v4", "communicationPort": "", "runtimeIpAddress": "127.0.0.1", "vendorScreenData": {}, "vendorScreenDataByBoard": {},
         "persistentStorage": {"enabled": False, "path": "", "flushSeconds": 5}, "persistentStorageByBoard": {}, "selectedPlatformOptions": {}, "vppPackagePinsByBoard": {},
         "targetDevice": {"orchestratorId": "", "deviceId": "", "deviceName": ""}})

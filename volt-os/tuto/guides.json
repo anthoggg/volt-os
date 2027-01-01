@@ -223,6 +223,107 @@
   ]
  },
  {
+  "id": "atelier",
+  "titre": "Atelier : automates, 3D et Arduino",
+  "blocs": [
+   {
+    "t": "Commencer avec la machine virtuelle",
+    "liste": [
+     "Ouvre <b>Centre @NOM@</b> → « Installer l'Atelier ». Prévois 9 Go libres.",
+     "Ouvre <b>Atelier</b> dans le menu : un vérin, des capteurs, un pupitre. Rien ne bouge tant que tu n'as pas écrit le programme.",
+     "Clique sur <b>OpenPLC</b>, puis double-clique sur <b>Poste-Ladder</b> ou <b>Poste-ST</b>. Le câblage est déjà fait, le programme est vide.",
+     "Suis l'onglet <b>Démarrer</b>, puis les 6 exercices. Un indice n'apparaît que si tu le demandes.",
+     "« Garder l'énoncé à l'écran » le laisse au-dessus d'OpenPLC pendant que tu programmes."
+    ]
+   },
+   {
+    "t": "Les 6 exercices",
+    "table": [
+     [
+      "Exercice",
+      "Ce que tu apprends"
+     ],
+     [
+      "1. Aller-retour",
+      "Mémoire, fin de course, front montant"
+     ],
+     [
+      "2. Pas de pièce, pas de cycle",
+      "Conditions de départ, voyant"
+     ],
+     [
+      "3. Marche automatique",
+      "Enchaîner les cycles, arrêt en fin de cycle"
+     ],
+     [
+      "4. Arrêt d'urgence",
+      "Défaut mémorisé, réarmement"
+     ],
+     [
+      "5. Capteur en panne",
+      "Temporisation de surveillance, clignotement"
+     ],
+     [
+      "6. Trier les pièces",
+      "Retard et impulsion"
+     ]
+    ]
+   },
+   {
+    "t": "Bon à savoir",
+    "liste": [
+     "L'automate ne tourne que pendant que l'Atelier est ouvert. Ton programme est gardé.",
+     "OpenPLC ne propose pas encore le GRAFCET dans cette version : tu peux l'écrire en Ladder ou en ST avec une mémoire par étape.",
+     "Le poste parle à l'automate en Modbus TCP, comme un îlot d'entrées-sorties déporté. Il n'est visible que depuis ton PC.",
+     "Sur une vraie machine, l'arrêt d'urgence passe toujours par un relais de sécurité câblé, jamais par le programme seul."
+    ]
+   },
+   {
+    "t": "Passer à une vraie petite machine",
+    "liste": [
+     "<b>Dessine</b> les pièces avec FreeCAD, puis imprime-les avec Bambu Studio.",
+     "<b>Dessine le schéma</b> électrique avec QElectroTech.",
+     "<b>Commande</b> avec une petite carte du genre Arduino ou ESP32, à programmer avec Arduino IDE ou avec OpenPLC si ta carte est dans sa liste (Device → Configuration → Device).",
+     "Remplace le vérin par un petit servomoteur et les capteurs par des fins de course, en 5 V seulement.",
+     "Tous ces logiciels sont dans <b>Centre</b> → « Choisir des applications »."
+    ]
+   },
+   {
+    "t": "Sauvegarde et Jarvis",
+    "table": [
+     [
+      "Ce que tu veux",
+      "Comment faire"
+     ],
+     [
+      "Sauvegarder tes projets",
+      "Tout seul chaque jour, dans le dossier Sauvegardes. À la main : <code>volt-sauvegarde</code>"
+     ],
+     [
+      "Une copie sur clé USB",
+      "Donne à la clé le nom <b>SAUVEGARDE</b> et laisse-la branchée"
+     ],
+     [
+      "Ajouter un dossier",
+      "Écris son nom dans <code>~/.config/volt/sauvegarde.txt</code>"
+     ],
+     [
+      "Lancer un cycle à la voix",
+      "« Jarvis, lance un cycle » (l'Atelier doit être ouvert)"
+     ],
+     [
+      "Suivre la production",
+      "« Combien de pièces ? »"
+     ],
+     [
+      "Suivre l'imprimante 3D",
+      "Centre → « Relier l'imprimante 3D », puis « Où en est l'impression ? »"
+     ]
+    ]
+   }
+  ]
+ },
+ {
   "id": "securite",
   "titre": "Sécurité, VPN, Tor",
   "blocs": [

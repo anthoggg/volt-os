@@ -28,7 +28,7 @@ PROGRAM main
 END_PROGRAM
 P
 C="volt-openplc --no-sandbox --cli"; A="--host 127.0.0.1 --credentials essai:Essai-1234"
-moi "$C compile Projets/Automates/Poste-Ladder --no-json" > /tmp/c 2>&1; ok "projet vide accepté par l'éditeur" "[ $? = 0 ] || tail -5 /tmp/c"
+moi "$C compile Projets/Automates/Poste-Ladder --no-json" > /tmp/c 2>&1; r=$?; [ $r = 0 ] || tail -5 /tmp/c; ok "projet vide accepté par l'éditeur" "[ $r = 0 ]"
 moi "$C upload Projets/Automates/Poste-ST $A --create-user --yes --no-json" > /tmp/u 2>&1; r=$?; grep -vE 'dbus|ERROR:' /tmp/u | tail -25; ok "programme envoyé" "[ $r = 0 ]"
 etat() { python3 - "$1" <<'P'
 import socket,sys
