@@ -68,7 +68,7 @@ assistant_jarvis() {
   fi
   dire "2/5 : reconnaissance et synthèse de la voix"
   [ -x $J/python/bin/pip ] || sudo python3 -m venv --system-site-packages $J/python
-  sudo $J/python/bin/pip install -q --no-cache-dir --only-binary :all: -r $code/paquets-python.txt
+  sudo $J/python/bin/pip install -q --no-warn-conflicts --no-cache-dir --only-binary :all: -r $code/paquets-python.txt
   sudo $J/python/bin/pip install -q --no-cache-dir --no-deps openwakeword==0.6.0
   hf=https://huggingface.co; r=resolve/536b0662742c02347bc0e980a01041f333bce120; w=$hf/Systran/faster-whisper-small/$r
   v=$hf/rhasspy/piper-voices/resolve/8d2c956a41f53fda9e69322732b123196795ab29/fr/fr_FR/tom/medium/fr_FR-tom-medium.onnx
