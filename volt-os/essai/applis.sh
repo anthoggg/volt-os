@@ -2,7 +2,7 @@
 # Debian 13 neuf : un paquet fait avec outils/applis-web.sh s'installe, apparaît dans le menu Xfce et s'ouvre dans Firefox.
 export DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8; V=$(cd "$(dirname "$0")/.." && pwd); s=$V/systeme; e=0
 ok() { if eval "$2"; then echo "OK      $1"; else echo "RATÉ    $1"; e=1; fi; }
-apt-get update -q >/dev/null; apt-get install -yq firefox-esr garcon libgarcon-1-dev gcc pkg-config libglib2.0-bin desktop-file-utils zenity xfce4-terminal sudo xvfb xfwm4 dbus-x11 imagemagick procps x11-utils xdotool >/dev/null 2>&1
+apt-get update -q >/dev/null; apt-get install -yq firefox-esr libgarcon-common libgarcon-1-dev xfce4-panel curl gcc pkg-config libglib2.0-bin desktop-file-utils zenity xfce4-terminal sudo xvfb xfwm4 dbus-x11 imagemagick procps x11-utils xdotool >/tmp/apt 2>&1 || tail -3 /tmp/apt
 useradd -m lino; mkdir -p /tmp/a/pages/essai /tmp/a/icones; cd /tmp/a
 printf 'essai\tÉssai d’appli\tUne page\thttps://introuvable.invalid/x\n' > l.tsv
 cat > pages/essai/index.html <<'H'
