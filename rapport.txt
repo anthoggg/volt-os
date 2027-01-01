@@ -1,0 +1,49 @@
+Unable to find image 'debian:trixie' locally
+trixie: Pulling from library/debian
+b0a8c25fcc4a: Pulling fs layer
+b0a8c25fcc4a: Verifying Checksum
+b0a8c25fcc4a: Download complete
+b0a8c25fcc4a: Pull complete
+Digest: sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+Status: Downloaded newer image for debian:trixie
+--- volt-packs LMMS
+Traitement des actions différées (« triggers ») pour hicolor-icon-theme (0.18-2) ...
+Traitement des actions différées (« triggers ») pour libc-bin (2.41-12+deb13u6) ...
+
+LMMS : les instruments sont prêts (lecteur Sf2 Player).
+
+Tout est installé.
+place prise 323 Mo
+fluid-soundfont-gm	3.1-5.3
+lmms	1.2.2+dfsg1-6+b4
+OK      volt-packs annonce que tout est installé
+OK      LMMS installé, avec sa banque de sons
+OK      réglage de départ, au nom de l'utilisateur
+OK      relancé, il n'écrase pas un réglage existant
+--- Les autres applications s'installent comme avant
+
+Pas installé : Inconnue (inconnue : volt-packs --liste)
+OK      mbpoll installé, l'inconnue signalée
+--- Du son, comme sur le PC (PipeWire, sortie factice)
+morceau de démonstration : /usr/share/lmms/projects/demos/Alf42red-Mauiwowi.mmpz
+Done
+
+durée 99 s, niveau max 22413 SON
+OK      un morceau exporté en WAV contient bien du son
+--- Jarvis
+ouvre LMMS ('ouvrir', 'LMMS')
+ouvre FL Studio ('ouvrir', 'FL Studio')
+lance le logiciel de musique ('ouvrir', 'le logiciel de musique')
+fenêtres : Sans titre - LMMS 1.2.2|
+JARVIS LMMS [('gtk-launch', 'lmms.desktop')]
+JARVIS FL Studio [('gtk-launch', 'lmms.desktop')]
+JARVIS le logiciel de musique [('gtk-launch', 'lmms.desktop')]
+JARVIS un logiciel de musique [('gtk-launch', 'lmms.desktop')]
+C'est ouvert.
+OK      LMMS s'ouvre directement, sans la fenêtre de réglage audio
+		application.name = "lmms"
+		module-stream-restore.id = "sink-input-by-application-name:lmms"
+OK      « ouvre FL Studio » lance LMMS
+OK      les 4 façons de le demander trouvent LMMS
+OK      LMMS a gardé la banque de sons
+FIN 0
