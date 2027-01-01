@@ -137,6 +137,7 @@ class Bouche:
     def __init__(self):
         self.voix, self.file, self.lecteur, self.numero = None, queue.Queue(), None, 0
         self.occupe = threading.Event()
+        self.niveau = None         # appelé 20 fois par seconde avec la force de la voix, pour l'animation
 
     def charger(self):
         from piper import PiperVoice
@@ -174,11 +175,21 @@ class Bouche:
                     if n == self.numero:
                         self.lecteur = subprocess.Popen(["pacat", "--raw", f"--rate={hz}", "--channels=1", "--format=s16le", "--latency-msec=80", "--client-name=Jarvis"],
                                                         stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
+                        if self.niveau:
+                            threading.Thread(target=self._suivre, args=(self.lecteur, hz, son), daemon=True).start()
                         self.lecteur.communicate(son)
             except (OSError, ValueError, IndexError, BrokenPipeError):
                 pass
             if self.file.empty():
                 self.occupe.clear()
+
+    def _suivre(self, lecteur, hz, son):
+        a, pas, t = np.frombuffer(son, np.int16).astype(np.float32) / 32768, hz // 20, time.monotonic() + .12
+        for i in range(0, len(a) - pas, pas):
+            time.sleep(max(0, t + i / hz - time.monotonic()))
+            if lecteur.poll() is not None:
+                break
+            self.niveau(min(1.0, float(np.sqrt(np.mean(a[i:i + pas] ** 2))) * 5))
 
 
 def propre(t):

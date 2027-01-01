@@ -2,7 +2,7 @@
 import json, os, pwd
 
 FICHIER = os.path.join(os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")), "jarvis", "reglages.json")
-DEFAUT = {"voix": True, "appel": False, "internet": True, "ville": "", "prenom": "", "modele": ""}
+DEFAUT = {"voix": True, "appel": False, "internet": True, "ville": "", "prenom": "", "modele": "", "grand": True, "souvenirs": None, "equipe": ""}
 
 
 def tout():

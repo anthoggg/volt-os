@@ -1,7 +1,7 @@
 """Le cerveau de Jarvis : un modèle de langage qui tourne sur le PC, avec Ollama."""
 import datetime, json, os, re, subprocess, time, urllib.parse, urllib.request
 
-import actions, reglages
+import actions, memoire, reglages
 
 RACINE = "/opt/volt-jarvis"
 PORT = 11436  # un port à part, pour ne pas gêner un Ollama déjà installé. Il n'écoute que ce PC.
@@ -33,6 +33,7 @@ class Cerveau:
         self.memoire = []      # les derniers échanges, oubliés à la fermeture
         self.attente = None    # action qui attend un oui
         self.arret = False
+        self.action = ""       # la dernière action reconnue, pour ranger le souvenir au bon endroit
 
     # --- Ollama ne tourne que pendant que Jarvis est ouvert
     def demarrer(self):
@@ -73,6 +74,7 @@ class Cerveau:
                 "Tu es courtois, efficace, avec une pointe d'humour, et tu vouvoies. "
                 + ("Pour agir sur le PC, appelle l'outil agir. Ne dis jamais avoir agi sans l'avoir appelé. Pour discuter, réponds sans outil. " if outils else
                    "Ne prétends pas agir sur le PC. ")
+                + (f"Ce qu'il t'a demandé de retenir sur lui : {' ; '.join(f['v'] for f in memoire.faits()[-15:])}. " if memoire.faits() else "")
                 + "Si tu n'es pas sûr d'un fait, dis-le au lieu d'inventer. Tu ne connais pas l'actualité récente. "
                 f"Nous sommes le {actions.JOURS[m.weekday()]} {m.day} {actions.MOIS[m.month - 1]} {m.year}.")
 
@@ -136,6 +138,7 @@ class Cerveau:
                 yield "texte", "Très bien, je ne fais rien."
                 return
         connu = actions.comprendre(texte)
+        self.action = connu[0] if connu else ""
         if connu:
             direct = connu[0] == "veille"  # demandé mot pour mot : pas besoin de confirmer
             yield "texte", connu[1] if connu[0] == "dire" else actions.executer(*connu) if direct else self._agir(*connu, prevenir)
@@ -163,7 +166,12 @@ class Cerveau:
             return
         for a in actes[:2]:
             arg = a.get("function", {}).get("arguments") or {}
-            r = self._agir(str(arg.get("action", "")), arg.get("valeur", ""), prevenir)
+            nom, valeur = str(arg.get("action", "")), arg.get("valeur", "")
+            self.action = nom
+            if nom in actions.A_CONFIRMER_SI_DEVINE:
+                self.attente, r = (nom, valeur), actions.A_CONFIRMER_SI_DEVINE[nom]
+            else:
+                r = self._agir(nom, valeur, prevenir)
             dit += (" " if dit else "") + r
             yield "texte", (" " if dit != r else "") + r
         if not dit.strip():
