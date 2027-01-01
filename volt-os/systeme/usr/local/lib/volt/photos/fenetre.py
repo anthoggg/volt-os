@@ -256,6 +256,8 @@ class Photos(Gtk.Application):
             self.detail.set_text((f"Terminé : {nombre(i['nouvelles'])} fichiers copiés et vérifiés. " if i["nouvelles"] else "Terminé : rien de nouveau. ") + "Dans la galerie du téléphone, cherche les albums « iCloud-année ».\n\n"
                                  "Sur le téléphone, tu peux maintenant désactiver « Débogage USB »."
                                  + (f"\n\niCloud en annonce {nombre(i['total'])} : il compte parfois des doublons, que je copie une seule fois." if i["total"] > i["photos"] and not i["manque"] else "")
+                                 + ("\n\nLa photothèque partagée n'a pas pu être lue : Apple ne la donne pas pour l'instant. Relance l'outil un autre jour pour la prendre." if i["partagee"] else "")
+                                 + ("\n\nApple n'avait pas fini de ranger les photos : relance l'outil dans quelques jours, il ne prendra que celles qui manquent." if i["classement"] else "")
                                  + (f"\n\n{i['manque']} photos n'ont pas pu être prises : iCloud ne les donne pas. Elles sont dans le menu, « Voir le journal »." if i["manque"] else ""))
             self._passer("fini")
             self.compte.set_text(f"✓  {nombre(i['photos'])} photos et vidéos")

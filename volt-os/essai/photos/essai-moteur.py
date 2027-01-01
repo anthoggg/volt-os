@@ -81,6 +81,9 @@ if __name__ == "__main__" and not VRAI:
     r = e.go(); bon("fichier disparu du téléphone : repris", r[0] == "fini" and len(e.sur_tel()) == 24 and len(e.pris()) == 25, (r, len(e.sur_tel()), len(e.pris())))
     e = Essai(); r = e.go(live=True); bon("avec les vidéos des Live Photos", r[0] == "fini" and r[1]["photos"] == 24 and len(e.sur_tel()) == 28 and contenus(e), (r, len(e.sur_tel())))
     e = Essai(partagees=12); r = e.go(); bon("photothèque partagée aussi", r[0] == "fini" and r[1]["photos"] == 36 == r[1]["total"] == len(e.sur_tel()) and contenus(e), (r, len(e.sur_tel())))
+    e = Essai(partagees=6, classement="Shared"); r = e.go(); bon("photothèque partagée en cours de classement : lue quand même", r[0] == "fini" and len(e.sur_tel()) == 30 and not r[1]["classement"], r)
+    e = Essai(partagees=6, illisible=1); r = e.go(); bon("photothèque partagée illisible : ne bloque pas", r[0] == "fini" and len(e.sur_tel()) == 24 and r[1]["partagee"], r)
+    e = Essai(classement="Primary"); r = e.go(); bon("photothèque en cours de classement : lue quand même", r[0] == "fini" and len(e.sur_tel()) == 24 and r[1]["classement"], r)
     e = Essai(); r = e.go(); os.truncate(moteur.TRANSIT + "/" + next(iter(e.m.copies)), 0); m2 = moteur.Moteur(lambda *_, **__: None); f = next(iter(m2.copies)); bon("arrêt brutal réparé", os.stat(moteur.TRANSIT + "/" + f).st_size == m2.copies[f][0])
     print("\nTout est bon." if not echecs else f"\n{echecs} échec(s)."); os._exit(bool(echecs))
 

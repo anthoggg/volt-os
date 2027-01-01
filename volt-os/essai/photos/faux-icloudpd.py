@@ -54,7 +54,8 @@ class Session:
         if url.endswith("/zones/list"): return Reponse({"zones": [{"zoneID": {"zoneName": z}} for z in (["PrimarySync"] + ["SharedSync-ABC"] * bool(reglage("partagees")) if "/private/" in url else [])]})
         z = q["batch"][0]["zoneID"] if "batch" in q else q["zoneID"]; debut, n = (1000, reglage("partagees")) if z["zoneName"].startswith("Shared") else (0, reglage("nombre", 24))
         if "batch" in q: return Reponse({"batch": [{"records": [{"fields": {"itemCount": {"value": n}}}]}]})
-        if q["query"]["recordType"] == "CheckIndexingState": return Reponse({"records": [{"fields": {"state": {"value": "FINISHED"}}}]})
+        if q["query"]["recordType"] == "CheckIndexingState": return Reponse({"records": [{"recordType": "CheckIndexingState", "fields": {"state": {"value": "RUNNING" if os.path.exists(f"{D}/classement") and (open(f"{D}/classement").read() in z["zoneName"]) else "FINISHED"}}}]})
+        if os.path.exists(f"{D}/illisible") and "Shared" in z["zoneName"]: raise base.PyiCloudAPIResponseException("essai", "ACCESS_DENIED")
         d = next(f["fieldValue"]["value"] for f in q["query"]["filterBy"] if f["fieldName"] == "startRank")
         return Reponse({"records": [r for i in range(d, min(d + q["resultsLimit"] // 2, n)) for r in fiche(debut + i)]})
     def get(s, url, headers=None, **_):
@@ -81,7 +82,7 @@ class Service:
             etat = "code"; open(s.f, "w").write(etat)
         s.requires_2fa = etat != "ok"
         if reglage("web"): raise PyiCloudFailedLoginException("Web access to iCloud data is disabled: enable 'Access iCloud Data on the Web' on your Apple device")
-        s.photos = PhotosService("https://faux", s.session, {})
+        s.photos = PhotosService("https://faux", s.session, {}, ignore_indexing_state=k.get("ignore_indexing_state", False), check_indexing_state=False)  # comme le vrai
     def get_trusted_phone_numbers(s): return [Telephone(1, "(•••) •••-••12"), Telephone(2, "•• •• •• •• 56")]
     def get_security_key_challenge(s): return None
     def trigger_push_notification(s): return True
@@ -93,6 +94,7 @@ class Service:
     def validate_2fa_code_sms(s, i, c): return s._v(c)
 
 auth.PyiCloudService = Service
+import pyicloud_ipd.services.photos as ph; ph.INDEXING_STATE_RETRY_DELAY_SECONDS = 0
 if "--version" not in sys.argv: open(f"{D}/lancements", "a").write(" ".join(sys.argv[1:]) + "\n")
 from icloudpd.cli import cli
 sys.exit(cli())

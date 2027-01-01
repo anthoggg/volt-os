@@ -320,7 +320,7 @@ class Moteur:
 
     def _enchainer(self):
         """Une passe par photothèque (la tienne, puis les partagées), reprise tant qu'il manque quelque chose."""
-        essais, totaux = 0, {}
+        essais, totaux, ignorer, illisibles = 0, {}, set(), set()
         a_faire, connues, erreurs, passes = ["PrimarySync"], None, {}, 1
         while not self.arret:
             if not a_faire:
@@ -336,7 +336,7 @@ class Moteur:
                     self._dormir(ATTENTES[0])
                     passes, a_faire = passes + 1, list(connues)
                     continue
-                return "fini", dict(photos=self.photos(), total=self.total, nouvelles=len(self.cette_fois), manque=max(perdus, sum(map(len, erreurs.values()))))
+                return "fini", dict(photos=self.photos(), total=self.total, nouvelles=len(self.cette_fois), manque=max(perdus, sum(map(len, erreurs.values()))), partagee=bool(illisibles), classement="PrimarySync" in ignorer)
             if shutil.disk_usage(TRANSIT).free < RESERVE and not self._a_copier(tous=True):
                 return "erreur", dict(texte=f"Le PC n'a presque plus de place : libère au moins {RESERVE / GO:.0f} Go, puis réessaie.")
             if a_faire[0] == "liste":
@@ -345,7 +345,17 @@ class Moteur:
                 def compter(t):
                     totaux[a_faire[0]] = t
                     self.total = sum(totaux.values())
-                r, i = self._passe(["--library", a_faire[0]], compter)
+                r, i = self._passe(["--library", a_faire[0]] + ["--ignore-indexing-state"] * (a_faire[0] in ignorer), compter)
+            partagee = a_faire[0] == "liste" or a_faire[0].startswith("SharedSync-")
+            if r == "classement" and a_faire[0] not in ignorer:  # souvent, Apple le dit alors que tout est lisible : on lit quand même
+                ignorer.add(a_faire[0])
+                self.dire("etape", texte="Apple range encore ta photothèque, je continue quand même…")
+                continue
+            if partagee and (r == "classement" or r == "refus" or r == "attendre" and essais >= 2):  # ne bloque pas le reste
+                illisibles.add(a_faire[0])
+                r, i = "fini", [] if a_faire[0] == "liste" else set()
+            if r == "classement":
+                r = "attendre"
             if r == "fini":
                 essais = 0
                 if a_faire[0] == "liste":
@@ -400,7 +410,7 @@ class Moteur:
         return None
 
     def _passe(self, options, compter):
-        """Lance icloudpd une fois. Renvoie fini (+ photos en échec, ou photothèques partagées), place, attendre, refus (+ texte) ou arret."""
+        """Lance icloudpd une fois. Renvoie fini (+ photos en échec, ou photothèques partagées), place, classement, attendre, refus (+ texte) ou arret."""
         self.dire("etape", texte="Connexion à iCloud…")
         commande = ["setsid", "-c", OUTIL + "/bin/icloudpd", "--password-provider", "console", "--log-level", "info", "--no-progress-bar",
                     "--cookie-directory", SESSION, "--directory", TRANSIT, "--folder-structure", "{:%Y}", "--size", "adjusted", "--file-match-policy", "name-id7"]
@@ -502,8 +512,8 @@ class Moteur:
             return "refus", WEB
         if re.search(r"temporar\w* refusing|\b(429|503)\b|[Tt]oo many", t):
             return "attendre", "Apple demande de patienter."
-        if "index" in t and "finish" in t:
-            return "attendre", "Apple range encore ta photothèque."
+        if "not finished indexing" in t:  # icloudpd a déjà demandé plusieurs fois
+            return "classement", "Apple range encore ta photothèque."
         if self.total or re.search(r"[Cc]annot connect|[Cc]onnection|timed out|resolve|[Nn]etwork", t):
             return "attendre", "La connexion a coupé."
         return "refus", "iCloud a répondu quelque chose d'inattendu : " + " ".join([l for l in t.splitlines() if l.strip()][-2:])[-300:]
