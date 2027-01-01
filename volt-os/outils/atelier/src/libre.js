@@ -1,6 +1,6 @@
 // « Ma machine » : construire, régler, essayer. Le programme se fait dans Programmation, comme pour le poste.
 import { Matrix4 as M4, Vector3 as V3, Quaternion as Qt, Ray } from "three"
-import { h, $, ic, bt, bulle, fermer, menuSous, champ, choix, dire, demander } from "./ui.js"
+import { h, $, ic, bt, bulle, fermer, menu, menuSous, champ, choix, dire, demander } from "./ui.js"
 import { Machine, pret, adresser, nouveauNom, signaux, mat, enListe } from "./machine.js"
 import { CAT, CATEGORIES, COULEURS, PIECES, HB, T, RX, RY, RZ, rad, defauts, inverse, longueurOutil, REPOS_ROBOT } from "./catalogue.js"
 import { VueLibre } from "./vue-libre.js"
@@ -53,7 +53,7 @@ export class Libre {
   }
   _bas(ev) {
     const foc = document.activeElement; if (/INPUT|SELECT|TEXTAREA/.test(foc?.tagName)) foc.blur()   // ce qui vient d'être tapé à droite est gardé
-    if (ev.button != 0) return; const M = this.M, r = this.vl.rayon(ev), stop = () => { ev.stopImmediatePropagation(); this.vue.toile.setPointerCapture(ev.pointerId) }; fermer()
+    if (ev.button == 2) this.droit = { x: ev.clientX, y: ev.clientY }; if (ev.button != 0) return; const M = this.M, r = this.vl.rayon(ev), stop = () => { ev.stopImmediatePropagation(); this.vue.toile.setPointerCapture(ev.pointerId) }; fermer()
     if (!this.fige) { const t = M.viser(...r), e = t?.e; if (this.a.mod == 5) { this.sel.clear(); if (e && !e.c.sol) this.sel.add(e.d.id); this.majInsp() } if (!e) return; if (e.t == "ecran") { const G = this.vl.els.get(e.d.id), c = this.vl._rc; this.vl.rayon(ev); const i = c.intersectObject(G.n.ecran.children[0])[0]; if (i?.uv && this.a.ecran.toucher(i.uv.x, 1 - i.uv.y, true)) { this.tenu = "ecran"; stop() } return } if (e.c.appui) { e.app = true; this.tenu = e; stop(); this.a.son.choc?.(900, .15, .02) } else if (e.c.clic) { e.c.clic(e); this.tenu = 1; stop(); this.a.son.choc?.(900, .15, .02) } return }
     if (this.vl.gizmo?.axis) return
     if (this.pose) { stop(); this._poser(ev); return } if (this.viseur) { stop(); this._viserPoint(ev); return }
@@ -64,11 +64,14 @@ export class Libre {
     if (this.pose) { this._fantome(ev); return } const t = this.tire; if (t) { if (!t.parti && Math.hypot(ev.clientX - t.x, ev.clientY - t.y) < 5) return; this._tirer(ev, r); return } if (ev.buttons) return; const q = this.M.viser(...r); if (this.fige) { this.survol = q?.e || null; this.vue.toile.style.cursor = this.viseur ? "crosshair" : q?.e && !q.e.c.sol ? "move" : "grab" } else this.vue.toile.style.cursor = q?.e && (q.e.c.appui || q.e.c.clic || q.e.t == "ecran") ? "pointer" : "grab"
   }
   _haut(ev) {
+    if (ev.button == 2) { const d = this.droit; this.droit = null; if (d && this.fige && !this.pose && ev.target == this.vue.toile && Math.hypot(ev.clientX - d.x, ev.clientY - d.y) < 5) this._menu(ev); return }
     if (this.tenu) { if (this.tenu == "ecran") this.a.ecran.toucher(0, 0, false); else if (this.tenu != 1) this.tenu.app = false; this.tenu = null; ev.stopImmediatePropagation(); return } const t = this.tire; this.tire = null; if (t?.parti) { ev.stopImmediatePropagation(); this._garder(t.l); $("#mesure") && ($("#mesure").hidden = true); return }
     const c = this.clic; this.clic = null; if (c && this.fige && !t && Math.hypot(ev.clientX - c.x, ev.clientY - c.y) < 4) { this.sel = new Set(c.e ? [c.e.d.id] : []); this.choisis() }
   }
   /** Le bout d'un vérin, d'un chariot ou du robot, si on vise à côté : l'outil s'y met tout seul. */
   _prise(e, org, dir, sauf) { if (!MURAL.test(e.t) || /^(profil|bloc)$/.test(e.t)) return null; const M = this.M, ray = new Ray(org, dir); let b = null, bd = .05; for (const f of M.E) { if (sauf?.has(f.d.id) || !f.c.prises) continue; for (const n in f.c.prises) { const N = M.noeud(f, n), [c, d] = f.c.prises[n](f.p), p = new V3(...c).applyMatrix4(N), D = ray.distanceToPoint(p); if (D < bd) { bd = D; b = { e: f, n, p, no: new V3(...d).transformDirection(N) } } } } return b }
+  /** Clic droit sur une pièce posée. */
+  _menu(ev) { const e = this.M.viser(...this.vl.rayon(ev))?.e; if (!e) return; if (!this.sel.has(e.d.id)) { this.sel = new Set([e.d.id]); this.choisis() } menu(ev.clientX, ev.clientY, [["rotation", "Tourner de 90°", () => this.tourner(90)], ["copie", "Dupliquer", () => { this.copier(); this.coller() }], ["fleches", "Déplacer avec les poignées", () => { this.giz = "translate"; this.choisis() }], ["corbeille", "Supprimer " + (this.sel.size > 1 ? `les ${this.sel.size} pièces` : e.d.nom), () => this.supprimer()], this.a.passe.length && ["annuler", "Annuler la dernière action", () => this.a.retour(-1)]]) }
   /** La première surface qui peut recevoir cette pièce : on vise à travers les tapis et les machines. */
   _surface(e, org, dir, sauf) { const S = new Set(sauf || []); for (let i = 0; i < 12; i++) { const t = this.M.viser(org, dir, S); if (!t || !t.e) return t?.sol && t.no.z > .7 ? t : null; const mural = MURAL.test(e.t), ok = e.t == "piece" ? t.no.z > .7 : ((t.n && t.e.c.prises?.[t.n]) || PORTE.test(t.e.t)) && (mural || t.no.z > .7); if (ok) return t; S.add(t.e.d.id) } return null }
   /** Calcule où va une pièce : sur quelle surface, dans quel sens, aimantée à quoi. */

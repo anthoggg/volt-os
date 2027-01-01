@@ -310,6 +310,16 @@
     ]
    },
    {
+    "t": "Ladder : les gestes",
+    "liste": [
+     "<b>Clic droit</b> sur un contact : modifier, passer en NF, mettre en parallèle, supprimer.",
+     "Mettre en parallèle : choisis un contact dans la barre, puis clique <b>juste sous</b> le contact à doubler.",
+     "Tu t'es trompé de place ? <b>Glisse</b> le contact où tu veux, même dans un autre réseau.",
+     "Une branche trop courte ? Attrape son trait vertical et tire-le.",
+     "<b>Suppr</b> enlève l'élément choisi. <b>Ctrl+Z</b> annule."
+    ]
+   },
+   {
     "t": "Les 10 exercices",
     "table": [
      [

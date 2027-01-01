@@ -1,8 +1,8 @@
 // L'éditeur LADDER : des réseaux sur une grille de 11 colonnes, animés quand l'automate est en marche.
-import { h, s, ic, bt, bulle, fermer, menuSous, champ, choix, dire, demander } from "./ui.js"
+import { h, s, ic, bt, bulle, fermer, menu, menuSous, champ, choix, dire, demander } from "./ui.js"
 import { COLS, larg, haut, BOBINES, CONTACTS, BASES, equation, enIL, enST } from "./automate.js"
-export let CW = 88; export const CH = 66, YC = 42, MG = 12
-const AIDE = { NO: "Contact à fermeture (NO)", NF: "Contact à ouverture (NF)", FM: "Contact front montant", FD: "Contact front descendant", CMP: "Comparaison", "()": "Bobine", "(/)": "Bobine inverse", "(S)": "Mise à 1 (S)", "(R)": "Mise à 0 (R)", TM: "Temporisation %TM", C: "Compteur %C", OP: "Opération", "-": "Trait : relier", BR: "Branche en parallèle", GOM: "Effacer" }
+export let CW = 88; export const CH = 66, YC = 42, MG = 12, BAS = 30
+const AIDE = { NO: "Contact à fermeture (NO)", NF: "Contact à ouverture (NF)", FM: "Contact front montant", FD: "Contact front descendant", CMP: "Comparaison", "()": "Bobine", "(/)": "Bobine inverse", "(S)": "Mise à 1 (S)", "(R)": "Mise à 0 (R)", TM: "Temporisation %TM", C: "Compteur %C", OP: "Opération", "-": "Trait : relier", BR: "Mettre en parallèle d'un contact", GOM: "Effacer" }
 export const OUTILS = [["NO", "NF", "FM", "FD", "CMP"], ["()", "(/)", "(S)", "(R)", "OP"], ["TM", "C"], ["BR", "-", "GOM"]]
 export function dessinOutil(t, L = 30) {
   const e = s("svg", { viewBox: "0 0 36 24", width: L, height: L * 2 / 3, class: "do" }), p = (d, a = {}) => e.append(s("path", { d, fill: "none", stroke: "currentColor", "stroke-width": 1.9, "stroke-linecap": "round", ...a })), tx = (t, x = 18, y = 16, z = 10) => e.append(s("text", { x, y, "text-anchor": "middle", "font-size": z, "font-weight": 700, fill: "currentColor" }, t))
@@ -16,7 +16,7 @@ export class EditeurLD {
     return h("div.palette", { role: "toolbar", "aria-label": "Éléments" }, OUTILS.map(g => h("div.grp", {}, g.map(t => h("button.ot" + (this.app.outil == t ? ".on" : ""), { type: "button", title: AIDE[t], "aria-label": AIDE[t], "aria-pressed": this.app.outil == t ? "true" : "false", onclick: () => { this.app.outil = this.app.outil == t ? null : t; this.app.barreOutils() } }, dessinOutil(t))))))
   }
   rendre() {
-    const L = this.hote.parentNode?.clientWidth; if (L) CW = Math.max(68, Math.min(100, Math.floor((L - 30 - 2 * MG - 4) / COLS))); this._L = L
+    const L = this.hote.parentNode?.clientWidth; if (L) CW = Math.max(L > 660 ? 58 : 68, Math.min(100, Math.floor((L - 30 - 2 * MG - 4) / COLS))); this._L = L
     const p = this.pou; this.vues.clear(); this.hote.replaceChildren(...p.reseaux.map((r, i) => this._reseau(r, i)), h("button.b.ajout", { type: "button", onclick: () => this.ajouter(p.reseaux.length) }, ic("plus"), h("span", {}, "Ajouter un réseau"))); this.animer()
   }
   ajouter(i) { this.app.modifier(() => this.pou.reseaux.splice(i, 0, videLD())); this.hote.children[i]?.scrollIntoView({ block: "nearest", behavior: "smooth" }) }
@@ -25,21 +25,40 @@ export class EditeurLD {
     const tete = h("div.rt", {}, h("span.rn", {}, "Réseau " + i), h("input.rnom", { val: r.nom, placeholder: "Nom du réseau", "aria-label": "Nom du réseau", spellcheck: false, onchange: e => a.modifier(() => r.nom = e.target.value, 1) }), h("div.seg", {}, ["LD", "IL", "ST"].map(v => h("button" + (v == vue ? ".on" : ""), { type: "button", title: v == "LD" ? "Schéma à contacts" : v == "IL" ? "Liste d'instructions (lecture)" : "Équation (lecture)", onclick: () => { r.vue = v; this.rendre() } }, v))),
       h("button.b.ico", { type: "button", "aria-label": "Actions sur ce réseau", onclick: e => menuSous(e, [["plus", "Insérer un réseau avant", () => this.ajouter(i)], ["copie", "Dupliquer", () => a.modifier(() => p.reseaux.splice(i + 1, 0, structuredClone(r)))], ["haut", "Monter", () => a.modifier(() => p.reseaux.splice(i - 1, 0, ...p.reseaux.splice(i, 1))), !i], ["bas", "Descendre", () => a.modifier(() => p.reseaux.splice(i + 1, 0, ...p.reseaux.splice(i, 1))), i == p.reseaux.length - 1], ["corbeille", "Supprimer", () => a.modifier(() => p.reseaux.splice(i, 1))]]) }, ic("points")))
     const com = h("input.rcom", { val: r.com, placeholder: "Commentaire", "aria-label": "Commentaire du réseau", onchange: e => a.modifier(() => r.com = e.target.value, 1) })
-    let corps; if (vue == "LD") { const svg = s("svg", { class: "grille", width: COLS * CW + 2 * MG, height: H * CH + 8, viewBox: `0 0 ${COLS * CW + 2 * MG} ${H * CH + 8}` }); this._grille(svg, r, i, H, err); corps = h("div.def", {}, svg) } else { const e = equation(r, x => a.nom(x)); corps = h("pre.il", {}, (vue == "IL" ? enIL(e.map(x => ({ ...x, e: { ...x.e, a: a.nom(x.e.a) } }))) : enST(e.map(x => ({ ...x, e: { ...x.e, a: a.nom(x.e.a) } })))) || "Réseau vide.") }
-    return h("section.res" + (err.some(m => m.grave) ? ".faux" : ""), { "data-i": i }, tete, com, corps, err.length > 0 && h("ul.errs", {}, err.map(m => h("li" + (m.grave ? "" : ".avis"), {}, m.t))))
+    let corps; if (vue == "LD") { const svg = s("svg", { class: "grille", width: COLS * CW + 2 * MG, height: H * CH + BAS, viewBox: `0 0 ${COLS * CW + 2 * MG} ${H * CH + BAS}` }); this._grille(svg, r, i, H, err); corps = h("div.def", {}, svg) } else { const e = equation(r, x => a.nom(x)); corps = h("pre.il", {}, (vue == "IL" ? enIL(e.map(x => ({ ...x, e: { ...x.e, a: a.nom(x.e.a) } }))) : enST(e.map(x => ({ ...x, e: { ...x.e, a: a.nom(x.e.a) } })))) || "Réseau vide.") }
+    return h("section.res" + (err.some(m => m.grave) ? ".faux" : ""), { "data-i": i }, tete, com, corps, vue == "LD" && this._choisi(r, i), err.length > 0 && h("ul.errs", {}, err.map(m => h("li" + (m.grave ? "" : ".avis"), {}, m.t))))
   }
   _haut(r) { let m = 1; for (const [k, e] of Object.entries(r.c)) m = Math.max(m, +k.split(",")[0] + haut(e)); return m }
   _grille(svg, r, i, H, err) {
     const g = s("g", { transform: `translate(${MG},0)` }), els = [], a = this.app; svg.append(g); g.append(s("path", { d: `M0 4V${H * CH}`, class: "rail on" }), s("path", { d: `M${COLS * CW} 4V${H * CH}`, class: "rail" })); const faux = new Set(err.filter(m => m.l != null && m.grave).map(m => m.l + "," + m.c))
     for (const [k, e] of Object.entries(r.c)) { const [l, c] = k.split(",").map(Number), x = this._element(e, l, c); x.g.setAttribute("transform", `translate(${c * CW},${l * CH})`); if (faux.has(k)) x.g.classList.add("faux"); if (this.sel?.i == i && this.sel.l == l && this.sel.c == c) x.g.classList.add("sel"); g.append(x.g); els.push({ ...x, l, c, e }) }
     const liens = []; for (const k of Object.keys(r.v || {})) { const [l, c] = k.split(",").map(Number), p = s("path", { d: `M${c * CW} ${l * CH + YC}V${(l + 1) * CH + YC}`, class: "fil" }); g.append(p, s("circle", { cx: c * CW, cy: l * CH + YC, r: 2.6, class: "nd" })); liens.push({ p, l, c }) }
-    const fantome = s("rect", { class: "fant", rx: 6, width: CW - 4, height: CH - 4, visibility: "hidden" }); g.append(fantome); this.vues.set(i, { els, liens, r }); let tire = null
-    const ou = ev => { const b = svg.getBoundingClientRect(), k = (COLS * CW + 2 * MG) / b.width, x = (ev.clientX - b.left) * k - MG, y = (ev.clientY - b.top) * k; return { l: Math.max(0, Math.min(H - 1, Math.floor(y / CH))), c: Math.max(0, Math.min(COLS - 1, Math.floor(x / CW))), bord: Math.abs(x / CW - Math.round(x / CW)) < .17 ? Math.round(x / CW) : null, bas: y / CH - Math.floor(y / CH) } }
-    svg.addEventListener("pointermove", ev => { if (ev.pointerType == "touch" && !tire) return; const o = ou(ev), t = a.outil; if (tire) { if (o.c > tire.c2 || o.c < tire.c2) { tire.c2 = Math.max(tire.c, o.c) } fantome.setAttribute("x", tire.c * CW + 2); fantome.setAttribute("y", (tire.l + 1) * CH + 4); fantome.setAttribute("width", (tire.c2 - tire.c + 1) * CW - 4); return } fantome.setAttribute("visibility", "visible"); fantome.setAttribute("width", (t == "TM" || t == "C" || t == "CMP" || t == "OP" ? 2 : 1) * CW - 4); const cc = BOBINES.includes(t) ? COLS - 1 : t == "OP" ? COLS - 2 : o.c; fantome.setAttribute("x", cc * CW + 2); fantome.setAttribute("y", o.l * CH + 4) })
-    svg.addEventListener("pointerleave", () => { if (!tire) fantome.setAttribute("visibility", "hidden") })
-    svg.addEventListener("pointerdown", ev => { if (a.outil == "BR" && ev.button == 0) { const o = ou(ev); tire = { ...o, c2: o.c }; if (ev.pointerType != "touch") svg.setPointerCapture(ev.pointerId) } })
-    svg.addEventListener("pointercancel", () => tire = null)
-    svg.addEventListener("click", ev => { const o = ou(ev); if (tire) { const t = tire; tire = null; this.branche(i, t.l, t.c, t.c2, ev); return } this.clic(i, o, ev) })
+    const fantome = s("rect", { class: "fant", rx: 6, width: CW - 4, height: CH - 4, visibility: "hidden" }), pont = s("path", { class: "fant", visibility: "hidden" }), mot = s("text", { class: "mot", "text-anchor": "middle", visibility: "hidden" }, "en parallèle"); g.append(s("text", { class: "astuce", x: 8, y: H * CH + 15 }, "Ici, sous un contact : en parallèle"), fantome, pont, mot)
+    const ou = ev => { const b = svg.getBoundingClientRect(), k = (COLS * CW + 2 * MG) / b.width, x = (ev.clientX - b.left) * k - MG, y = (ev.clientY - b.top) * k; return { l: Math.max(0, Math.min(H, Math.floor(y / CH))), c: Math.max(0, Math.min(COLS - 1, Math.floor(x / CW))), bord: Math.abs(x / CW - Math.round(x / CW)) < .17 ? Math.round(x / CW) : null, bas: y / CH - Math.floor(y / CH), x, y } }
+    /** Montre où l'élément ira, avec les deux traits s'il se met en parallèle. */
+    const montrer = (l, c, w, c2) => { const o = fantome, para = l > 0 && c2 != null; for (const e of [fantome, pont, mot]) e.setAttribute("visibility", l == null || (e != fantome && !para) ? "hidden" : "visible"); if (l == null) return; o.setAttribute("x", c * CW + 2); o.setAttribute("y", l * CH + 4); o.setAttribute("width", w * CW - 4); o.setAttribute("height", l >= H ? BAS - 7 : CH - 8); if (para) { const y = l >= H ? l * CH + BAS / 2 : l * CH + YC; pont.setAttribute("d", `M${c * CW} ${(l - 1) * CH + YC}V${y}H${c * CW + 4}M${c2 * CW} ${(l - 1) * CH + YC}V${y}H${c2 * CW - 4}`); mot.setAttribute("x", (c + w / 2) * CW); mot.setAttribute("y", y + 4) } }
+    this.vues.set(i, { els, liens, r, svg, ou, montrer }); svg._ligne = i
+    const lien = o => liens.find(k => Math.abs(k.c * CW - o.x) < 9 && o.y > k.l * CH + YC + 7 && o.y < (k.l + 1) * CH + YC - 7)
+    svg.addEventListener("pointermove", ev => {
+      if (this.tire) return; if (ev.pointerType == "touch") return; const o = ou(ev), t = a.outil; for (const k of liens) k.p.classList.toggle("pris", !t && lien(o) == k); if (!t) { const q = this.trouver(r, o.l, o.c); svg.style.cursor = lien(o) ? "ew-resize" : q && q[1].t != "-" ? "pointer" : ""; if (q && q[1].t == "-" || (!q && o.l < H)) montrer(o.l, o.c, 1); else montrer(null); return } svg.style.cursor = ""
+      if (t == "BR") { const q = this.aParalleler(r, o.l, o.c); return q ? montrer(q.t, q.c, q.c2 - q.c + 1, q.c2 + 1) : montrer(null) } if (t == "GOM" || t == "-") return o.l >= H ? montrer(null) : montrer(o.l, o.c, 1)
+      const w = larg({ t }); if (BOBINES.includes(t) || t == "OP") return montrer(o.l, BOBINES.includes(t) ? COLS - 1 : COLS - 2, w); const q = this.cible(r, o.l, o.c, t); q ? montrer(q.l, q.c, w, q.para ? q.c + w : null) : montrer(null)
+    })
+    svg.addEventListener("pointerleave", () => { if (!this.tire) montrer(null) })
+    svg.addEventListener("pointerdown", ev => {
+      if (ev.button != 0) return; const o = ou(ev); if (a.outil == "BR") { this.tire = { q: "BR", i, l: o.l, c: o.c, c2: o.c }; if (ev.pointerType != "touch") svg.setPointerCapture(ev.pointerId); return } if (a.outil || ev.pointerType == "touch") return
+      const k = lien(o), e = this.trouver(r, o.l, o.c); if (k) this.tire = { q: "lien", i, k, x: ev.clientX, n: k.c }; else if (e && e[1].t != "-") this.tire = { q: "el", i, e, x: ev.clientX, y: ev.clientY }; if (this.tire) svg.setPointerCapture(ev.pointerId)
+    })
+    svg.addEventListener("pointermove", ev => {
+      const t = this.tire; if (!t || t.i != i) return; const o = ou(ev); if (t.q == "BR") { t.c2 = Math.max(t.c, o.c); const q = this.aParalleler(r, t.l, t.c, t.c2); q ? montrer(q.t, q.c, q.c2 - q.c + 1, q.c2 + 1) : montrer(null); return }
+      if (!t.parti && Math.hypot(ev.clientX - t.x, ev.clientY - (t.y ?? ev.clientY)) < 7) return; if (!t.parti) { t.parti = true; fermer(); document.body.classList.add(t.q == "lien" ? "glisse-lien" : "glisse-el"); if (t.q == "el") els.find(x => x.l == t.e[2] && x.c == t.e[3])?.g.classList.add("parti") }
+      if (t.q == "lien") { t.n = Math.max(1, Math.min(COLS - 1, Math.round(o.x / CW))); t.k.p.setAttribute("d", `M${t.n * CW} ${t.k.l * CH + YC}V${(t.k.l + 1) * CH + YC}`); t.k.p.classList.add("pris"); return }
+      for (const v of this.vues.values()) v.montrer?.(null); const z = document.elementFromPoint(ev.clientX, ev.clientY)?.closest("svg.grille"); t.vers = null; if (!z) return; const j = z._ligne, V = this.vues.get(j), p = V.ou(ev), e = t.e[1], R = structuredClone(V.r), w = larg(e); if (j == i) this._ote(R, t.e); const q = BOBINES.includes(e.t) || e.t == "OP" ? { l: p.l, c: COLS - w } : this.cible(R, Math.min(p.l, this._haut(R)), p.c, e.t); if (!q) return; t.vers = j == i && p.l == t.e[2] && p.c >= t.e[3] && p.c < t.e[3] + w ? null : { j, l: p.l, c: p.c }; V.montrer(q.l, q.c, w, q.para ? q.c + w : null)
+    })
+    const fin = ev => { const t = this.tire; if (!t || t.i != i) return; if (t.q == "BR") return setTimeout(() => { if (this.tire == t) { this.tire = null; montrer(null) } }, 60); this.tire = null; document.body.classList.remove("glisse-lien", "glisse-el"); if (!t.parti) return; this.saute = true; setTimeout(() => this.saute = false, 60); if (ev.type == "pointercancel") return this.rendre(); if (t.q == "lien") return this.glisserLien(i, t.k, t.n); if (t.vers) this.deplacer(i, t.e, t.vers.j, t.vers.l, t.vers.c); else this.rendre() }
+    svg.addEventListener("pointerup", fin); svg.addEventListener("pointercancel", ev => { if (this.tire?.q == "BR") this.tire = null; fin(ev) })
+    svg.addEventListener("click", ev => { if (this.saute) return; const o = ou(ev), t = this.tire; this.tire = null; if (t?.q == "BR") { const q = this.aParalleler(r, t.l, t.c, t.c2); if (q) this.branche(i, q.l, q.c, q.c2, ev); return } this.clic(i, o, ev) })
+    svg.addEventListener("contextmenu", ev => { ev.preventDefault(); this.tire = null; this.menuDe(i, ou(ev), ev) })
   }
   _element(e, l, c) {
     const w = larg(e) * CW, H = haut(e) * CH, a = this.app, g = s("g", { class: "el" }), L = s("path", { class: "fil" }), D = s("path", { class: "fil" }), corps = s("g", { class: "co" }), m = w / 2; g.append(s("rect", { class: "zone", width: w, height: H })); const tx = (t, x, y, cl, max) => { const n = s("text", { x, y, class: cl, "text-anchor": "middle" }, t); if (max && t.length * 7.9 > max) { n.setAttribute("textLength", Math.min(max, t.length * 7.4)); n.setAttribute("lengthAdjust", "spacingAndGlyphs") } return n }
@@ -57,37 +76,92 @@ export class EditeurLD {
   trouver(r, l, c) { for (const [k, e] of Object.entries(r.c)) { const [a, b] = k.split(",").map(Number); if (l >= a && l < a + haut(e) && c >= b && c < b + larg(e)) return [k, e, a, b] } return null }
   libre(r, l, c, w, H) { for (let y = l; y < l + H; y++) for (let x = c; x < c + w; x++) { const o = this.trouver(r, y, x); if (o && o[1].t != "-") return false } return c + w <= COLS }
   clic(i, { l, c, bord, bas }, ev) {
-    const r = this.res(i), t = this.app.outil, o = this.trouver(r, l, c); this.sel = { i, l: o ? o[2] : l, c: o ? o[3] : c }
+    const r = this.res(i), t = this.app.outil, o = this.trouver(r, l, c); if (l >= this._haut(r) && (!t || t == "GOM" || t == "-")) { this.sel = null; return this.rendre() } this.sel = { i, l: o ? o[2] : l, c: o ? o[3] : c }
     if (t == "GOM") { if (bord != null && bord > 0 && bord < COLS) { const k = `${bas > .6 ? l : l - 1},${bord}`; if (r.v?.[k] && (bas > .68 || bas < .5)) return this.app.modifier(() => { delete r.v[k] }) } return o ? this.effacer(i, o) : null }
     if (t == "-") { if (bord != null && bord > 0 && bord < COLS) { const k = `${bas > .6 || l == 0 ? l : l - 1},${bord}`; return this.app.modifier(() => { r.v ??= {}; r.v[k] ? delete r.v[k] : r.v[k] = 1 }) } if (o) return; return this.app.modifier(() => r.c[`${l},${c}`] = { t: "-" }) }
     if (t) { if (o && o[1].t != "-") return this.editer(i, o[0], ev); return this.poser(i, l, c, t, ev) }
     if (o && o[1].t != "-") return this.editer(i, o[0], ev); this.rendre(); this._choisir(i, l, c, ev)
   }
   _choisir(i, l, c, ev) { bulle(ev.clientX, ev.clientY, h("div.choisir", {}, OUTILS.slice(0, 3).flat().concat("BR").map(t => h("button.ot", { type: "button", title: AIDE[t], "aria-label": AIDE[t], onclick: () => { fermer(); t == "BR" ? this.branche(i, l, c, c, ev) : this.poser(i, l, c, t, ev) } }, dessinOutil(t, 34), h("small", {}, { NO: "NO", NF: "NF", FM: "Front ↑", FD: "Front ↓", CMP: "Comparer", "()": "Bobine", "(/)": "Inverse", "(S)": "Mettre à 1", "(R)": "Mettre à 0", OP: "Opération", TM: "Tempo", C: "Compteur", BR: "Parallèle" }[t]))))) }
+  /** Où va un contact : en parallèle d'un simple fil il ne servirait à rien, alors on prend le contact le plus proche. */
+  cible(r, l, c, t) {
+    const w = larg({ t }), H = haut({ t }); c = Math.min(c, COLS - 1 - w); while (l > 1 && !this.trouver(r, l - 1, c) && !this.trouver(r, l, c - 1) && !this.trouver(r, l, c + w)) l--; if (l && (CONTACTS.includes(t) || t == "CMP")) {
+      const up = this.trouver(r, l - 1, c); if (up && up[1].t != "-" && !BOBINES.includes(up[1].t) && this.libre(r, l, up[3], w, H)) c = up[3]; else if ((!up || up[1].t == "-") && !r.c[`${l},${c}`] && !r.c[`${l},${c - 1}`] && !r.c[`${l},${c + w}`] && !this.trouver(r, l, c - 1)) for (let d = 1; d < COLS; d++) { const q = [c - d, c + d].map(x => x >= 0 && this.trouver(r, l - 1, x)).find(q => q && (CONTACTS.includes(q[1].t) || q[1].t == "CMP") && this.libre(r, l, q[3], w, H) && q[3] + w < COLS); if (q) { c = q[3]; break } }
+    } return this.libre(r, l, c, w, H) ? { l, c, para: l > 0 && !!this.trouver(r, l - 1, c) && !r.c[`${l},${c + w}`] && !this.trouver(r, l, c - 1) } : null
+  }
+  /** Ce qu'une branche peut doubler depuis cette case : { l, c, c2, t : première ligne libre dessous }. */
+  aParalleler(r, l, c, c2 = c) {
+    while (l > 0 && !this.trouver(r, l, c)) l--; let o = this.trouver(r, l, c); if (!o) return null; if (c2 == c && o[1].t == "-") for (let d = 1; d < COLS; d++) { const q = [c - d, c + d].map(x => x >= 0 && this.trouver(r, l, x)).find(q => q && (CONTACTS.includes(q[1].t) || q[1].t == "CMP")); if (q) { o = q; break } } if (c2 == c) { c = o[3]; c2 = c + larg(o[1]) - 1 } else c = o[3]; l = o[2]; const coil = BOBINES.includes(o[1].t); if (!coil) c2 = Math.min(c2, COLS - 2); let t = l + haut(o[1]); while (t < 40) { let p = false; for (let x = c; x <= c2; x++) if (this.trouver(r, t, x)) p = true; if (!p) break; t++ } return { l, c, c2, t }
+  }
+  /** Met un élément dans la grille et le relie. */
+  _met(r, l, c, e) {
+    const w = larg(e), H = haut(e), t = e.t, V = r.v ??= {}, el = (y, x) => this.trouver(r, y, x), serie = CONTACTS.includes(t) || t == "CMP" || t == "TM"
+    for (let y = l; y < l + H; y++) for (let x = c; x < c + w; x++) delete r.c[`${y},${x}`]; r.c[`${l},${c}`] = e; r.h = this._haut(r)
+    if (t == "C") { let x = c - 1; while (x >= 0 && r.c[`${l},${x}`]?.t == "-") delete r.c[`${l},${x--}`]; x = c + 2; while (x < COLS && r.c[`${l},${x}`]?.t == "-") delete r.c[`${l},${x++}`] }
+    if (l > 0 && c + w == COLS && !r.c[`${l},${c - 1}`]) { let y = l - 1; for (; y >= 0; y--) { V[`${y},${c}`] = 1; if (r.c[`${y},${c - 1}`] || el(y, c - 1)) break } }
+    if (l > 0 && c + w < COLS && serie) {
+      const haut_ = el(l - 1, c), fil = !haut_ || haut_[1].t == "-", g = c > 0 && el(l, c - 1), d = el(l, c + w), a = `${l - 1},${c}`, b = `${l - 1},${c + w}`
+      if (!d) { for (let y = l - 1; y >= 0; y--) { V[`${y},${c + w}`] = 1; if (el(y, c) || el(y, c + w)) break } if (g && fil) delete V[a]; else if (c) V[a] = 1 }              // à la suite d'un contact de la branche : la branche s'allonge
+      else if (d && !g && haut_) { if (fil && V[b]) delete V[b]; if (c) V[a] = 1 }
+    }
+  }
+  /** Enlève un élément. Une branche devenue un simple fil part avec lui ; ce qui était dessous remonte. */
+  _ote(r, [k, e, l, c]) {
+    const w = larg(e), H = haut(e), V = r.v ??= {}, el = (y, x) => this.trouver(r, y, x); delete r.c[k]; const fil = () => { for (let x = c; x < Math.min(c + w, COLS - 1); x++) r.c[`${l},${x}`] = { t: "-" } }
+    if (e.t == "-") { } else if (e.t == "C" || (l && c + w == COLS)) { } else if (H > 1) fil()
+    else if (el(l + 1, c) && this._remonte(r, l, c, w)) { } else {
+      if (c + w < COLS || e.t == "OP") fil(); if (l && !this._oteRun(r, l, c, true)) {   // le bout de branche vide se raccourcit, s'il n'y a qu'un fil au-dessus
+        let [a, b] = this._run(r, l, c); const vide = x => r.c[`${l},${x}`]?.t == "-" && r.c[`${l - 1},${x}`]?.t == "-"; while (b - 1 > a && V[`${l - 1},${b}`] && !V[`${l},${b}`] && vide(b - 1)) { delete r.c[`${l},${b - 1}`]; delete V[`${l - 1},${b}`]; V[`${l - 1},${--b}`] = 1 } while (a + 1 < b && V[`${l - 1},${a}`] && !V[`${l},${a}`] && vide(a)) { delete r.c[`${l},${a}`]; delete V[`${l - 1},${a}`]; V[`${l - 1},${++a}`] = 1 }
+      }
+    } this._propre(r)
+  }
+  /** Le contact doublé s'en va : sa branche prend sa place. Faux si le schéma ne s'y prête pas. */
+  _remonte(r, l, c, w) {
+    const V = r.v, el = (y, x) => this.trouver(r, y, x), [a, b] = this._run(r, l + 1, c); if ((a && !V[`${l},${a}`]) || !V[`${l},${b}`] || c < a || c + w > b) return false; for (let x = a; x < b; x++) { if (x > a && V[`${l},${x}`]) return false; if ((x < c || x >= c + w) && r.c[`${l},${x}`]?.t != "-") return false }
+    let d = l + 1; while (V[`${d},${b}`] && (!a || V[`${d},${a}`]) && el(d + 1, a)) d++; for (let y = l + 1; y <= d; y++) for (let x = a; x < b; x++) { const q = el(y, x); if (!q || haut(q[1]) > 1 || q[3] < a || q[3] + larg(q[1]) > b || (y == d && V[`${d},${x}`])) return false } if (V[`${d},${b}`] || el(d, b) || (a && el(d, a - 1))) return false
+    for (let x = a; x < b; x++) delete r.c[`${l},${x}`]; for (let y = l + 1; y <= d; y++) for (let x = a; x < b; x++) { const q = r.c[`${y},${x}`]; delete r.c[`${y},${x}`]; if (q) r.c[`${y - 1},${x}`] = q } delete V[`${d - 1},${a}`]; delete V[`${d - 1},${b}`]; return true
+  }
+  /** Le morceau de branche autour d'une case : [début, fin[. */
+  _run(r, l, c) { const el = x => x >= 0 && x < COLS && this.trouver(r, l, x), V = r.v || {}; let a = c, b = c + 1; while (el(a - 1) && !V[`${l - 1},${a}`]) a--; while (el(b) && !V[`${l - 1},${b}`]) b++; return [a, b] }
+  _oteRun(r, l, c, sifil) { const [a, b] = this._run(r, l, c); if (sifil) for (let x = a; x < b; x++) { const q = this.trouver(r, l, x); if (q && q[1].t != "-") return false; if (x > a && r.v?.[`${l},${x}`]) return false } for (let x = a; x < b; x++) delete r.c[`${l},${x}`]; this._propre(r); return true }
+  /** Enlève les traits verticaux qui ne mènent plus nulle part et les lignes vides. */
+  _propre(r) {
+    const V = r.v ??= {}; for (let n = 0; n < 20; n++) { let f = 0; for (const q of Object.keys(V)) { const [a, b] = q.split(",").map(Number), t = y => this.trouver(r, y, b) || (b && this.trouver(r, y, b - 1)); if (!V[`${a + 1},${b}`] && !t(a + 1)) { delete V[q]; f = 1 } } if (!f) break }
+    for (let l = this._haut(r) - 2; l > 0; l--) { let vide = true; for (let x = 0; x < COLS; x++) if (this.trouver(r, l, x)) vide = false; if (!vide) continue; for (const x in V) if (+x.split(",")[0] == l) delete V[x]; const mv = (o, garde) => { const p = Object.entries(o); for (const k in o) delete o[k]; for (const [k, v] of p) { const [y, x] = k.split(",").map(Number); o[`${y > l ? y - 1 : y},${x}`] = v } }; mv(r.c); mv(V) } r.h = this._haut(r)
+  }
   poser(i, l, c, t, ev) {
-    const r = this.res(i), e = { t }, w = larg(e), H = haut(e); if (BOBINES.includes(t)) c = COLS - 1; else if (t == "OP") c = COLS - 2; else c = Math.min(c, COLS - 1 - w); if (BOBINES.includes(t) || t == "OP") while (!this.libre(r, l, c, w, 1)) l++
-    if (!this.libre(r, l, c, w, H)) return dire("Il n'y a pas assez de place ici. Choisis une case plus à gauche, ou un autre réseau.", "non")
+    const r = this.res(i), e = { t }, w = larg(e), H = haut(e); if (BOBINES.includes(t) || t == "OP") { c = COLS - (t == "OP" ? 2 : 1); while (!this.libre(r, l, c, w, 1)) l++ } else { const q = this.cible(r, l, c, t); if (!q) return dire("Il n'y a pas assez de place ici. Choisis une autre case, ou un autre réseau.", "non"); l = q.l; c = q.c }
     if (t == "TM" || t == "C") { const pris = new Set(this.app.projet.pou.flatMap(p => (p.reseaux || []).flatMap(x => Object.values(x.c).filter(y => y.t == t).map(y => y.n)))); e.n = 0; while (pris.has(e.n)) e.n++ } if (CONTACTS.includes(t) || BOBINES.includes(t)) e.a = ""; if (t == "CMP" || t == "OP") e.e = ""
-    this.app.modifier(() => {
-      for (let y = l; y < l + H; y++) for (let x = c; x < c + w; x++) delete r.c[`${y},${x}`]; r.c[`${l},${c}`] = e; r.h = this._haut(r); if (t == "TM") this.app.projet.tm[e.n] ??= { type: "TON", base: "100 ms", p: 10 }
-      if (t == "C") { this.app.projet.c[e.n] ??= { p: 5 }; let x = c - 1; while (x >= 0 && r.c[`${l},${x}`]?.t == "-") delete r.c[`${l},${x--}`]; x = c + 2; while (x < COLS && r.c[`${l},${x}`]?.t == "-") delete r.c[`${l},${x++}`] }
-      if (l > 0 && c + w == COLS && !r.c[`${l},${c - 1}`]) { r.v ??= {}; let y = l - 1; for (; y >= 0; y--) { r.v[`${y},${c}`] = 1; if (r.c[`${y},${c - 1}`]) break } }
-      if (l > 0 && c + w < COLS && !r.c[`${l},${c + w}`] && !r.v?.[`${l - 1},${c + w}`] && r.c[`${l - 1},${c}`]) { r.v ??= {}; r.v[`${l - 1},${c + w}`] = 1; if (c) r.v[`${l - 1},${c}`] = 1 }
-    }); this.editer(i, `${l},${c}`, ev)
+    this.app.modifier(() => { this._met(r, l, c, e); if (t == "TM") this.app.projet.tm[e.n] ??= { type: "TON", base: "100 ms", p: 10 }; if (t == "C") this.app.projet.c[e.n] ??= { p: 5 } }); this.editer(i, `${l},${c}`, ev)
   }
   branche(i, l, c, c2, ev) {
-    const r = this.res(i); c2 = Math.min(c2, COLS - 2); if (c >= COLS - 1) return this.poser(i, l + 1, c, "()", ev); const o = this.trouver(r, l, c); if (o) c = o[3]; if (o && c2 == c) c2 = c + larg(o[1]) - 1; let t = l + 1; const plein = y => { for (let x = c; x <= c2; x++) if (this.trouver(r, y, x)) return true; return false }; while (plein(t)) t++
+    const r = this.res(i), q = this.aParalleler(r, l, c, c2); if (!q) return; if (q.c >= COLS - 1) return this.poser(i, q.t, q.c, "()", ev); ({ c, c2 } = q); l = q.l; const t = q.t
     this.app.modifier(() => { r.v ??= {}; r.c[`${t},${c}`] = { t: "NO", a: "" }; for (let x = c + 1; x <= c2; x++) r.c[`${t},${x}`] = { t: "-" }; for (let y = l; y < t; y++) { if (c) r.v[`${y},${c}`] = 1; r.v[`${y},${c2 + 1}`] = 1 } r.h = this._haut(r) }); this.editer(i, `${t},${c}`, ev)
   }
-  effacer(i, [k, e, l, c]) {
-    const r = this.res(i); this.app.modifier(() => {
-      delete r.c[k]; if (e.t != "-" && e.t != "C" && !(l && c + larg(e) == COLS)) { if (c + larg(e) < COLS || e.t == "OP") for (let x = c; x < Math.min(c + larg(e), COLS - 1); x++) r.c[`${l},${x}`] = { t: "-" } }
-      if (e.t == "-" && l) { } for (let n = 0; n < 12; n++) { let f = 0; for (const q of Object.keys(r.v || {})) { const [a, b] = q.split(",").map(Number), t = y => this.trouver(r, y, b) || (b && this.trouver(r, y, b - 1)); if (!r.v[`${a + 1},${b}`] && !t(a + 1)) { delete r.v[q]; f = 1 } } if (!f) break } r.h = this._haut(r)
-    })
+  effacer(i, o) { const r = this.res(i); this.app.modifier(() => this._ote(r, o)) }
+  deplacer(i, o, j, l, c) {
+    const A = this.res(i), e = o[1], w = larg(e), B = this.res(j), essai = structuredClone(B); if (j == i) this._ote(essai, o); let q; if (BOBINES.includes(e.t) || e.t == "OP") { c = COLS - w; while (!this.libre(essai, l, c, w, 1)) l++; q = { l, c } } else q = this.cible(essai, Math.min(l, this._haut(essai)), c, e.t); if (!q) { this.rendre(); return dire("Cette case est prise.", "non") }
+    this.app.modifier(() => { this._ote(A, o); this._met(B, q.l, q.c, e) }); this.sel = { i: j, l: q.l, c: q.c }; this.rendre()
+  }
+  /** Tire un trait vertical : la branche s'allonge ou se raccourcit. */
+  glisserLien(i, { l, c }, n) {
+    const r = this.res(i), y = l + 1, el = x => this.trouver(r, y, x), droite = !!(c && el(c - 1)) && !el(c), gauche = !!el(c) && !(c && el(c - 1)); if (n == c || (!droite && !gauche) || r.v[`${l},${n}`]) return this.rendre()
+    if (droite ? n < c : n > c) { const pas = droite ? -1 : 1; let x = c; while (x != n) { const q = el(droite ? x - 1 : x); if (!q || q[1].t != "-") break; x += pas } n = x; if (n == c) { this.rendre(); return dire("Il y a un contact ici : enlève-le d'abord.") } } else for (let x = Math.min(c, n); x < Math.max(c, n); x++) if (el(x)) { this.rendre(); return dire("La place est déjà prise à côté.") }
+    this.app.modifier(() => { if (droite == n > c || !r.v[`${y},${c}`]) delete r.v[`${l},${c}`]; for (let k = l; k >= 0; k--) { r.v[`${k},${n}`] = 1; if (this.trouver(r, k, n) || this.trouver(r, k, n - 1)) break } for (let x = Math.min(c, n); x < Math.max(c, n); x++) if (droite == n > c) r.c[`${y},${x}`] = { t: "-" }; else delete r.c[`${y},${x}`]; this._propre(r) })
+  }
+  /** Les actions sur l'élément choisi, toujours visibles sous le schéma. */
+  _choisi(r, i) { const q = this.sel; if (q?.i != i) return null; const o = this.trouver(r, q.l, q.c); if (!o || o[1].t == "-") return null; const e = o[1], n = e.a != null ? this.app.nom(e.a) || AIDE[e.t] : e.t == "TM" || e.t == "C" ? `%${e.t}${e.n}` : AIDE[e.t], op = e.t == "OP" || e.t == "C" || e.t == "TM"; return h("div.selb", {}, h("b", {}, n), bt("crayon", "Modifier", ev => this.editer(i, o[0], ev), { cl: "b petit" }), !op && h("button.b.petit", { type: "button", onclick: ev => this.branche(i, o[2], o[3], o[3] + larg(e) - 1, ev) }, dessinOutil("BR", 24), h("span", {}, "En parallèle")), bt("corbeille", "Supprimer", () => this.effacer(i, o), { cl: "b petit danger" }), h("span.aide", {}, "Glisse-le pour le déplacer.")) }
+  /** Clic droit. */
+  menuDe(i, { l, c }, ev) {
+    const r = this.res(i), a = this.app, o = this.trouver(r, l, c), e = o?.[1], p = this.pou, L = []; fermer(); if (e && e.t != "-") {
+      this.sel = { i, l: o[2], c: o[3] }; this.rendre(); L.push(["crayon", "Modifier", () => this.editer(i, o[0], ev)]); if (e.t == "NO" || e.t == "NF") L.push(["refresh", e.t == "NO" ? "Passer en contact NF" : "Passer en contact NO", () => a.modifier(() => e.t = e.t == "NO" ? "NF" : "NO")])
+      if (!["OP", "C", "TM"].includes(e.t)) L.push(["plus", "Mettre en parallèle", () => this.branche(i, o[2], o[3], o[3] + larg(e) - 1, ev)]); if (!BOBINES.includes(e.t) && e.t != "OP" && e.t != "C") { const x = o[3] + larg(e), y = r.c[`${o[2]},${x}`]; if ((y?.t == "-" || (!y && o[2])) && x < COLS - 1) L.push(["plus", "Ajouter un contact à la suite", () => this.poser(i, o[2], x, "NO", ev)]) } L.push(["corbeille", "Supprimer", () => this.effacer(i, o)]); if (o[2]) { const [x, y] = this._run(r, o[2], o[3]); if (y - x > larg(e)) L.push(["corbeille", "Supprimer toute la branche", () => a.modifier(() => this._oteRun(r, o[2], o[3]))]) }
+    } else { const H = this._haut(r), y = Math.min(l, H); L.push(["plus", y ? "Mettre un contact en parallèle" : "Mettre un contact ici", () => this.poser(i, y, c, "NO", ev)], ["plus", "Mettre une bobine", () => this.poser(i, y, c, "()", ev)], ["plus", "Mettre une temporisation", () => this.poser(i, y, c, "TM", ev)]); if (e && o[2]) L.push(["corbeille", "Supprimer la branche", () => a.modifier(() => this._oteRun(r, o[2], o[3]))]) }
+    if (a.passe.length) L.push(["annuler", "Annuler la dernière action", () => a.retour(-1)]); L.push(["corbeille", `Supprimer le réseau ${i}`, () => a.modifier(() => p.reseaux.splice(i, 1))]); menu(ev.clientX, ev.clientY, L)
   }
   editer(i, k, ev) {
     const r = this.res(i), e = r.c[k], a = this.app; if (!e) return; const [l, c] = k.split(",").map(Number); this.sel = { i, l, c }; const z = this.hote.children[i]?.querySelector("svg.grille")?.getBoundingClientRect(), kx = z ? z.width / (COLS * CW + 2 * MG) : 1, x = z ? z.left + (MG + (c + larg(e) / 2) * CW) * kx : ev.clientX, y = z ? z.top + (l + haut(e)) * CH * kx : ev.clientY
-    const sup = bt("corbeille", "Effacer", () => { fermer(); this.effacer(i, [k, e, l, c]) }, { cl: "b danger" }), ok = h("button.b.fort", { type: "button", onclick: () => fin() }, "Valider"); let fin = () => fermer(), foc, contenu
+    const sup = h("div.dr.gauche", {}, bt("corbeille", "Supprimer", () => { fermer(); this.effacer(i, [k, e, l, c]) }, { cl: "b danger" }), !["OP", "TM", "C"].includes(e.t) && h("button.b", { type: "button", onclick: () => { fin(); this.branche(i, l, c, c + larg(e) - 1, ev) } }, dessinOutil("BR", 24), h("span", {}, "En parallèle"))), ok = h("button.b.fort", { type: "button", onclick: () => fin() }, "Valider"); let fin = () => fermer(), foc, contenu
     const types = (L, N) => h("div.types", {}, L.map(t => h("button.ot" + (e.t == t ? ".on" : ""), { type: "button", title: AIDE[t], "aria-label": AIDE[t], onclick: ev2 => { a.modifier(() => e.t = t); ev2.currentTarget.parentNode.querySelectorAll(".ot").forEach((b, n) => b.classList.toggle("on", L[n] == t)); foc?.focus() } }, dessinOutil(t, 32))))
     if (CONTACTS.includes(e.t) || BOBINES.includes(e.t)) { const sortie = BOBINES.includes(e.t); fin = () => { const v = a.canon(foc.value); fermer(); if (v != e.a) a.modifier(() => e.a = v) }; foc = champ({ val: a.nom(e.a), place: "Symbole ou adresse", liste: m => a.propose(m, sortie ? "bobine" : "bit"), valide: () => fin() }); contenu = [types(sortie ? BOBINES : CONTACTS), h("label.lig", {}, h("span", {}, "Variable"), foc)] }
     else if (e.t == "CMP" || e.t == "OP") { fin = () => { const v = foc.value.trim(); fermer(); if (v != e.e) a.modifier(() => e.e = v) }; foc = champ({ val: e.e, mot: true, place: e.t == "CMP" ? "%MW0 >= 10" : "%MW0 := %MW0 + 1", liste: m => a.propose(m, "tout"), valide: () => fin(), large: "100%" }); contenu = [h("b", {}, e.t == "CMP" ? "Comparaison" : "Opération"), foc, h("small.aide", {}, e.t == "CMP" ? "Signes : =  <>  <  >  <=  >=" : "Écris « := » pour donner une valeur. Calculs : +  -  *  /  MOD")] }

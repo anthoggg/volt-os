@@ -150,6 +150,8 @@ export class Automate {
       g.push(x)
     }
     g.sort((a, b) => a.c - b.c || a.l - b.l); const v = Object.keys(r.v || {}).map(k => k.split(",").map(Number)); const sortie = g.some(x => BOBINES.includes(x.t) || /^(OP|TM|C)$/.test(x.t)); if (pleins && g.some(x => x.t != "-") && !sortie) msg.push({ grave: 1, pou: ip, res: ir, t: "Ce réseau n'a pas de bobine : il ne commande rien." })
+    // deux lignes reliées aux deux bouts : si l'une n'est qu'un fil, l'autre ne sert à rien
+    const el = (l, c) => g.find(x => l >= x.l && l < x.l + x.h && c >= x.c && c < x.c + x.w), vrai = x => CONTACTS.includes(x.t) || x.t == "CMP"; for (const l of new Set(v.map(x => x[0]))) { const b = v.filter(x => x[0] == l).map(x => x[1]).sort((p, q) => p - q); if (el(l, 0) && el(l + 1, 0)) b.unshift(0); for (let k = 1; k < b.length; k++) { const L = y => Array.from({ length: b[k] - b[k - 1] }, (_, n) => el(y, b[k - 1] + n)), h = L(l), d = L(l + 1); if (!h.every(Boolean) || !d.every(Boolean)) continue; const fil = q => q.every(x => x.t == "-"), x = fil(h) ? d.find(vrai) : fil(d) ? h.find(vrai) : null; if (x) msg.push({ grave: 0, pou: ip, res: ir, l: x.l, c: x.c, t: fil(h) ? "Ce contact est en parallèle d'un simple fil : le courant passe toujours à côté. Glisse-le sous le contact voulu." : "Un simple fil passe en parallèle de ce contact : le courant passe toujours à côté. Supprime ce fil." }) } }
     return { r, g, v, h: r.h || 1, N: Array.from({ length: (r.h || 1) + 4 }, () => new Uint8Array(COLS + 1)), cle: `${ip}/${ir}` }
   }
   _executer(R) {
