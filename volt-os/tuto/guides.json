@@ -227,17 +227,17 @@
   "titre": "Atelier : automates, 3D et Arduino",
   "blocs": [
    {
-    "t": "Commencer avec la machine virtuelle",
+    "t": "Programmer la machine",
     "liste": [
-     "Ouvre <b>Centre @NOM@</b> → « Installer l'Atelier ». Prévois 9 Go libres.",
-     "Ouvre <b>Atelier</b> dans le menu : un vérin, des capteurs, un pupitre. Rien ne bouge tant que tu n'as pas écrit le programme.",
-     "Clique sur <b>OpenPLC</b>, puis double-clique sur <b>Poste-Ladder</b> ou <b>Poste-ST</b>. Le câblage est déjà fait, le programme est vide.",
-     "Suis l'onglet <b>Démarrer</b>, puis les 6 exercices. Un indice n'apparaît que si tu le demandes.",
-     "« Garder l'énoncé à l'écran » le laisse au-dessus d'OpenPLC pendant que tu programmes."
+     "Ouvre <b>Atelier</b> dans le menu. Rien à installer : la machine, l'automate et le logiciel sont dedans.",
+     "À droite, la machine en 3D. Tourne autour avec la souris. Les boutons du pupitre marchent, dans la 3D et en dessous.",
+     "Au centre, ton programme. Choisis un élément dans la barre, puis clique dans une case. Les entrées et sorties ont déjà leurs noms.",
+     "<b>Démarrer</b> met l'automate en RUN. Le courant s'affiche en vert dans le schéma.",
+     "Suis les 10 exercices. Un indice n'apparaît que si tu le demandes."
     ]
    },
    {
-    "t": "Les 6 exercices",
+    "t": "Les 10 exercices",
     "table": [
      [
       "Exercice",
@@ -266,15 +266,73 @@
      [
       "6. Trier les pièces",
       "Retard et impulsion"
+     ],
+     [
+      "7. Commander le tapis",
+      "Moteur, comptage des pièces présentes"
+     ],
+     [
+      "8. Faire un lot de 5",
+      "Compteur, arrêt en fin de lot"
+     ],
+     [
+      "9. Le cycle en GRAFCET",
+      "Étapes, transitions, durées"
+     ],
+     [
+      "10. L'écran de l'opérateur",
+      "Mots, calculs, supervision"
+     ]
+    ]
+   },
+   {
+    "t": "Les adresses, comme sur un petit automate industriel",
+    "table": [
+     [
+      "Adresse",
+      "C'est quoi"
+     ],
+     [
+      "<code>%I0.0</code> à <code>%I0.13</code>",
+      "Les entrées : capteurs et boutons"
+     ],
+     [
+      "<code>%Q0.0</code> à <code>%Q0.9</code>",
+      "Les sorties : distributeurs, voyants, moteur"
+     ],
+     [
+      "<code>%M0</code>",
+      "Un bit mémoire"
+     ],
+     [
+      "<code>%MW0</code>",
+      "Un mot : un nombre entier"
+     ],
+     [
+      "<code>%TM0</code>",
+      "Une temporisation : TON, TOF ou TP"
+     ],
+     [
+      "<code>%C0</code>",
+      "Un compteur"
+     ],
+     [
+      "<code>%S6</code>",
+      "Un bit système : ici, une horloge d'une seconde"
+     ],
+     [
+      "<code>%X1</code>",
+      "L'étape 1 d'un GRAFCET"
      ]
     ]
    },
    {
     "t": "Bon à savoir",
     "liste": [
-     "L'automate ne tourne que pendant que l'Atelier est ouvert. Ton programme est gardé.",
-     "OpenPLC ne propose pas encore le GRAFCET dans cette version : tu peux l'écrire en Ladder ou en ST avec une mémoire par étape.",
-     "Le poste parle à l'automate en Modbus TCP, comme un îlot d'entrées-sorties déporté. Il n'est visible que depuis ton PC.",
+     "Le logiciel suit les mêmes cinq parties que les logiciels d'automates du métier : Propriétés, Configuration, Programmation, Visualisation, Mise en service.",
+     "Tes projets sont dans le dossier <b>Projets/Automates</b>.",
+     "La 3D est lente ? Atelier → Propriétés → Qualité 3D. Avec une carte NVIDIA, une case permet de l'utiliser.",
+     "En option, <b>Centre @NOM@</b> → « Ajouter OpenPLC à l'Atelier » installe un automate libre relié à la machine en Modbus TCP.",
      "Sur une vraie machine, l'arrêt d'urgence passe toujours par un relais de sécurité câblé, jamais par le programme seul."
     ]
    },

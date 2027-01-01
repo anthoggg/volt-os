@@ -1,0 +1,24 @@
+// L'éditeur de texte structuré : couleurs, numéros de ligne, suggestions, erreurs montrées sur la ligne.
+import { h, champ } from "./ui.js"
+const MOTS = /\b(IF|THEN|ELSE|ELSIF|END_IF|CASE|OF|END_CASE|FOR|TO|BY|DO|END_FOR|WHILE|END_WHILE|AND|OR|NOT|XOR|MOD|TRUE|FALSE|RISING|FALLING|SET|RESET|ABS|MIN|MAX|SI|ALORS|SINON|FIN_SI|ET|OU|NON|VRAI|FAUX)\b/i
+const ech = t => t.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]))
+const couleur = t => { let r = "", p = 0; const re = /(\/\/[^\n]*|\(\*[\s\S]*?\*\))|(%[A-Za-z]+\d+(?:\.\w+)?)|(\d+(?:[.,]\d+)?(?:ms|s|min)?)|([A-Za-zÀ-ÿ_][\wÀ-ÿ]*)/g; for (const m of t.matchAll(re)) { r += ech(t.slice(p, m.index)); const c = m[1] ? "c" : m[2] ? "a" : m[3] ? "n" : MOTS.test(m[4]) && m[4].match(MOTS)[0].length == m[4].length ? "k" : "v"; r += `<i class="${c}">${ech(m[0])}</i>`; p = m.index + m[0].length } return r + ech(t.slice(p)) + "\n" }
+export class EditeurST {
+  constructor(app, ip) { this.app = app; this.ip = ip; this.hote = h("div.st"); this.rendre() }
+  get pou() { return this.app.projet.pou[this.ip] }
+  barre() { return h("div.palette", {}, ["IF … THEN … END_IF;", "CASE … OF … END_CASE;", "RISING( )", "%TM0(IN := );", "%C0(CU := , R := );"].map(t => h("button.b.code", { type: "button", onclick: () => this.inserer(t) }, t))) }
+  inserer(t) { const e = this.t, d = e.selectionStart, v = t.replace("IF … THEN … END_IF;", "IF  THEN\n\nEND_IF;").replace("CASE … OF … END_CASE;", "CASE  OF\n\t1: ;\nEND_CASE;"); e.setRangeText(v, d, e.selectionEnd, "end"); const q = /^(IF |CASE |RISING\( ?|%TM0\(IN := |%C0\(CU := )/.exec(v); if (q) e.selectionStart = e.selectionEnd = d + q[0].trimEnd().length + (/[=FE]$/.test(q[0].trim()) ? 1 : 0); e.focus(); this._maj(true) }
+  rendre() {
+    if (this.t && document.activeElement == this.t) { this._erreurs(); return } const a = this.app; this.t = champ({ val: this.pou.texte || "", mot: true, zone: 12, liste: m => a.propose(m, "tout"), cl: "src", change: () => { this._recule(); this._maj(true) } }); this.t.setAttribute("aria-label", "Programme en texte structuré"); this.p = h("pre.co", { "aria-hidden": "true" }); this.n = h("pre.num", { "aria-hidden": "true" }); this.e = h("ul.errs"); this.v = h("div.vals")
+    this.t.addEventListener("keydown", e => { if (e.key == "Tab" && !e.defaultPrevented && !document.querySelector(".sugg")) { e.preventDefault(); this.t.setRangeText("\t", this.t.selectionStart, this.t.selectionEnd, "end"); this._maj(true) } if (e.key == "Enter" && !e.defaultPrevented) { const g = this.t.value.slice(0, this.t.selectionStart).split("\n").pop(), m = /^\s*/.exec(g)[0] + (/\b(THEN|DO|OF|ELSE|ALORS|SINON)\s*$/i.test(g) ? "\t" : ""); if (m) { e.preventDefault(); this.t.setRangeText("\n" + m, this.t.selectionStart, this.t.selectionEnd, "end"); this._maj(true) } } })
+    this.hote.replaceChildren(h("div.zst", {}, this.n, h("div.pil", {}, this.p, this.t)), this.e, this.v); this._maj(); requestAnimationFrame(() => this._maj())
+  }
+  // END_IF, ELSE… se remettent tout seuls au niveau du IF
+  _recule() { const e = this.t, d = e.selectionStart, l = e.value.slice(0, d).split("\n"), c = l.at(-1), q = l.at(-2); if (q != null && /^\t+(END_(IF|CASE|FOR|WHILE)|ELSE|ELSIF|FIN_SI|SINON)$/i.test(c) && /^\t*/.exec(q)[0].length >= /^\t*/.exec(c)[0].length && !/\b(THEN|DO|OF|ELSE)\s*$/i.test(q)) { const k = d - c.length; e.setRangeText("", k, k + 1, "preserve") } }
+  _maj(ecrit) { const v = this.t.value; this.p.innerHTML = couleur(v); const n = Math.max(12, v.split("\n").length + 1); this.t.rows = n; this.n.textContent = Array.from({ length: n }, (_, i) => i + 1).join("\n"); if (ecrit) this.app.modifier(() => this.pou.texte = v, 2); this._erreurs() }
+  _erreurs() {
+    const a = this.app, l = a.auto.messages.filter(m => m.pou == this.ip), v = this.t.value; this.e.replaceChildren(...l.map(m => { const lg = m.pos != null ? v.slice(0, m.pos).split("\n").length : 0; return h("li" + (m.grave ? "" : ".avis"), { onclick: () => { if (m.pos != null) { this.t.focus(); this.t.selectionStart = this.t.selectionEnd = m.pos } } }, (lg ? `Ligne ${lg} : ` : "") + m.t) })); const g = l.find(m => m.grave && m.pos != null), k = g ? v.slice(0, g.pos).split("\n").length : 0; this.hote.style.setProperty("--err", k); this.hote.classList.toggle("faux", !!g)
+  }
+  touche() { return false }
+  animer() { const a = this.app; if (!a.enMarche) return this.v.replaceChildren(); const u = [...new Set(a.auto.refs.filter(r => r.pou == this.ip).map(r => r.a))]; if (this.v.childElementCount != u.length) this.v.replaceChildren(...u.map(x => h("span.val", { "data-a": x }, h("b", {}, a.nom(x)), h("i")))); for (const e of this.v.children) { const x = a.valeur(e.dataset.a), t = x == null ? "–" : String(x); if (e.lastChild.textContent != t) e.lastChild.textContent = t; e.classList.toggle("on", x === 1) } }
+}

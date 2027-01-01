@@ -1,11 +1,11 @@
 [Desktop Entry]
 Type=Application
 Name=Atelier
-Comment=Une machine virtuelle à programmer avec OpenPLC
+Comment=Une machine en 3D à programmer : Ladder, GRAFCET et texte structuré
 Exec=volt-atelier
 Icon=volt-atelier
 Terminal=false
 Categories=Development;Electronics;Education;
-Keywords=automate;openplc;ladder;vérin;grafcet;supervision;
+Keywords=automate;openplc;ladder;vérin;grafcet;supervision;machine;schneider;
 StartupNotify=true
 StartupWMClass=volt-atelier

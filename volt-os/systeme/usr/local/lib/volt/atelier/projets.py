@@ -1,10 +1,10 @@
 """Fabrique les projets OpenPLC du poste virtuel : le câblage est fait, le programme est vide."""
 import json, os, sys
-E = ["VerinRentre", "VerinSorti", "BpDepart", "BpRearmement", "ArretOK", "PiecePresente", "PieceMauvaise", "ModeAuto"]
-S = ["SortirVerin", "Soufflette", "VoyantVert", "VoyantRouge", "VoyantOrange"]
+E = ["VerinRentre", "VerinSorti", "BpDepart", "BpRearmement", "ArretOK", "PiecePresente", "PieceMauvaise", "ModeAuto", "FinTapis", "PressionOK"]
+S = ["SortirVerin", "Soufflette", "VoyantVert", "VoyantRouge", "VoyantOrange", "MoteurTapis"]
 def groupe(nom, fc, lettre, noms, type_):
     return {"id": nom.lower(), "name": nom, "functionCode": fc, "cycleTime": 20, "offset": "0", "length": len(noms), "errorHandling": "set-to-zero",
-            "ioPoints": [{"id": f"{nom}_{i}", "name": f"{nom}_{i}", "type": type_, "iecLocation": f"%{lettre}X0.{i}", "alias": a} for i, a in enumerate(noms)]}
+            "ioPoints": [{"id": f"{nom}_{i}", "name": f"{nom}_{i}", "type": type_, "iecLocation": f"%{lettre}X{i // 8}.{i % 8}", "alias": a} for i, a in enumerate(noms)]}
 def projet(dossier, nom, langage):
     d = os.path.join(dossier, nom)
     def ecrire(f, t):

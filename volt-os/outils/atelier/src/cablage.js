@@ -1,0 +1,17 @@
+// Schéma de câblage des entrées et des sorties, dessiné à partir de la machine.
+import { s } from "./ui.js"
+const t = (x, y, v, c = "", a = "middle") => s("text", { x, y, class: c, "text-anchor": a }, v), p = (d, c = "") => s("path", { d, class: c })
+const GENRE = ["ils", "ils", "bpno", "bpno", "au", "pnp", "pnp", "com", "pnp", "press"], RE = ["1S1", "1S2", "S1", "S2", "AU", "B1", "B2", "S3", "B3", "B4"], QU = [["1Y1", "ev"], ["2Y1", "ev"], ["H1", "voy"], ["H2", "voy"], ["H3", "voy"], ["KM1", "km"]]
+export function schemaEntrees(nom) {
+  const W = 104, n = 10, L = W * n + 60, g = s("svg", { class: "cab", viewBox: `0 0 ${L} 330`, width: L, height: 330 }); g.append(p(`M20 30H${L - 20}`, "p24"), t(16, 22, "24 V", "pot", "start"), p(`M20 300H${L - 20}`, "p0"), t(16, 318, "0 V", "pot", "start"))
+  for (let i = 0; i < n; i++) {
+    const x = 60 + i * W, G = GENRE[i]; g.append(p(`M${x} 30V90M${x} 130V205`), s("circle", { cx: x, cy: 30, r: 3, class: "nd" })); if (G == "pnp") { g.append(s("rect", { x: x - 24, y: 86, width: 48, height: 48, class: "bo" }), p(`M${x - 10} 110L${x} 100L${x + 10} 110L${x} 120Z`), p(`M${x - 24} 122H${x - 36}V300`, "p0"), s("circle", { cx: x - 36, cy: 300, r: 3, class: "nd" })) }
+    else if (G == "au") g.append(p(`M${x} 90V96H${x + 11}M${x} 130V122L${x + 9} 92`), p(`M${x + 5} 108H${x + 22}M${x + 22} 101V115A7 7 0 0022 0`.replace("A7 7 0 0022 0", "")), p(`M${x + 22} 100Q${x + 31} 108 ${x + 22} 116`))
+    else { g.append(p(`M${x} 90V96M${x} 130V124L${x - 11} 98`)); if (G == "bpno") g.append(p(`M${x - 6} 110H${x - 24}M${x - 24} 104V116M${x - 24} 104H${x - 20}M${x - 24} 116H${x - 20}`)); if (G == "com") g.append(p(`M${x - 6} 110H${x - 24}M${x - 24} 103V117M${x - 28} 103H${x - 24}M${x - 24} 117H${x - 20}`)); if (G == "ils") g.append(s("rect", { x: x - 26, y: 102, width: 9, height: 15, class: "bo" }), p(`M${x - 6} 110H${x - 17}`)); if (G == "press") g.append(s("circle", { cx: x - 24, cy: 110, r: 7, class: "bo" }), p(`M${x - 6} 110H${x - 17}`)) }
+    g.append(t(x + (G == "pnp" ? 29 : G == "au" ? 34 : 9), 114, RE[i], "rep", "start"), s("circle", { cx: x, cy: 165, r: 4, class: "bo" }), t(x + 9, 169, "X1:" + (i + 1), "bor", "start"), s("rect", { x: x - W / 2 + 3, y: 205, width: W - 6, height: 62, class: "api" }), s("circle", { cx: x, cy: 205, r: 4, class: "bo" }), t(x, 228, "%I0." + i, "ad"), t(x, 246, nom("%I0." + i), "nm"))
+  } return g
+}
+export function schemaSorties(nom) {
+  const W = 132, n = QU.length, L = W * n + 60, g = s("svg", { class: "cab", viewBox: `0 0 ${L} 300`, width: L, height: 300 }); g.append(p(`M20 270H${L - 20}`, "p0"), t(16, 288, "0 V", "pot", "start"))
+  QU.forEach(([r, G], i) => { const x = 74 + i * W; g.append(s("rect", { x: x - W / 2 + 4, y: 20, width: W - 8, height: 62, class: "api" }), t(x, 42, "%Q0." + i, "ad"), t(x, 62, nom("%Q0." + i), "nm"), s("circle", { cx: x, cy: 82, r: 4, class: "bo" }), p(`M${x} 86V165M${x} 205V270`), s("circle", { cx: x, cy: 270, r: 3, class: "nd" }), s("circle", { cx: x, cy: 122, r: 4, class: "bo" }), t(x + 9, 126, "X2:" + (i + 1), "bor", "start")); if (G == "voy") g.append(s("circle", { cx: x, cy: 185, r: 16, class: "bo" }), p(`M${x - 11} 174L${x + 11} 196M${x + 11} 174L${x - 11} 196`)); else { g.append(s("rect", { x: x - 20, y: 168, width: 40, height: 34, class: "bo" })); if (G == "ev") g.append(p(`M${x - 20} 202L${x + 20} 168`)) } g.append(t(x + 27, 190, r, "rep", "start")) }); return g
+}

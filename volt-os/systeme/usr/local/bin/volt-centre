@@ -15,7 +15,7 @@ while true; do
     kali      "Installer les outils Kali"  "Ensemble courant, prévois 25 Go libres" \
     kali-tout "Installer TOUS les outils Kali" "Très long, prévois 60 Go libres" \
     jarvis    "Installer Jarvis"          "Assistant vocal sur ton PC, prévois 12 Go libres" \
-    atelier   "Installer l'Atelier"       "OpenPLC et une machine virtuelle à programmer, 9 Go libres" \
+    atelier   "Ajouter OpenPLC à l'Atelier" "En option : automate et éditeur libres, 9 Go libres" \
     imprimante "Relier l'imprimante 3D"   "Bambu Lab, pour suivre les impressions avec Jarvis" \
     sauver    "Sauvegarder mes projets"  "Se fait aussi tout seul, chaque jour" \
     photos    "Photos iCloud vers Android" "Tu te connectes, tu branches le téléphone, il fait tout" \
