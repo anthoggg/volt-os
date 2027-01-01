@@ -32,6 +32,12 @@ ps aux --sort=-rss | awk '/firefox|serveur.py/ && !/awk/ {m+=$6; print $6/1024" 
 fermer; ok "tout s'arrête avec la fenêtre" "! [ -e /run/user/1000/volt-poste.sock ] && ! pgrep -f serveur.py"
 ok "le projet est gardé" "grep -q Recopie /home/lino/Projets/Automates/Essai.volt"
 
+echo "--- Ma machine : un distributeur, un tapis et un bac construits dans l'Atelier"
+cp $V/essai/machine.volt /home/lino/Projets/Automates/Convoyeur.volt; echo '{"page":{"projet":"Convoyeur","ex":0,"reussis":[],"qual":2}}' > /home/lino/.config/volt/atelier.json; chown -R lino:lino /home/lino/Projets /home/lino/.config/volt
+ouvrir '"bonnes": [1-9]'; etat etat | tee /tmp/e1; ok "la machine construite tourne : des pièces arrivent dans le bac" "grep -q '\"bonnes\": [1-9]' /tmp/e1 && grep -q '\"relie\": true' /tmp/e1"
+sleep 20; import -window root /r/atelier-machine.png; F=$(xdotool search --onlyvisible --class volt-atelier | tail -1); xdotool windowactivate --sync $F mousemove 500 62 2>/dev/null; import -window root /r/atelier-machine2.png
+ok "aucune pièce tombée" "etat etat | grep -q '\"rebut\": 0'"; fermer; ok "le projet de la machine est gardé" "python3 -c 'import json; p=json.load(open(\"/home/lino/Projets/Automates/Convoyeur.volt\")); assert len(p[\"machine\"][\"el\"]) == 8'"
+
 echo "--- Avec OpenPLC"
 t=$SECONDS; moi "volt-installer atelier" </dev/null > /tmp/i 2>&1; grep -vE '%|^(Get|Selecting|Unpacking|Preparing|Setting|Processing)' /tmp/i | tail -12; echo "durée : $((SECONDS-t)) s"
 ok "installation" "[ -x /opt/openplc/OpenPLC-Editor.AppImage ] && moi 'podman images' | grep -q openplc-runtime"

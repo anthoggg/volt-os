@@ -9,7 +9,8 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js"
 import { PLAQUES } from "./etiquettes.js"
 // couleur, rugosité, métal, matière, échelle du grain (répétitions par mètre), relief, effet du grain sur la brillance
 const M = { alu: [.78, .79, .80, .34, 1, "alu", 7, .16, .7], alu_fonte: [.60, .61, .63, .52, 1, "fonte", 34, .9, .9], chrome: [.86, .87, .88, .08, 1], inox: [.64, .64, .645, .27, 1, "alu", 30, .14, .6], acier_noir: [.05, .05, .055, .42, .6, "peint", 20, .5, .6], laiton: [.83, .62, .28, .24, 1, "alu", 40, .14, .5],
-  peint_gris: [.56, .58, .58, .44, 0, "peint", 15, .55, .7], peint_sombre: [.055, .075, .10, .42, 0, "peint", 15, .55, .7], peint_bleu: [.02, .11, .28, .38, 0, "peint", 15, .5, .6], stratifie: [.50, .515, .525, .36, 0, "plast", 9, .22, .55], plaque: [.66, .67, .66, .5, 0, "peint", 18, .5, .6],
+  peint_gris: [.56, .58, .58, .44, 0, "peint", 15, .55, .7], peint_sombre: [.055, .075, .10, .42, 0, "peint", 15, .55, .7], peint_bleu: [.02, .11, .28, .38, 0, "peint", 15, .5, .6], robot: [.74, .75, .76, .30, 0, "plast", 30, .18, .35], robot2: [.10, .115, .14, .40, 0, "plast", 24, .4, .5], alu_noir: [.045, .047, .05, .38, .5, "peint", 24, .4, .6], bois: [.42, .29, .16, .6, 0, "fonte", 6, .25, .4], ecran2: [.01, .02, .03, .14, 0], teinte: [1, 1, 1, .40, 0, "plast", 24, .35, .5], teinte_m: [1, 1, 1, .30, 1, "alu", 30, .12, .5],
+  stratifie: [.50, .515, .525, .36, 0, "plast", 9, .22, .55], plaque: [.66, .67, .66, .5, 0, "peint", 18, .5, .6],
   pl_noir: [.022, .022, .024, .46, 0, "plast", 22, .5, .7], pl_gris: [.38, .40, .41, .5, 0, "plast", 22, .45, .6], pl_clair: [.62, .63, .62, .47, 0, "plast", 26, .4, .6], pl_blanc: [.80, .80, .78, .42, 0, "plast", 26, .3, .5], pl_vert: [.03, .34, .13, .42, 0, "plast", 24, .4, .6], pl_rouge: [.55, .02, .02, .36, 0, "plast", 24, .3, .5],
   pl_bleu: [.02, .13, .45, .36, 0, "plast", 24, .4, .5], pl_jaune: [.88, .58, .02, .42, 0, "plast", 24, .4, .5], pl_orange: [.80, .25, .02, .42, 0, "plast", 24, .4, .5], caoutchouc: [.02, .02, .02, .78, 0, "plast", 20, .8, .4], tuyau_bleu: [.02, .19, .62, .24, 0], tuyau_noir: [.015, .015, .017, .3, 0], cable_gris: [.2, .21, .22, .55, 0], cable_noir: [.018, .018, .02, .5, 0], cable_orange: [.75, .22, .02, .5, 0],
   fil_bleu: [.02, .07, .35, .45, 0], fil_rouge: [.5, .02, .02, .45, 0], bac_rouge: [.50, .03, .025, .42, 0, "plast", 14, .8, .8], bac_vert: [.02, .30, .12, .42, 0, "plast", 14, .8, .8], verre: [.9, .95, 1, .04, 0], ecran: [.01, .012, .016, .1, 0], trou: [.01, .01, .01, .6, 0], etiquette: [.8, .8, .8, .42, 0], led: [.1, .1, .1, .3, 0], tapis: [.03, .115, .078, .62, 0, "tapis", 26, .8, .6] }
@@ -26,12 +27,18 @@ float lumi = -1.;
     vec3 cuit = texture2D( lightMap, vLightMapUv ).rgb; cuit *= cuit * uLmax; irradiance += cuit * PI * uAmb; lumi = dot( cuit, vec3( .33 ) );
   #elif defined( LUM_SOMMET )
     vec3 cuit = vLum * vLum * 8.; irradiance += cuit * PI * uAmb; lumi = dot( cuit, vec3( .33 ) );
+  #elif defined( AO_SOMMET )
+    irradiance += getIBLIrradiance( geometryNormal ) * vLum.r * uOcc;
   #elif defined( USE_ENVMAP )
     irradiance += getIBLIrradiance( geometryNormal ) * uOcc;
   #endif
 #endif
 #if defined( USE_ENVMAP ) && defined( RE_IndirectSpecular )
-  float cache = lumi < 0. ? uOcc : smoothstep( -.05, .42, lumi ) * .93 + .07;
+  #ifdef AO_SOMMET
+    float cache = uOcc * ( smoothstep( .05, .95, vLum.r ) * .92 + .08 );
+  #else
+    float cache = lumi < 0. ? uOcc : smoothstep( -.05, .42, lumi ) * .93 + .07;
+  #endif
   cache = mix( cache, sqrt( cache ), material.roughness );
   radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) * cache;
   #ifdef USE_CLEARCOAT
@@ -44,7 +51,7 @@ export class Vue {
     const r = this.r = new T.WebGLRenderer({ canvas: toile, antialias: this.q < 2, powerPreference: "high-performance", preserveDrawingBuffer: !!o.photo }); r.toneMapping = T.AgXToneMapping; r.toneMappingExposure = 1.18; r.shadowMap.enabled = true; r.shadowMap.type = T.PCFShadowMap; r.shadowMap.autoUpdate = false; r.info.autoReset = true
     this.sc = new T.Scene; this.cam = new T.PerspectiveCamera(30, 1, .02, 60); this.monde = new T.Group; this.monde.matrixAutoUpdate = false; this.monde.matrix.copy(ROT); this.sc.add(this.monde); this.sc.matrixWorldAutoUpdate = true
     const c = this.ctl = new OrbitControls(this.cam, toile); c.enableDamping = true; c.dampingFactor = .09; c.minDistance = .25; c.maxDistance = 3.4; c.maxPolarAngle = 1.62; c.minPolarAngle = .25; c.panSpeed = .6; c.rotateSpeed = .6; c.zoomSpeed = .7
-    this.uni = { uAmb: { value: .86 }, uLmax: { value: 2 }, uTemps: { value: 0 } }; this.noeuds = {}; this.leds = {}; this.cibles = []; this.sale = true; this.anim = null; this._clics(); this.cadrer("ensemble", true)
+    this.uni = { uAmb: { value: .86 }, uLmax: { value: 2 }, uTemps: { value: 0 } }; this.lim = [[-.8, .9], [.6, 1.7], [-.4, .5]]; this.noeuds = {}; this.leds = {}; this.cibles = []; this.sale = true; this.anim = null; this._clics(); this.cadrer("ensemble", true)
   }
   async charger(base = "") {
     const tl = new T.TextureLoader, tex = (n, rep = true) => tl.loadAsync(base + n).catch(async () => { const r = await fetch(base + n); if (!r.ok) throw new Error(n); return new T.Texture(await createImageBitmap(await r.blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" })) }).then(t => { t.needsUpdate = true; t.flipY = false; t.colorSpace = T.NoColorSpace; if (rep) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t })
@@ -60,11 +67,11 @@ export class Vue {
     g.setAttribute("position", new T.BufferAttribute(p, 3)); g.setAttribute("normal", new T.BufferAttribute(new Int8Array(buf, D0 + e.no, e.nv * 4), 4, true)); g.setAttribute("uv", new T.BufferAttribute(Float32Array.from(new Uint16Array(buf, D0 + e.uv, e.nv * 2), T.DataUtils.fromHalfFloat), 2)); g.setIndex(new T.BufferAttribute(e.w == 4 ? new Uint32Array(buf, D0 + e.ix, e.ni) : new Uint16Array(buf, D0 + e.ix, e.ni), 1))
     if (e.lm != null) g.setAttribute("uv1", new T.BufferAttribute(new Uint16Array(buf, D0 + e.lm, e.nv * 2), 2, true)); if (e.l != null) g.setAttribute("lum", new T.BufferAttribute(new Uint8Array(buf, D0 + e.l, e.nv * 4), 4, true)); return g
   }
-  matiere(nom, { lm, lum, occ = .8, clone } = {}) {
-    const cle = nom + (lm ? "+" : "") + (lum ? "*" : "") + occ; this._m ??= {}; if (!clone && this._m[cle]) return this._m[cle]
+  matiere(nom, { lm, lum, ao, occ = .8, clone } = {}) {
+    const cle = nom + (lm ? "+" : "") + (lum ? "*" : "") + (ao ? "o" : "") + occ; this._m ??= {}; if (!clone && this._m[cle]) return this._m[cle]
     const [r, g, b, ru, me, tx, ech, rel = 0, kb = 0] = M[nom], m = new T.MeshStandardMaterial({ color: new T.Color(r, g, b), roughness: ru, metalness: me, envMapIntensity: 1 }); m.userData.occ = { value: occ }
     if (tx) { const t = this.tex[tx].clone(); t.repeat.set(ech, ech); t.needsUpdate = true; m.normalMap = t; m.normalScale.set(rel, rel) }
-    if (lm) m.lightMap = this.lm; if (lum) m.defines = { ...m.defines, LUM_SOMMET: "" }
+    if (lm) m.lightMap = this.lm; if (lum) m.defines = { ...m.defines, LUM_SOMMET: "" }; if (ao) { m.defines = { ...m.defines, AO_SOMMET: "" }; lum = true }
     if (nom == "verre") { m.transparent = true; m.opacity = .16; m.depthWrite = false }
     const u = this.uni; m.onBeforeCompile = s => {
       s.uniforms.uAmb = u.uAmb; s.uniforms.uLmax = u.uLmax; s.uniforms.uOcc = m.userData.occ
@@ -73,7 +80,7 @@ export class Vue {
         .replace("#include <roughnessmap_fragment>", tx ? `vec3 grain = texture2D( normalMap, vNormalMapUv ).xyz; float roughnessFactor = clamp( roughness * ( 1. + ( grain.z - .5 ) * ${kb.toFixed(2)} * 2. ), .04, 1. );` : "float roughnessFactor = roughness;")
         .replace("#include <normal_fragment_maps>", tx ? "vec3 mapN; mapN.xy = ( grain.xy * 2. - 1. ) * normalScale; mapN.z = sqrt( max( 0., 1. - dot( mapN.xy, mapN.xy ) ) ); normal = normalize( tbn * mapN );" : "")
         .replace("#include <lights_fragment_maps>", ECL).replace("#include <opaque_fragment>", "outgoingLight = clamp( outgoingLight, vec3( 0. ), vec3( 7. ) );\n#include <opaque_fragment>")
-    }; m.customProgramCacheKey = () => "p" + !!tx + kb + !!lm + !!lum; if (!clone) this._m[cle] = m; return m
+    }; m.customProgramCacheKey = () => "p" + !!tx + kb + !!lm + !!lum + !!ao; if (!clone) this._m[cle] = m; return m
   }
   _maille(e, buf, D0, ls) {
     const n = e.n, geo = this._geo(e, buf, D0); let m, mob = n.startsWith("D_")
@@ -115,7 +122,7 @@ export class Vue {
       fragmentShader: `uniform sampler2D fond; varying vec3 vP; void main(){ vec3 d=normalize(vP-vec3(0.,1.25,.25)); vec3 f=textureLod(fond,vec2(atan(d.z,d.x)/6.2831853+.5,.5-asin(d.y)/3.14159265),0.).rgb; gl_FragColor=vec4(f*f*8.,1.);
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
-      }` }); const o = new T.Mesh(g, m); o.renderOrder = -2; o.frustumCulled = false; this.sc.add(o)
+      }` }); const o = new T.Mesh(g, m); o.renderOrder = -2; o.frustumCulled = false; this.sc.add(this.fondM = o)
   }
   _lampes() {
     const l = this.cle = new T.DirectionalLight(0xfff1e0, 2.9); l.position.copy(b2t([-1.15, -1.55, 3.2])); l.target.position.set(0, 1.05, 0); this.sc.add(l, l.target); l.castShadow = true; const s = l.shadow; s.mapSize.setScalar([1024, 2048, 4096][this.q]); s.radius = 2.4; s.bias = -.0002; s.normalBias = .0012; const c = s.camera; c.left = -.82; c.right = .82; c.top = .82; c.bottom = -.78; c.near = 1.2; c.far = 4.2
@@ -142,15 +149,15 @@ export class Vue {
   }
   ecranSur(c) { if (!this.ecran) return; if (!this.ecran.emissiveMap) { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; this.ecran.emissiveMap = t; this.ecran.needsUpdate = true } this.ecran.emissiveMap.needsUpdate = true }
   _clics() {
-    const t = this.toile, rc = new T.Raycaster, v = new T.Vector2, qui = e => { if (!this.noeuds.D_s1) return; const r = t.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); rc.setFromCamera(v, this.cam); let best = null, bd = 1e9; for (const [n, R] of [["s1", .0185], ["s2", .0185], ["s3", .0195], ["au", .0270]]) { const g = this.noeuds["D_" + n], c = g.userData.p0.clone().applyMatrix4(ROT), d = rc.ray.distanceToPoint(c), D = c.distanceTo(this.cam.position); if (d < R + D * .004 && d < bd) { bd = d; best = n } } return best }
-    const ihm = () => { const m = this.noeuds.D_ecran?.children[0]; if (!m) return null; const i = rc.intersectObject(m)[0]; return i?.uv ? [i.uv.x, 1 - i.uv.y] : null }
+    const t = this.toile, rc = new T.Raycaster, v = new T.Vector2, qui = e => { if (!this.noeuds.D_s1 || this.libre) return; const r = t.getBoundingClientRect(); v.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2); rc.setFromCamera(v, this.cam); let best = null, bd = 1e9; for (const [n, R] of [["s1", .0185], ["s2", .0185], ["s3", .0195], ["au", .0270]]) { const g = this.noeuds["D_" + n], c = g.userData.p0.clone().applyMatrix4(ROT), d = rc.ray.distanceToPoint(c), D = c.distanceTo(this.cam.position); if (d < R + D * .004 && d < bd) { bd = d; best = n } } return best }
+    const ihm = () => { if (this.libre) return null; const m = this.noeuds.D_ecran?.children[0]; if (!m) return null; const i = rc.intersectObject(m)[0]; return i?.uv ? [i.uv.x, 1 - i.uv.y] : null }
     let tenu = null; t.addEventListener("pointerdown", e => { const n = e.button == 0 && qui(e); if (!n) { const z = e.button == 0 && ihm(); if (z && this.surE(...z, true)) { tenu = "ecran"; this.ctl.enabled = false; t.setPointerCapture(e.pointerId); e.stopImmediatePropagation() } return } tenu = n; this.ctl.enabled = false; t.setPointerCapture(e.pointerId); this.sur(n, true); e.stopImmediatePropagation() }, { capture: true }); const fin = e => { if (!tenu) return; tenu == "ecran" ? this.surE(0, 0, false) : this.sur(tenu, false); tenu = null; this.ctl.enabled = true; e.stopImmediatePropagation() }; t.addEventListener("pointerup", fin, { capture: true }); t.addEventListener("pointercancel", fin, { capture: true }); t.addEventListener("pointermove", e => { if (!tenu && !e.buttons) t.style.cursor = qui(e) ? "pointer" : "grab" })
   }
   /** Machine trop lente : moins de pixels, puis sans halo ni ombres fines. */
-  baisser() { this._n = (this._n || 0) + 1; if (this._n == 1) this.echelle = .8; else if (this._n == 2) { this.echelle = .66; if (this.bloom) this.bloom.enabled = false } else if (this._n == 3) { this.cle.shadow.mapSize.setScalar(1024); this.cle.shadow.map?.dispose(); this.cle.shadow.map = null; this.sale = true } else if (this._n == 4) this.echelle = .5; else return; this.taille() }
+  baisser() { if (this.allegerLibre?.()) return; this._n = (this._n || 0) + 1; if (this._n == 1) this.echelle = .8; else if (this._n == 2) { this.echelle = .66; if (this.bloom) this.bloom.enabled = false } else if (this._n == 3) { this.cle.shadow.mapSize.setScalar(1024); this.cle.shadow.map?.dispose(); this.cle.shadow.map = null; this.sale = true } else if (this._n == 4) this.echelle = .5; else return; this.taille() }
   ecranDe(p) { const v = b2t(p).project(this.cam); return [(v.x + 1) / 2 * this.toile.clientWidth, (1 - v.y) / 2 * this.toile.clientHeight, v.z] }
   rendre(dt = .016) {
-    if (this.anim) { const a = this.anim; a.t = Math.min(1, a.t + dt / .9); const k = a.t * a.t * (3 - 2 * a.t); this.cam.position.lerpVectors(a.p0, a.a, k); this.ctl.target.lerpVectors(a.v0, a.b, k); if (a.t >= 1) this.anim = null } const g = this.ctl.target; g.x = Math.max(-.8, Math.min(.9, g.x)); g.y = Math.max(.6, Math.min(1.7, g.y)); g.z = Math.max(-.4, Math.min(.5, g.z)); this.ctl.update()
+    if (this.anim) { const a = this.anim; a.t = Math.min(1, a.t + dt / .9); const k = a.t * a.t * (3 - 2 * a.t); this.cam.position.lerpVectors(a.p0, a.a, k); this.ctl.target.lerpVectors(a.v0, a.b, k); if (a.t >= 1) this.anim = null } const g = this.ctl.target; const B = this.lim; g.x = Math.max(B[0][0], Math.min(B[0][1], g.x)); g.y = Math.max(B[1][0], Math.min(B[1][1], g.y)); g.z = Math.max(B[2][0], Math.min(B[2][1], g.z)); this.ctl.update()
     if (this.sale) { this.r.shadowMap.needsUpdate = true; this.sale = false } this.comp ? this.comp.render(dt) : this.r.render(this.sc, this.cam)
   }
 }

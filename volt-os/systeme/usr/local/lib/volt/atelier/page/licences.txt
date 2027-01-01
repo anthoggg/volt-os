@@ -1,0 +1,7 @@
+L'Atelier utilise ces logiciels libres :
+
+three.js 0.188        licence MIT, (c) 2010-2026 three.js authors
+Rapier 3D 0.21        licence Apache 2.0, (c) Dimforge     https://www.apache.org/licenses/LICENSE-2.0
+N8AO 2.1              licence CC0-1.0, N8python
+
+Les machines, les pièces, le hall, les matières et le logiciel de l'Atelier ont été faits pour Volt OS.

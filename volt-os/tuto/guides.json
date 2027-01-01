@@ -400,6 +400,26 @@
     ]
    },
    {
+    "t": "Ma machine : construire la tienne",
+    "liste": [
+     "Atelier → <b>Ma machine</b>. Choisis ton langage (Ladder, GRAFCET ou ST), puis une table vide ou une machine déjà montée. Le programme, c'est toi qui l'écris.",
+     "À gauche, clique sur une pièce, puis dans la 3D pour la poser. <b>R</b> la tourne, <b>Maj</b> en pose plusieurs. Les tapis, les bacs et les vérins s'aimantent entre eux.",
+     "Clique sur une pièce posée pour la régler, la renommer et voir ses adresses. Elle les reçoit toute seule, avec son nom : <code>V1_Sortir</code>, <code>B1_Detecte</code>.",
+     "<b>Programmer</b> ouvre ton programme. Tu peux mélanger les trois langages dans le même projet.",
+     "<b>Faire tourner</b> démarre l'automate. Les pièces tombent, glissent et se bloquent comme en vrai. Un choc s'affiche en rouge.",
+     "Pour essayer sans programme : Faire tourner, clique sur une pièce de la machine, puis mets sa sortie à 1."
+    ]
+   },
+   {
+    "t": "Ma machine : le robot et les outils",
+    "liste": [
+     "Un vérin guidé, une pince ou une ventouse se fixent au bout d'un axe, d'un vérin ou du robot. Vise le bout : l'outil s'y met tout seul.",
+     "Apprendre un point au robot : clique sur lui, puis <b>Viser dans la 3D</b>, puis clique sur la pièce. Menu du point → « Ajouter un point 8 cm au-dessus » pour approcher sans rien toucher.",
+     "Dans le programme : <code>R1_Point</code> reçoit le numéro, <code>R1_Aller</code> à 1 le fait bouger, <code>R1_EnPosition</code> dit qu'il est arrivé. Change de point dans une étape, teste l'arrivée dans la suivante.",
+     "Commence par « Amener des pièces », puis « Trier par couleur ». Garde « Ligne complète » pour la fin."
+    ]
+   },
+   {
     "t": "Bon à savoir",
     "liste": [
      "Le logiciel suit les mêmes cinq parties que les logiciels d'automates du métier : Propriétés, Configuration, Programmation, Visualisation, Mise en service.",

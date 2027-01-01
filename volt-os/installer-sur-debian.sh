@@ -34,6 +34,7 @@ rm -rf "$tmp/etc/calamares" "$tmp/etc/default/keyboard"
 # Seulement utile après l'installation par l'ISO : ailleurs, ces sections sont déjà déclarées
 [ -e /etc/apt/sources.list.d/volt.sources ] || rm -f "$tmp/etc/apt/sources.list.d/volt.sources"
 # --no-overwrite-dir : ne change jamais les droits des dossiers existants comme / ou /etc
+rm -f /usr/local/lib/volt/atelier/page/lot-*.js   # morceaux de l'ancienne version
 tar -C "$tmp" -cf - . | tar -C / --no-overwrite-dir -xf -; rm -rf "$tmp"
 if [ "$mode" != --maj ]; then
 if [ -d "$maison/.config/xfce4" ]; then cp -a "$maison/.config/xfce4" "$s/xfce4-de-$qui"; rm -rf "$maison/.config/xfce4"; fi

@@ -5,24 +5,26 @@ const borne = v => { v = Math.trunc(v); return v > 32767 || v < -32768 ? (v << 1
 export class Erreur extends Error { constructor(m, p) { super(m); this.pos = p } }
 
 // ---------------------------------------------------------------- adresses
+// %I0.0 à %I0.13 et %Q0.0 à %Q0.9 sur l'automate, puis 16 par module d'extension (%I1.0 à %I7.15). Rang : module × 16 + numéro.
 const TAILLES = { I: 14, Q: 10, M: 256, S: 128, X: 64, MW: 256, KW: 256, SW: 64, TM: 32, C: 32 }
 /** « %I0.3 », « %TM2.Q », « %MW5:X3 », « X4 » → description, ou null. */
 export function adresse(t) {
   let m; t = t.toUpperCase(); if (t[0] != "%") { if (!/^X\d+$/.test(t)) return null; t = "%" + t }
-  if (m = /^%([IQ])0\.(\d+)$/.exec(t)) return +m[2] < TAILLES[m[1]] ? { z: m[1], i: +m[2], bit: true, t } : null
+  if (m = /^%([IQ])([0-7])\.(\d+)$/.exec(t)) return +m[3] < (+m[2] ? 16 : TAILLES[m[1]]) ? { z: m[1], i: m[2] * 16 + +m[3], mod: +m[2], bit: true, t } : null
+  if (m = /^%([IQ]W)([0-7])\.([0-7])$/.exec(t)) return { z: m[1], i: m[2] * 8 + +m[3], mod: +m[2], k: null, bit: false, t }
   if (m = /^%(M|S|X)(\d+)$/.exec(t)) return +m[2] < TAILLES[m[1]] ? { z: m[1], i: +m[2], bit: true, t } : null
   if (m = /^%(MW|KW|SW)(\d+)(?::X(\d+))?$/.exec(t)) return +m[2] < TAILLES[m[1]] && (m[3] == null || +m[3] < 16) ? { z: m[1], i: +m[2], k: m[3] == null ? null : +m[3], bit: m[3] != null, t } : null
   if (m = /^%TM(\d+)(?:\.([QVP]))?$/.exec(t)) return +m[1] < TAILLES.TM ? { z: "TM", i: +m[1], ch: m[2] || "Q", nu: !m[2], bit: (m[2] || "Q") == "Q", t: `%TM${m[1]}.${m[2] || "Q"}` } : null
   if (m = /^%C(\d+)(?:\.([DEFVP]))?$/.exec(t)) return +m[1] < TAILLES.C ? { z: "C", i: +m[1], ch: m[2] || "D", nu: !m[2], bit: !/[VP]/.test(m[2] || "D"), t: `%C${m[1]}.${m[2] || "D"}` } : null
   return null
 }
-export const ecrivable = a => /^(Q|M|MW)$/.test(a.z) || (a.z == "S" && a.i >= 64) || (a.z == "S" && a.i < 2) || ((a.z == "TM" || a.z == "C") && /[VP]/.test(a.ch))
+export const ecrivable = a => /^(Q|M|MW|QW)$/.test(a.z) || (a.z == "S" && a.i >= 64) || (a.z == "S" && a.i < 2) || ((a.z == "TM" || a.z == "C") && /[VP]/.test(a.ch))
 
 // ---------------------------------------------------------------- mémoire
 export class Memoire {
-  constructor(p) { this.p = p; this.force = { I: {}, Q: {} }; this.I = new Uint8Array(14); this.Q = new Uint8Array(10); this.QF = new Uint8Array(10); this.froid(true) }
+  constructor(p) { this.p = p; this.force = { I: {}, Q: {} }; this.I = new Uint8Array(128); this.Q = new Uint8Array(128); this.QF = new Uint8Array(128); this.IW = new Int16Array(64); this.QW = new Int16Array(64); this.froid(true) }
   froid(tout) {
-    this.M = new Uint8Array(256); this.S = new Uint8Array(128); this.X = new Uint8Array(64); this.XT = new Float64Array(64); if (tout || !this.MW) this.MW = new Int16Array(256); this.KW = new Int16Array(256); this.SW = new Int16Array(64); this.Q.fill(0)
+    this.M = new Uint8Array(256); this.S = new Uint8Array(128); this.X = new Uint8Array(64); this.XT = new Float64Array(64); if (tout || !this.MW) this.MW = new Int16Array(256); this.KW = new Int16Array(256); this.SW = new Int16Array(64); this.Q.fill(0); this.QW.fill(0)
     for (const k in this.p.kw || {}) this.KW[k] = this.p.kw[k]
     this.TM = Array.from({ length: 32 }, (_, i) => new Tempo(this.p.tm?.[i])); this.C = Array.from({ length: 32 }, (_, i) => new Compteur(this.p.c?.[i])); this.fronts = []
   }
@@ -121,7 +123,7 @@ export class Automate {
     const ecr = new Map, prog = [], etapes = new Map
     for (const [ip, pou] of (p.pou || []).entries()) if (pou.lang == "SFC") for (const e of pou.etapes) { if (etapes.has(e.n)) msg.push({ grave: 1, pou: ip, etape: e.n, t: `L'étape ${e.n} existe deux fois.` }); etapes.set(e.n, ip) }
     for (const [ip, pou] of (p.pou || []).entries()) {
-      const ctx = ou => ({ sym, front: () => nf++, use: (a, mode) => { this.refs.push({ a: a.t, mode, pou: ip, ...ou }); if (a.z == "X" && !etapes.has(a.i)) msg.push({ grave: 0, pou: ip, ...ou, t: `L'étape X${a.i} n'existe pas dans le GRAFCET.` }); if (mode == "L" && a.z == "TM" && !p.tm?.[a.i]) msg.push({ grave: 0, pou: ip, ...ou, t: `%TM${a.i} n'est pas réglé (type et durée).` }) } })
+      const ctx = ou => ({ sym, front: () => nf++, use: (a, mode) => { this.refs.push({ a: a.t, mode, pou: ip, ...ou }); if (a.mod > (p.modules || 0)) msg.push({ grave: 1, pou: ip, ...ou, t: `${a.t} : le module ${a.mod} n'existe pas sur cet automate.` }); if (a.z == "X" && !etapes.has(a.i)) msg.push({ grave: 0, pou: ip, ...ou, t: `L'étape X${a.i} n'existe pas dans le GRAFCET.` }); if (mode == "L" && a.z == "TM" && !p.tm?.[a.i]) msg.push({ grave: 0, pou: ip, ...ou, t: `%TM${a.i} n'est pas réglé (type et durée).` }) } })
       const essaie = (ou, f) => { try { return f(ctx(ou)) } catch (e) { if (!(e instanceof Erreur)) throw e; msg.push({ grave: 1, pou: ip, ...ou, pos: e.pos, t: e.message }); return null } }
       const bob = (a, ou, type) => { const k = a.t; (ecr.get(k) || ecr.set(k, []).get(k)).push({ ou: { pou: ip, ...ou }, type }) }
       if (pou.lang == "ST") { const f = essaie({}, c => operation(pou.texte || ";", c)); prog.push({ ip, k: "ST", f }); for (const r of this.refs) if (r.pou == ip && r.mode == "E" && !r.vu) r.vu = 1 }
@@ -189,15 +191,15 @@ export class Automate {
     for (const [a, v] of N.values()) a.z == "TM" ? m.TM[a.i].agir(v, dt) : m.ecrire(a, v); for (const e of P.pou.etapes) m.XN[e.n] = 0
   }
   demarrer(froid = true) { if (this.messages.some(x => x.grave)) return false; if (froid) { this.m.froid(false); this.compiler() } this.m.fronts = []; this.m.fronts2 = {}; this.m.XN = new Uint8Array(64); this.m.S[0] = froid ? 1 : 0; this.premier = true; this.run = true; this.defaut = ""; this.ms = 0; this.cycles = 0; return true }
-  arreter() { this.run = false; this.m.Q.fill(0); this._sorties() }
-  _sorties() { const m = this.m; for (let i = 0; i < 10; i++) m.QF[i] = m.force.Q[i] ?? m.Q[i] }
+  arreter() { this.run = false; this.m.Q.fill(0); this.m.QW.fill(0); this._sorties() }
+  _sorties() { const m = this.m; for (let i = 0; i < 128; i++) m.QF[i] = m.force.Q[i] ?? m.Q[i] }
   /** Un cycle de scrutation. entrees : 14 valeurs. Renvoie les sorties. */
-  cycle(entrees, dt = 10) {
-    const m = this.m, t0 = performance.now(); for (let i = 0; i < 14; i++) m.I[i] = m.force.I[i] ?? (entrees[i] ? 1 : 0); m.dt = dt; if (!this.run) { this._sorties(); return m.QF }
+  cycle(entrees, dt = 10, mots) {
+    const m = this.m, t0 = performance.now(); for (let i = 0, n = Math.max(14, entrees.length); i < n; i++) m.I[i] = m.force.I[i] ?? (entrees[i] ? 1 : 0); if (mots) m.IW.set(mots); m.dt = dt; if (!this.run) { this._sorties(); return m.QF }
     this.ms += dt; const t = this.ms; m.fronts2 ??= {}; m.XN ??= new Uint8Array(64); m.S[13] = this.premier ? 1 : 0; m.S[4] = t % 10 < 5 ? 1 : 0; m.S[5] = t % 100 < 50 ? 1 : 0; m.S[6] = t % 1000 < 500 ? 1 : 0; m.S[7] = t % 60000 < 30000 ? 1 : 0; m.garde = false
     for (const P of this.prog) if (P.k == "LD") for (const R of P.l) this._executer(R); else if (P.k == "SFC") this._grafcet(P); else P.f?.(m)
     if (m.garde) { this.defaut = "Chien de garde : une boucle du programme ne s'arrête pas."; this.arreter(); return m.QF }
-    for (let i = 0; i < 10; i++) if (m.force.Q[i] != null) m.Q[i] = m.force.Q[i]; this._sorties(); m.S[0] = m.S[1] = 0; this.premier = false; this.cycles++; this.charge += (performance.now() - t0 - this.charge) * .05; return m.QF
+    for (const i in m.force.Q) m.Q[i] = m.force.Q[i]; this._sorties(); m.S[0] = m.S[1] = 0; this.premier = false; this.cycles++; this.charge += (performance.now() - t0 - this.charge) * .05; return m.QF
   }
 }
 // une entrée de compteur non câblée vaut 0 (sinon la barre de gauche la mettrait à 1)

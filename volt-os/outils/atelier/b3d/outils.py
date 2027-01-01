@@ -14,7 +14,7 @@ def mat(n):
         m = _m[n] = bpy.data.materials.new(n); m.use_nodes = True; b = m.node_tree.nodes["Principled BSDF"]; c, r, k = MATS[n.split("#")[0]]
         b.inputs["Base Color"].default_value = (*c, 1); b.inputs["Roughness"].default_value = r; b.inputs["Metallic"].default_value = k
     return _m[n]
-COURANT = {"parent": None, "grand": False}
+COURANT = {"parent": None, "grand": False, "pc": ""}
 def _obj(nom, me, m, biseau=0, seg=2, lisse=True, angle=35, grain=None):
     o = bpy.data.objects.new(nom, me); bpy.context.scene.collection.objects.link(o)
     if not me.materials: me.materials.append(mat(m))
@@ -23,7 +23,7 @@ def _obj(nom, me, m, biseau=0, seg=2, lisse=True, angle=35, grain=None):
         b = o.modifiers.new("b", "BEVEL"); b.width, b.segments, b.limit_method, b.angle_limit, b.harden_normals = biseau, seg, "ANGLE", math.radians(angle), True
     elif lisse:
         e = o.modifiers.new("e", "EDGE_SPLIT"); e.split_angle = math.radians(angle)
-    o["grand"] = COURANT["grand"]; o["dyn"] = COURANT["parent"] or ""
+    o["grand"] = COURANT["grand"]; o["dyn"] = COURANT["parent"] or ""; o["pc"] = COURANT["pc"]
     if grain is not None: o["grain"] = grain
     return o
 def _mesh(nom, bm):
@@ -77,7 +77,7 @@ def plaquette(nom, M, l, h, m="etiquette"):
     """Étiquette : un rectangle, dessiné ensuite dans la page. Centre et face vers +Z de M."""
     bm = bmesh.new(); uv = bm.loops.layers.uv.new("UVMap"); f = bm.faces.new([bm.verts.new((x * l / 2, y * h / 2, 0)) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))])
     for lo, t in zip(f.loops, ((0, 0), (1, 0), (1, 1), (0, 1))): lo[uv].uv = t
-    me = bpy.data.meshes.new(nom); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(nom, me); bpy.context.scene.collection.objects.link(o); me.materials.append(mat(m)); o.matrix_world = M; o["etiq"] = 1; o["dyn"] = ""; o["grand"] = False; return o
+    me = bpy.data.meshes.new(nom); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(nom, me); bpy.context.scene.collection.objects.link(o); me.materials.append(mat(m)); o.matrix_world = M; o["etiq"] = 1; o["dyn"] = COURANT["parent"] or "" if COURANT["pc"] else ""; o["pc"] = COURANT["pc"]; o["grand"] = False; return o
 def profil45(s=.045):
     k = s / .045; q = [(.0225, .005), (.018, .005), (.018, .0098), (.0152, .0098), (.0105, .0052), (.0105, -.0052), (.0152, -.0098), (.018, -.0098), (.018, -.005), (.0225, -.005), (.0225, -.0207), (.0207, -.0225)]; r = []
     for i in range(4): r += [(x, y) if i == 0 else (y, -x) if i == 1 else (-x, -y) if i == 2 else (-y, x) for x, y in q]
