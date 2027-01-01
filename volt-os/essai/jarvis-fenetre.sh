@@ -16,9 +16,15 @@ P
 /opt/volt-jarvis/python/bin/python3 -B - <<'P'
 import subprocess, sys, threading, time, numpy as np; sys.path.insert(0, "/usr/local/lib/volt/jarvis"); import voix
 o = voix.Oreille(); o.charger_appel()
-for n in ("appel", "heure", "appel"):
+import glob, urllib.request, wave
+from piper import PiperVoice
+for e in ("", ".json"): urllib.request.urlretrieve("https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/ryan/medium/en_US-ryan-medium.onnx" + e, "/tmp/r.onnx" + e)
+m = list(PiperVoice.load("/tmp/r.onnx").synthesize("Hey Jarvis!")); w = wave.open("/tmp/ryan.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(m[0].sample_rate); w.writeframes(b"".join(x.audio_int16_bytes for x in m)); w.close()
+a = np.frombuffer(b"".join(x.audio_int16_bytes for x in m), np.int16) // 30; w = wave.open("/tmp/ryan-faible.wav", "wb"); w.setnchannels(2); w.setsampwidth(2); w.setframerate(m[0].sample_rate); w.writeframes(np.stack([a, -a], 1).tobytes()); w.close()
+for n in ("appel", "heure", "ryan", "ryan-faible", "appel"):
+    o.meilleure = 0.0
     k = time.time(); threading.Timer(1.5, lambda: subprocess.run(["paplay", "--device=micro", f"/tmp/{n}.wav"])).start()
-    print("micro,", n, ":", o.attendre_appel(lambda: time.time() - k < 5), f"{time.time() - k:.1f} s")
+    print("micro,", n, ":", o.attendre_appel(lambda: time.time() - k < 5), f"{time.time() - k:.1f} s, note {o.meilleure:.2f}")
 P
 (sleep 6; paplay --device=micro /tmp/heure.wav) & jarvis --micro
 # Micro très faible, et dont les deux voies s'annulent quand on les mélange
@@ -38,7 +44,7 @@ jarvis; sleep 1; paplay --device=micro /tmp/eteins.wav; sleep 11; photo 6-confir
 f=$(xdotool search --name '^Jarvis$' | tail -1); xdotool windowfocus $f; xdotool type --delay 60 "Pourquoi la mer est salee ?"; xdotool key Return; sleep 45; photo 8-question
 sed -i 's/"appel": false/"appel": true/' ~/.config/jarvis/reglages.json 2>/dev/null || { mkdir -p ~/.config/jarvis; echo '{"appel": true}' > ~/.config/jarvis/reglages.json; }
 sleep 12; xdotool type --delay 60 "merci"; xdotool key Return; sleep 8; photo 9-appel-actif
-paplay --device=micro /tmp/appel.wav; sleep 1.2; photo 10-appel-entendu; paplay --device=micro /tmp/calcul.wav; sleep 9; photo 11-calcul
+paplay --device=micro /tmp/ryan.wav; sleep 1.2; photo 10-appel-entendu; paplay --device=micro /tmp/calcul.wav; sleep 9; photo 11-calcul
 jarvis; sleep 1.2; paplay --device=micro /tmp/inverse.wav; sleep 8; photo 12-micro-inverse
 ps -o rss,args -u anthony | sort -n | tail -5
 pkill -TERM -f jarvis/fenetre.py; sleep 3; echo "après fermeture :"; pgrep -af "ollama|fenetre.py" || echo "plus rien ne tourne"

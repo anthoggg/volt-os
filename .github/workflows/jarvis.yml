@@ -1,5 +1,5 @@
 name: Essai de Jarvis
-# Installe Jarvis dans un Debian 13 neuf, lui parle avec une voix de synthèse et range le résultat dans la branche « essais-jarvis ».
+# Installe Jarvis dans un Debian 13 neuf, lui parle avec une voix de synthèse et range le résultat dans la branche « essais-complet » ou « essais-oreille ».
 on:
   workflow_dispatch:
     inputs:
@@ -19,5 +19,5 @@ jobs:
       - name: Ranger
         if: always()
         run: |
-          cd /tmp/r && git init -q -b essais-jarvis && git config user.name "Essais automatiques" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A && git commit -qm "Essai de Jarvis" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" essais-jarvis
+          cd /tmp/r && git init -q -b essais-${{ inputs.essai }} && git config user.name "Essais automatiques" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Essai de Jarvis" && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" essais-${{ inputs.essai }}

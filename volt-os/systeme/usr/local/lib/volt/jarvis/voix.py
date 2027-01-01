@@ -57,6 +57,7 @@ class Oreille:
 
     def __init__(self):
         self.whisper = self.appel = None
+        self.note = self.meilleure = 0.0
 
     def charger(self):
         from faster_whisper import WhisperModel
@@ -112,16 +113,18 @@ class Oreille:
     def attendre_appel(self, continuer, seuil=0.35):
         """Tourne jusqu'à entendre « Hey Jarvis ». Rend True, ou False si on l'arrête."""
         self.appel.reset()
-        p, gain = Micro(), 1.0
+        p, pic = Micro(), .2
         try:
             while continuer():
                 a = p.lire()
                 if a is None:
                     time.sleep(1)
                     return False
-                fort = float(np.abs(a).max())
-                gain = min(gain * 1.02, 30, .5 / max(fort, 1e-4)) if fort * gain > .9 or fort * gain < .3 else gain  # micro trop faible : on amplifie
-                if max(self.appel.predict((np.clip(a * gain, -1, 1) * 32767).astype(np.int16)).values()) > seuil:
+                pic = max(float(np.abs(a).max()), pic * .99, .016)
+                gain = max(1.0, .5 / pic)  # micro trop faible : on amplifie
+                self.note = max(self.appel.predict((np.clip(a * gain, -1, 1) * 32767).astype(np.int16)).values())
+                self.meilleure = max(self.meilleure, self.note)
+                if self.note > seuil:
                     return True
         finally:
             p.fermer()
