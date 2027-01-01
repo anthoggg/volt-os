@@ -310,6 +310,15 @@
     ]
    },
    {
+    "t": "Ladder, GRAFCET ou ST",
+    "liste": [
+     "Trois onglets au-dessus du programme. <b>Ladder</b> : des contacts et des bobines. <b>GRAFCET</b> : des étapes et des transitions. <b>ST</b> : des lignes de code.",
+     "Chaque onglet garde son propre programme. Pour refaire un exercice dans un autre langage, l'Atelier propose de mettre le premier en pause.",
+     "En GRAFCET, clique sur les « + » du dessin : une étape, sa condition, puis ce qu'elle commande. Termine par « revenir à l'étape 0 ».",
+     "Dans un réseau Ladder, menu ••• → « Lire ce réseau en ST » : c'est une traduction, pour lire seulement."
+    ]
+   },
+   {
     "t": "Ladder : les gestes",
     "liste": [
      "<b>Clic droit</b> sur un contact : modifier, passer en NF, mettre en parallèle, supprimer.",
