@@ -1,0 +1,246 @@
+Unable to find image 'debian:trixie' locally
+trixie: Pulling from library/debian
+b0a8c25fcc4a: Pulling fs layer
+b0a8c25fcc4a: Verifying Checksum
+b0a8c25fcc4a: Download complete
+b0a8c25fcc4a: Pull complete
+Digest: sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+Status: Downloaded newer image for debian:trixie
+Grammalecte : 64 Mo avec Python
+grammalecte-cli	2.1.2+ds2-3
+python3-grammalecte	2.1.2+ds2-3
+/.
+/usr
+/usr/lib
+/usr/lib/python3
+/usr/lib/python3/dist-packages
+/usr/lib/python3/dist-packages/Grammalecte_fr-2.1.2.egg-info
+/usr/lib/python3/dist-packages/Grammalecte_fr-2.1.2.egg-info/PKG-INFO
+/usr/lib/python3/dist-packages/Grammalecte_fr-2.1.2.egg-info/dependency_links.txt
+/usr/lib/python3/dist-packages/Grammalecte_fr-2.1.2.egg-info/top_level.txt
+/usr/lib/python3/dist-packages/grammalecte
+/usr/lib/python3/dist-packages/grammalecte/__init__.py
+/usr/lib/python3/dist-packages/grammalecte/fr
+/usr/lib/python3/dist-packages/grammalecte/fr/__init__.py
+/usr/lib/python3/dist-packages/grammalecte/fr/conj.py
+/usr/lib/python3/dist-packages/grammalecte/fr/conj_data.py
+/usr/lib/python3/dist-packages/grammalecte/fr/conj_generator.py
+/usr/lib/python3/dist-packages/grammalecte/fr/cregex.py
+/usr/lib/python3/dist-packages/grammalecte/fr/gc_engine.py
+/usr/lib/python3/dist-packages/grammalecte/fr/gc_functions.py
+/usr/lib/python3/dist-packages/grammalecte/fr/gc_options.py
+/usr/lib/python3/dist-packages/grammalecte/fr/gc_rules.py
+/usr/lib/python3/dist-packages/grammalecte/fr/gc_rules_graph.py
+/usr/lib/python3/dist-packages/grammalecte/fr/mfsp.py
+/usr/lib/python3/dist-packages/grammalecte/fr/mfsp_data.py
+/usr/lib/python3/dist-packages/grammalecte/fr/phonet.py
+/usr/lib/python3/dist-packages/grammalecte/fr/phonet_data.py
+/usr/lib/python3/dist-packages/grammalecte/fr/tests_core.py
+/usr/lib/python3/dist-packages/grammalecte/fr/tests_modules.py
+/usr/lib/python3/dist-packages/grammalecte/fr/textformatter.py
+/usr/lib/python3/dist-packages/grammalecte/grammar_checker.py
+/usr/lib/python3/dist-packages/grammalecte/graphspell
+/usr/lib/python3/dist-packages/grammalecte/graphspell/__init__.py
+/usr/lib/python3/dist-packages/grammalecte/graphspell/_dictionaries
+/usr/lib/python3/dist-packages/grammalecte/graphspell/_dictionaries/fr-allvars.json
+/usr/lib/python3/dist-packages/grammalecte/graphspell/_dictionaries/fr-classic.json
+/usr/lib/python3/dist-packages/grammalecte/graphspell/_dictionaries/fr-reform.json
+/usr/lib/python3/dist-packages/grammalecte/graphspell/char_player.py
+/usr/lib/python3/dist-packages/grammalecte/graphspell/dawg.py
+/usr/lib/python3/dist-packages/grammalecte/graphspell/echo.py
+/usr/lib/python3/dist-packages/grammalecte/graphspell/ibdawg.py
+Java : 221 Mo
+=== GRAMMALECTE
+chargement 0.06 s, 53 Mo
+• Les capteurs son en panne depuis se matin. [56 ms]
+    G 'se' → ['ce'] | Confusion. Ce chien, ce chat… Se demander, se croire… | conf g2__conf_ce_ceux_se__b5_a1_1
+• J'ai changer le vérin et sa marche. [2 ms]
+    G "J'" → ['J’'] | Apostrophe typographique. | apos apostrophe_typographique
+    G 'changer' → ['changé'] | Incohérence probable avec “avoir” : la forme verbale “changer” n’est pas un participe passé. | ppas gv1__ppas_avoir__b1_a1_1
+• Je vous envoi le rapport demain. [1 ms]
+    G 'envoi' → ['envoie'] | Incohérence avec “Je” : “envoi” devrait être un verbe, un pronom objet, un adverbe de négation, etc. | conf g2__conf_je_non_verbe__b2_a2_1
+• La machine a été réparé hier par l'équipe du matin. [2 ms]
+    G "l'" → ['l’'] | Apostrophe typographique. | apos apostrophe_typographique
+    G 'réparé' → ['réparée'] | Accord erroné : “machine” et “réparé” ne sont pas accordés. | ppas gv1__ppas_sujet_être_accord_singulier__b2_a1_1
+• Il faut vérifié les contact NO et NF. [1 ms]
+    G 'vérifié' → ['vérifier'] | Après le verbe “falloir”, le verbe devrait être à l’infinitif. | infi g3__infi_falloir__b1_a1_1
+    G 'contact' → ['contacts'] | Accord de nombre erroné : « contact » devrait être au pluriel. | gn g3__gn_les_1m__b2_a1_1
+• Si j'aurais su, j'aurais commandé la pièce. [1 ms]
+    G "j'" → ['j’'] | Apostrophe typographique. | apos apostrophe_typographique
+    G "j'" → ['j’'] | Apostrophe typographique. | apos apostrophe_typographique
+    G 'aurais' → ['avais'] | N’utilisez pas le conditionnel, mais l’imparfait. Exemple : « Si j’avais perdu, j’aurais recommencé. » | vmode gv2__vmode_si_sujet_conditionnel__b1_a1_1
+• Ils mange a la cantine. [0 ms]
+    G 'mange' → ['mangent'] | Conjugaison erronée. Accord avec “Ils”. Le verbe devrait être à la 3ᵉ personne du pluriel. | conj g2__conj_ils__b1_a1_1
+    G 'Ils' → ['Il'] | Accord avec le terme “mange”. | conj g2__conj_ils__b1_a2_1
+    G 'a' → ['à'] | Confusion probable : “a” est la conjugaison du verbe “avoir”. Pour la préposition, écrivez “à”. | conf g3__conf_à_a_après_verbes__b7_a1_1
+• On à remplacé les deux capteur de la machine. [2 ms]
+    G 'à' → ['a'] | Confusion probable : “à” est une préposition. Pour le verbe “avoir”, écrivez “a”. | conf g2__conf_a_à_verbe__b15_a2_1
+    G 'capteur' → ['capteurs'] | Accord de nombre erroné avec « deux » : « capteur » devrait être au pluriel. | gn g3__gn_nombre_lettres_1m__b2_a1_1
+• C'est moi qui a fait le réglage. [1 ms]
+    G "C'" → ['C’'] | Apostrophe typographique. | apos apostrophe_typographique
+    G 'a' → ['ai'] | Conjugaison erronée. Accord avec “moi qui”. Le verbe devrait être à la 1ʳᵉ personne du singulier. | conj gv2__conj_moi_qui__b1_a2_1
+• Je pense que sa va marcher. [0 ms]
+    G 'sa' → ['ça'] | Confusion : “va” est une forme verbale. Exemples : sa jambe, ça vient. | conf g2__conf_déterminant_fem_sing_verbe__b4_a3_1
+• Les pièces que j'ai contrôlé sont bonnes. [1 ms]
+    G "j'" → ['j’'] | Apostrophe typographique. | apos apostrophe_typographique
+    G 'contrôlé' → ['contrôlées'] | Si “Les pièces…” est bien le COD du participe passé “contrôlé”, celui-ci devrait être au féminin pluriel. | ppas gv1__ppas_det_plur_COD_que_avoir__b1_a3_1
+• Merci de me dire quand est-ce que vous passé. [1 ms]
+    G 'passé' → ['passer', 'passez'] | Après “vous”, le verbe ne devrait pas être un participe passé. | infi g3__infi_nous_vous_verbe__b2_a1_1
+• La presse c'est arrêtée trois fois cette nuit. [1 ms]
+    G "c'" → ['c’'] | Apostrophe typographique. | apos apostrophe_typographique
+    G 'arrêtée' → ['arrêté'] | Accord avec le sujet “c’” : “arrêtée” devrait être au masculin singulier. | ppas gv1__ppas_3sg_mas_verbe_état__b4_a1_1
+• Malgré que le test soit bon, la pièce est rebutée. [1 ms]
+    G 'Malgré que' → ['Bien que', 'Quoique'] | La locution “malgré que” est une tournure populaire. Utilisez “bien que” ou “quoique”. | bs g2__bs_malgré_que__b1_a1_1
+• Il y a beaucoup de défaut sur cette machine. [1 ms]
+• Vous pouvez me joindre au atelier. [0 ms]
+    G 'au ' → ['à l’', 'aux '] | Euphonie. Si “atelier” est bien censé être un singulier, il faut élider. Sinon, il faut écrire “aux” et mettre “atelier” au pluriel. | eleu g3__gn_au_1m__b2_a1_1
+• Nous avons rencontrer un problème avec le gravage laser. [7 ms]
+    G 'rencontrer' → ['rencontré'] | Incohérence probable avec “avoir” : la forme verbale “rencontrer” n’est pas un participe passé. | ppas gv1__ppas_avoir__b1_a1_1
+    S 'gravage' → ['gravâtes', 'gravâmes', 'gavages', 'ravages']
+• Tu est en retard. [0 ms]
+    G 'est' → ['es'] | Conjugaison erronée. Accord avec “Tu”. Le verbe devrait être à la 2ᵉ personne du singulier. | conj g2__conj_tu__b1_a1_1
+• Les opérateurs on fini leur poste. [1 ms]
+    G 'on' → ['ont'] | Confusion probable. Accord avec “Les opérateurs…”. Pour le verbe avoir à la 3ᵉ personne du pluriel, écrivez “ont”. | conf gv1__conf_on_ont2__b1_a1_1
+• Je doit finir avant midi. [0 ms]
+    G 'doit' → ['dois'] | Conjugaison erronée. Accord avec “Je”. Le verbe devrait être à la 1ʳᵉ personne du singulier. | conj g2__conj_je__b2_a1_1
+• Ces l'équipe B qui commence. [0 ms]
+    G "l'" → ['l’'] | Apostrophe typographique. | apos apostrophe_typographique
+    G 'Ces' → ['C’est'] | Confusion probable. Écrivez « c’est » pour dire « ceci est… ». | conf g2__conf_ces_ses_c_est__b1_a1_1
+• Il ma dit que la résistance est trop haute. [1 ms]
+    G 'ma' → ['m’a'] | Confusion : “ma” est un déterminant possessif féminin. Pour le verbe “avoir” à la 3ᵉ personne précédé du pronom “me”, écrivez “m’a”. | conf g2__conf_m_a_ma__b2_a1_1
+    G 'dit' → ['dite'] | Accord de genre erroné : « ma » est un déterminant féminin. | gn g3__gn_ma_ta_sa_1m__b1_a3_1
+• Quelque soit la pièce, le résultat est le même. [1 ms]
+    G 'Quelque soit' → ['Quel que soit', 'Quelle que soit', 'Quels que soient', 'Quelles que soient'] | Confusion : “quelque” est un déterminant. | conf g2__conf_quel_que_soit__b1_a1_1
+• Je suis aller voir le chef d'équipe. [1 ms]
+    G "d'" → ['d’'] | Apostrophe typographique. | apos apostrophe_typographique
+    G 'aller' → ['allé', 'allée'] | Après “être”, il faut un participe passé, pas un verbe à l’infinitif. | ppas gv1__ppas_être_confusion__b3_a2_1
+• La maintenance a prit le moteur. [1 ms]
+    G 'prit' → ['pris'] | Ce verbe devrait être un participe passé au masculin singulier. | ppas gv1__ppas_det_nom_avoir__b1_a1_1
+• Cette outil est cassé. [0 ms]
+    G 'Cette' → ['Cet'] | Accord de genre erroné : « outil » est masculin. | gn g3__gn_cette_1m__b1_a1_1
+• Le test diélectrique est pas bon. [0 ms]
+• Les vérins sont bloquer. [0 ms]
+    G 'bloquer' → ['bloqués', 'bloquées'] | Après “être”, il faut un participe passé, pas un verbe à l’infinitif. | ppas gv1__ppas_être_confusion__b3_a3_1
+• Je voulait savoir si tu viens. [0 ms]
+    G 'voulait' → ['voulais'] | Conjugaison erronée. Accord avec “Je”. Le verbe devrait être à la 1ʳᵉ personne du singulier. | conj g2__conj_je__b2_a1_1
+• Il faut que tu fait attention. [0 ms]
+    G 'fait' → ['fais', 'faisais', 'fis'] | Conjugaison erronée. Accord avec “tu”. Le verbe devrait être à la 2ᵉ personne du singulier. | conj g2__conj_tu__b1_a1_1
+• Bonjour, je vous recontacte aux sujet de la panne. [1 ms]
+    G 'sujet' → ['sujets'] | Accord de nombre erroné : « sujet » devrait être au pluriel. | gn g3__gn_ces_aux_pluriel_1m__b1_a1_1
+    G 'aux' → ['au'] | Accord de nombre erroné : « sujet » est au singulier. | gn g3__gn_ces_aux_pluriel_1m__b1_a3_1
+• La machine fonctionne parfaitement et la production a repris à dix heures. [1 ms]
+• Nous avons remplacé le distributeur, puis nous avons relancé un lot complet. [1 ms]
+• Pouvez-vous m'envoyer la référence du capteur, s'il vous plaît ? [1 ms]
+    G "m'" → ['m’'] | Apostrophe typographique. | apos apostrophe_typographique
+    G "s'" → ['s’'] | Apostrophe typographique. | apos apostrophe_typographique
+    G ' ?' → ['\xa0?'] | Il manque un espace insécable. | nbsp nbsp_avant_double_ponctuation
+["dict_values([{'nStart': 4, 'nEnd': 11, 'sLineId': '#25307', 'sRuleId': 'g3__gn_les_1m__b3_a1_1', 'sType': 'gn', 'aColor': [64, 127, 191], 'sMessage': 'Accord de nombre erroné\\xa0: «\\xa0capteur\\xa0» devrait être au pluriel.', 'aSuggestions': ['capteurs'], 'URL': ''}])", []]
+=== LANGUAGETOOL
+https://languagetool.org/download/LanguageTool-6.8.zip 404 
+https://internal1.languagetool.org/snapshots/LanguageTool-latest-snapshot.zip 200 262503131
+https://github.com/languagetool-org/languagetool/releases/download/v6.8/LanguageTool-6.8.zip 404 9
+https://languagetool.org/download/LanguageTool-stable.zip 200 251998221
+https://languagetool.org/download/LanguageTool-6.6.zip 200 251998221
+curl: (22) The requested URL returned error: 404
+curl: (22) The requested URL returned error: 404
+pris : https://languagetool.org/download/LanguageTool-stable.zip
+-rw-r--r-- 1 root root 251998221 Jan  2 09:41 /tmp/lt.zip
+53600506b399bb5ffe1e4c8dec794fd378212f14aaf38ccef9b6f89314d11631  /tmp/lt.zip
+392	/tmp/LanguageTool-6.6/
+prêt en 2 s
+• Les capteurs son en panne depuis se matin. [4224 ms]
+    'capteurs son' → ['capteurs sont', 'capteurs, son'] | Le verbe « être » semble plus approprié. | SON_SONT CAT_HOMONYMES_PARONYMES
+    'depuis se' → ['depuis ce', 'se'] | Le pronom démonstratif « ce » est plus probable que le pronom réfléchi « depuis », car « se » ne peut pas être précédé de la préposition « depuis ». | SE_CE CAT_HOMONYMES_PARONYMES
+• J'ai changer le vérin et sa marche. [948 ms]
+    'changer' → ['changé'] | Un participe passé est attendu après l’auxiliaire avoir. | R_VAVOIR_VINF CAT_HOMONYMES_PARONYMES
+    'sa' → ['ça'] | Le pronom démonstratif est attendu avant « marche ». | SA_CA_SE CAT_HOMONYMES_PARONYMES
+• Je vous envoi le rapport demain. [758 ms]
+    'envoi' → ['envoie'] | Un verbe conjugué est généralement attendu après le pronom personnel sujet « Je ». | PRONSUJ_NONVERBE CAT_GRAMMAIRE
+• La machine a été réparé hier par l'équipe du matin. [645 ms]
+    'réparé' → ['réparée'] | Le mot masculin « réparé » n’est pas accordé en genre avec le mot féminin « machine ». | ETRE_VPPA_OU_ADJ CAT_GRAMMAIRE
+• Il faut vérifié les contact NO et NF. [647 ms]
+    'vérifié' → ['vérifier'] | Le verbe «  » devrait être à l’infinitif après le verbe modal « faut ». | FAIRE_VPPA CAT_GRAMMAIRE
+    'les contact' → ['le contact', 'les contacts'] | Le déterminant s’accorde avec le nom « contact ». | D_N AGREEMENT
+• Si j'aurais su, j'aurais commandé la pièce. [631 ms]
+    'aurais' → ['ai', 'avais'] | « Si » doit être suivi d’un verbe au présent ou à l’imparfait. | SI CAT_GRAMMAIRE
+• Ils mange a la cantine. [616 ms]
+    'Ils mange' → ['Il mange', 'Ils mangent'] | Vérifiez l’accord entre le pronom « Ils » et le verbe « mange ». | ACCORD_R_PERS_VERBE CAT_GRAMMAIRE
+    'a' → ['à'] | La préposition « à » est généralement attendue après un verbe conjugué. | A_A_ACCENT2 CAT_HOMONYMES_PARONYMES
+• On à remplacé les deux capteur de la machine. [626 ms]
+    'à remplacé' → ['a remplacé', 'à remplacer'] | Un verbe conjugué ou un infinitif semble plus approprié. | A_INFINITIF CAT_HOMONYMES_PARONYMES
+    'deux capteur' → ['deux capteurs'] | Le déterminant s’accorde avec le nom « capteur ». | D_N AGREEMENT
+• C'est moi qui a fait le réglage. [624 ms]
+    'a' → ['ai'] | Le verbe « a » devrait être à la 1ᵉ personne du singulier. | QUI_VCONJ CAT_GRAMMAIRE
+• Je pense que sa va marcher. [631 ms]
+    'sa' → ['ça', 'cela'] | Le pronom démonstratif « ça » est attendu devant un verbe. | SA_CA_SE CAT_HOMONYMES_PARONYMES
+• Les pièces que j'ai contrôlé sont bonnes. [611 ms]
+    'contrôlé' → ['contrôlées'] | Si « pièces » est l’antécédent du relatif « que », vérifiez l’accord du participe « contrôlé ». | QUE_AVOIR CAT_GRAMMAIRE
+• Merci de me dire quand est-ce que vous passé. [657 ms]
+    'vous passé' → ['vos passé', 'vous passe', 'vous passai', 'vous pusse'] | Un verbe conjugué est généralement attendu après le pronom personnel sujet « vous ». | VOUS_NOUS_NON_VERBE CAT_GRAMMAIRE
+• La presse c'est arrêtée trois fois cette nuit. [615 ms]
+    " c'" → [" s'", ", c'"] | Un pronom personnel doit être placé devant ce verbe. | SE_CE CAT_HOMONYMES_PARONYMES
+• Malgré que le test soit bon, la pièce est rebutée. [610 ms]
+• Il y a beaucoup de défaut sur cette machine. [627 ms]
+• Vous pouvez me joindre au atelier. [648 ms]
+• Nous avons rencontrer un problème avec le gravage laser. [643 ms]
+    'rencontrer' → ['rencontré'] | Un participe passé est attendu après l’auxiliaire avoir. | R_VAVOIR_VINF CAT_HOMONYMES_PARONYMES
+    'gravage' → ['ravage', 'ravagé', 'gavage'] | Faute de frappe possible trouvée. | FR_SPELLING_RULE TYPOS
+• Tu est en retard. [623 ms]
+    'est' → ['es'] | Vérifiez l’accord entre le pronom « Tu » et le verbe « est ». | ACCORD_R_PERS_VERBE CAT_GRAMMAIRE
+• Les opérateurs on fini leur poste. [619 ms]
+    'on fini' → ['ont fini'] | Voulez-vous écrire « ont » (verbe « avoir ») ? | ON_ONT CAT_HOMONYMES_PARONYMES
+• Je doit finir avant midi. [631 ms]
+    'doit' → ['dois'] | Vérifiez l’accord entre le pronom « je » et le verbe « doit ». | ACCORD_R_PERS_VERBE CAT_GRAMMAIRE
+• Ces l'équipe B qui commence. [610 ms]
+    'Ces' → ["C'est"] | Un verbe semble plus approprié. | CES_CEST CAT_HOMONYMES_PARONYMES
+• Il ma dit que la résistance est trop haute. [616 ms]
+    'ma dit' → ["m'a dit"] | Une apostrophe est nécessaire entre le pronom et le verbe avoir. | AGREEMENT_EXCEPTIONS AGREEMENT
+• Quelque soit la pièce, le résultat est le même. [604 ms]
+    'Quelque soit' → ['Quelle que soit'] | « Quelque soit » est incorrect. | QUELQUE_SOIT CAT_GRAMMAIRE
+• Je suis aller voir le chef d'équipe. [601 ms]
+    'aller' → ['allé', 'allés', 'allée', 'allées'] | Un participe passé semble plus approprié. | ETRE_VPPA_OU_ADJ CAT_GRAMMAIRE
+• La maintenance a prit le moteur. [604 ms]
+    'prit' → ['prise', 'prises', 'pris'] | Après l’auxiliaire « a », le verbe devrait être au participe passé. Quant à l’accord, celui-ci s’accorde avec le COD s’il est placé avant l’auxiliaire ; sinon il restera au masculin singulier. | AUX_AVOIR_VCONJ CAT_GRAMMAIRE
+• Cette outil est cassé. [607 ms]
+    'Cette outil' → ['Cet outil', 'Ces outils'] | Le déterminant s’accorde avec le nom « outil ». | D_N AGREEMENT
+• Le test diélectrique est pas bon. [608 ms]
+    'est' → ["n'est"] | Un adverbe de négation doit être ajouté afin d’obtenir une négation complète. | P_V_PAS CAT_GRAMMAIRE
+• Les vérins sont bloquer. [621 ms]
+    'bloquer' → ['bloqué', 'bloquée', 'bloqués', 'bloquées'] | Après l’auxiliaire « sont », le verbe devrait être au participe passé. Quant à l’accord, celui-ci s’accorde en genre et en nombre avec le sujet du verbe. | AUX_ETRE_VCONJ CAT_GRAMMAIRE
+• Je voulait savoir si tu viens. [632 ms]
+    'voulait' → ['voulais'] | Vérifiez l’accord entre le pronom « je » et le verbe « voulait ». | ACCORD_R_PERS_VERBE CAT_GRAMMAIRE
+• Il faut que tu fait attention. [608 ms]
+    'fait' → ['fais'] | Vérifiez l’accord entre le pronom « tu » et le verbe « fait ». | ACCORD_R_PERS_VERBE CAT_GRAMMAIRE
+• Bonjour, je vous recontacte aux sujet de la panne. [635 ms]
+    'aux sujet' → ['au sujet', 'à la sujette', 'aux sujets', 'aux sujettes'] | Le déterminant s’accorde avec le nom « sujet ». | D_N AGREEMENT
+• La machine fonctionne parfaitement et la production a repris à dix heures. [612 ms]
+• Nous avons remplacé le distributeur, puis nous avons relancé un lot complet. [639 ms]
+• Pouvez-vous m'envoyer la référence du capteur, s'il vous plaît ? [616 ms]
+VmRSS:	  543040 kB
+=== VOIX
+en/en_GB/alan/medium/en_GB-alan-medium.onnx 63221984 149984ff0aedb53d9d5a0051f5ce5d0532bca5237d7a8f16ec624d4d98904dd1
+en/en_GB/alan/medium/en_GB-alan-medium.onnx.json 6251 7031e69a78c5341023de991664157704abc5c2e1e8068cdf0e91c7338fcfe685
+## Dataset
+* URL: https://github.com/MycroftAI/mimic3-voices/blob/master/voices/en_UK/apope_low
+* License: All rights reserved ("Copyright 2022 Mycroft AI, All Rights Reserved" in the voice's LICENSE file). **Not licensed for commercial use.**
+en/en_US/ryan/medium/en_US-ryan-medium.onnx 63221984 33b53106e049f68a51f014e4fa10bf5a04e0f7d6668692dc05228cc4554c1d71
+en/en_US/ryan/medium/en_US-ryan-medium.onnx.json 6382 d29061675e660113d51f81650e922134d94cab750271f9ce2bcb05121f925a60
+## Dataset
+* URL: https://www.kaggle.com/datasets/roholazandie/ryanspeech
+* License: CC BY-NC-SA 4.0
+en/en_US/lessac/medium/en_US-lessac-medium.onnx 63201294 5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f
+en/en_US/lessac/medium/en_US-lessac-medium.onnx.json 4885 efe19c417bed055f2d69908248c6ba650fa135bc868b0e6abb3da181dab690a0
+## Dataset
+* URL: https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/
+* License: https://www.cstr.ed.ac.uk/projects/blizzard/2013/lessac_blizzard2013/license.html
+en/en_GB/northern_english_male/medium/en_GB-northern_english_male-medium.onnx 63221984 41199d55776c142c151e018cf77bea80ca5f01b7b834f81cd781df5b751bf2fb
+en/en_GB/northern_english_male/medium/en_GB-northern_english_male-medium.onnx.json 6267 0159d481609238e47e31114496d004b86d7b49d1f95a81adfb6e5ff758d99013
+## Dataset
+* URL: http://www.openslr.org/83/
+* License: CC-BY-SA 4.0 International
+en/en_US/joe/medium/en_US-joe-medium.onnx 63221984 abf4b998e34045cbd00eaf050de2de620f81ded6eb8b85a24b022a1c2b3f08d2
+en/en_US/joe/medium/en_US-joe-medium.onnx.json 6284 9b91a652090ffa8a49e36569afa9acc8ead2b3a22a950e8e6ca11914f3e85d56
+## Dataset
+* URL: https://github.com/OHF-Voice/voice-datasets
+* License: CC0
+{"_id":"64949e47c841c90374a1fb82","id":"rhasspy/piper-voices","private":false,"tags":["onnx","ar","ca","cs","cy","da","de","el","en","es","fa","fi","fr","hu","is","it","ka","kk","lb","lv","ne","nl","no","pl","pt","ro","ru","sk","sl","sr","sv","sw","tr","uk","vi","zh","license:mit","region:us"],"down
