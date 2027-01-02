@@ -1,0 +1,106 @@
+Unable to find image 'debian:trixie' locally
+trixie: Pulling from library/debian
+b0a8c25fcc4a: Pulling fs layer
+b0a8c25fcc4a: Download complete
+b0a8c25fcc4a: Pull complete
+Digest: sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+Status: Downloaded newer image for debian:trixie
+=== Grammalecte seul
+OK      "J'ai changer le vérin." → "J'ai changé le vérin." ['er']
+OK      'Je vous envoi le rapport demain.' → 'Je vous envoie le rapport demain.' ['verbe']
+OK      "La machine a été réparé hier par l'équipe du matin." → "La machine a été réparée hier par l'équipe du matin." ['accord-etre']
+OK      'Il faut vérifié les contact NO et NF.' → 'Il faut vérifier les contacts NO et NF.' ['er', 'pluriel']
+OK      "Si j'aurais su, j'aurais commandé la pièce." → "Si j'avais su, j'aurais commandé la pièce." ['si']
+OK      'Ils mange a la cantine.' → 'Ils mangent à la cantine.' ['a', 'verbe']
+OK      'On à remplacé les deux capteur de la machine.' → 'On a remplacé les deux capteurs de la machine.' ['a', 'pluriel']
+OK      "C'est moi qui a fait le réglage." → "C'est moi qui ai fait le réglage." ['verbe']
+OK      'Je pense que sa va marcher.' → 'Je pense que ça va marcher.' ['sa']
+OK      "Les pièces que j'ai contrôlé sont bonnes." → "Les pièces que j'ai contrôlées sont bonnes." ['accord-avoir']
+OK      'Vous pouvez me joindre au atelier.' → "Vous pouvez me joindre à l'atelier." ['elision']
+OK      'Nous avons rencontrer un problème avec le gravage laser.' → 'Nous avons rencontré un problème avec le gravage laser.' ['er']
+OK      'Tu est en retard.' → 'Tu es en retard.' ['verbe']
+OK      'Les opérateurs on fini leur poste.' → 'Les opérateurs ont fini leur poste.' ['on']
+OK      'Je doit finir avant midi.' → 'Je dois finir avant midi.' ['verbe']
+OK      "Ces l'équipe B qui commence." → "C'est l'équipe B qui commence." ['cest']
+OK      'Il ma dit que la résistance est trop haute.' → "Il m'a dit que la résistance est trop haute." ['ma']
+OK      "Je suis aller voir le chef d'équipe." → "Je suis allé voir le chef d'équipe." ['er']
+OK      'La maintenance a prit le moteur.' → 'La maintenance a pris le moteur.' ['participe']
+OK      'Cette outil est cassé.' → 'Cet outil est cassé.' ['genre']
+OK      'Les vérins sont bloquer.' → 'Les vérins sont bloqués.' ['er']
+OK      'Je voulait savoir si tu viens.' → 'Je voulais savoir si tu viens.' ['verbe']
+OK      'Malgré que le test soit bon, la pièce est rebutée.' → 'Bien que le test soit bon, la pièce est rebutée.' ['malgre']
+OK      'La machine fonctionne parfaitement et la production a repris à dix heures.' → 'La machine fonctionne parfaitement et la production a repris à dix heures.' []
+OK      'Nous avons remplacé le distributeur, puis nous avons relancé un lot complet.' → 'Nous avons remplacé le distributeur, puis nous avons relancé un lot complet.' []
+OK      "Pouvez-vous m'envoyer la référence du capteur, s'il vous plaît ?" → "Pouvez-vous m'envoyer la référence du capteur, s'il vous plaît ?" []
+OK      "Bonjour,\nJ'ai finit le rapport.\n\nCordialement,\nPaul" → "Bonjour,\nJ'ai fini le rapport.\n\nCordialement,\nPaul" ['participe']
+27 phrases en 0.1 s, 0 ratées
+mots du métier acceptés : True []
+OK      les phrases, sans renfort
+Je dois partir, les machine son arrêté.
+  doit → dois : Trouve qui fait l'action. Avec « tu », il y a presque toujours un s : tu es, tu viens. Avec « je », jamais de t : je dois. Avec « ils », c'est -ent ou -ont : ils mangent.
+fenêtre ouverte en 1 s
+fenêtre 980 x 620
+--- le fichier, après :
+Bonjour,
+Il faut vérifier les contacts de la machine. Les opérateurs ont fini leur poste.
+J'ai changé le vérin ce matin, sa marche.
+Merci.
+---
+OK      le texte corrigé est revenu dans l'éditeur
+OK      le nombre de fautes est retenu, pas le texte
+{"on": {"2027-01-02": 1}, "ce": {"2027-01-02": 1}, "er": {"2027-01-02": 2}, "pluriel": {"2027-01-02": 1}}
+OK      un seul correcteur tourne
+=== Avec le renfort
+
+C'est prêt. Sélectionne un texte, puis appuie sur Windows + C.
+
+[1;32mTerminé.[0m
+392M	/opt/volt-correcteur
+OK      "J'ai changer le vérin." → "J'ai changé le vérin." ['er']
+OK      'Je vous envoi le rapport demain.' → 'Je vous envoie le rapport demain.' ['verbe']
+OK      "La machine a été réparé hier par l'équipe du matin." → "La machine a été réparée hier par l'équipe du matin." ['accord-etre']
+OK      'Il faut vérifié les contact NO et NF.' → 'Il faut vérifier les contacts NO et NF.' ['er', 'pluriel']
+OK      "Si j'aurais su, j'aurais commandé la pièce." → "Si j'avais su, j'aurais commandé la pièce." ['si']
+OK      'Ils mange a la cantine.' → 'Ils mangent à la cantine.' ['a', 'verbe']
+OK      'On à remplacé les deux capteur de la machine.' → 'On a remplacé les deux capteurs de la machine.' ['a', 'pluriel']
+OK      "C'est moi qui a fait le réglage." → "C'est moi qui ai fait le réglage." ['verbe']
+OK      'Je pense que sa va marcher.' → 'Je pense que ça va marcher.' ['sa']
+OK      "Les pièces que j'ai contrôlé sont bonnes." → "Les pièces que j'ai contrôlées sont bonnes." ['accord-avoir']
+OK      'Vous pouvez me joindre au atelier.' → "Vous pouvez me joindre à l'atelier." ['elision']
+OK      'Nous avons rencontrer un problème avec le gravage laser.' → 'Nous avons rencontré un problème avec le gravage laser.' ['er']
+OK      'Tu est en retard.' → 'Tu es en retard.' ['verbe']
+OK      'Les opérateurs on fini leur poste.' → 'Les opérateurs ont fini leur poste.' ['on']
+OK      'Je doit finir avant midi.' → 'Je dois finir avant midi.' ['verbe']
+OK      "Ces l'équipe B qui commence." → "C'est l'équipe B qui commence." ['cest']
+OK      'Il ma dit que la résistance est trop haute.' → "Il m'a dit que la résistance est trop haute." ['ma']
+OK      "Je suis aller voir le chef d'équipe." → "Je suis allé voir le chef d'équipe." ['er']
+OK      'La maintenance a prit le moteur.' → 'La maintenance a pris le moteur.' ['participe']
+OK      'Cette outil est cassé.' → 'Cet outil est cassé.' ['genre']
+OK      'Les vérins sont bloquer.' → 'Les vérins sont bloqués.' ['er']
+OK      'Je voulait savoir si tu viens.' → 'Je voulais savoir si tu viens.' ['verbe']
+OK      'Malgré que le test soit bon, la pièce est rebutée.' → 'Bien que le test soit bon, la pièce est rebutée.' ['malgre']
+OK      'La machine fonctionne parfaitement et la production a repris à dix heures.' → 'La machine fonctionne parfaitement et la production a repris à dix heures.' []
+OK      'Nous avons remplacé le distributeur, puis nous avons relancé un lot complet.' → 'Nous avons remplacé le distributeur, puis nous avons relancé un lot complet.' []
+OK      "Pouvez-vous m'envoyer la référence du capteur, s'il vous plaît ?" → "Pouvez-vous m'envoyer la référence du capteur, s'il vous plaît ?" []
+OK      "Bonjour,\nJ'ai finit le rapport.\n\nCordialement,\nPaul" → "Bonjour,\nJ'ai fini le rapport.\n\nCordialement,\nPaul" ['participe']
+OK      'Les capteurs son en panne depuis se matin.' → 'Les capteurs sont en panne depuis ce matin.' ['ce', 'son']
+OK      'Le test est pas bon.' → "Le test n'est pas bon." ['ne']
+OK      '😀 Les opérateurs on fini.' → '😀 Les opérateurs ont fini.' ['on']
+30 phrases en 61.0 s, 0 ratées
+mots du métier acceptés : True []
+OK      les phrases, avec le renfort
+fenêtre ouverte en 1 s
+fenêtre 980 x 620
+--- le fichier, après :
+Bonjour,
+Il faut vérifier les contacts de la machine. Les opérateurs ont fini leur poste.
+J'ai changé le vérin ce matin, ça marche.
+Merci.
+---
+OK      « ça marche » est trouvé grâce au renfort
+  RSS COMMAND
+543692 java -Xmx700m -cp languagetool-server.jar org.languagetool.server.HTTPServer --port 40969
+120064 python3 /usr/local/lib/volt/correcteur/fenetre.py --texte /run/user/1000/corriger.xbIBir --fenetre 6291459 --clas
+99652 xfwm4
+OK      le renfort s'arrête avec le correcteur
+FIN 0
