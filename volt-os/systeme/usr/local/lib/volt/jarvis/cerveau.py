@@ -134,7 +134,7 @@ class Cerveau:
             if re.match(r"\s*(oui|ouais|ok|d'accord|vas y|je confirme|confirme|bien sur|allez)\b", actions.plat(texte)):
                 yield "texte", actions.executer(nom, valeur, prevenir)
                 return
-            if re.match(r"\s*(non|annule|surtout pas|laisse)\b", actions.plat(texte)):
+            if re.match(r"\s*(non|no|nan|annule|surtout pas|laisse)\b", actions.plat(texte)):
                 yield "texte", "Très bien, je ne fais rien."
                 return
         connu = actions.comprendre(texte)

@@ -105,7 +105,7 @@ class Oreille:
 
     def transcrire(self, son):
         seg, _ = self.whisper.transcribe(son, language="fr", beam_size=3, condition_on_previous_text=False, without_timestamps=True,
-                                         hotwords="Jarvis, fais-moi mon brief. Montre-moi le vérin, démonte-le. Firefox Steam GeForce NOW LibreOffice YouTube Kali Volt OS Wi-Fi")
+                                         hotwords="Jarvis Firefox Steam GeForce NOW LibreOffice YouTube Kali Volt OS Wi-Fi")
         t = " ".join(s.text.strip() for s in seg if s.no_speech_prob < 0.7).strip()
         # Phrases que Whisper invente parfois dans le bruit
         return "" if re.search(r"(?i)sous-titr|amara\.org|merci d'avoir regard", t) else t

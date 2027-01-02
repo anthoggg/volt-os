@@ -666,6 +666,7 @@ def comprendre(texte):
     p, t = p[m.end():], texte[m.end():]
     f = re.search(r"\s*(?:s'il (?:te|vous) plait|stp|merci(?: beaucoup)?|maintenant|tout de suite)?\s*$", p)
     p, t = p[:f.start()], t[:f.start()]
+    p = re.sub(r"\b(monte|baisse|coupe|augmente|diminue|remets?)( le) (sang|sont)\b", r"\1\2 son ", p)     # mal entendu ; la longueur ne change pas
     ch = lambda motif: re.search(motif, p)
     orig = lambda mm, g=1: t[mm.start(g):mm.end(g)].strip(" .,?!:")
 
@@ -758,7 +759,7 @@ def comprendre(texte):
     if mm := ch(r"^\s*(?:combien (?:ca |sa )?(?:font|fait)|calcule|ca fait combien|c'est combien)\s+(.+)$"):
         r = calcul(mm.group(1))
         if r: return ("dire", r)
-    if mm := ch(r"^\s*(?:ouvre|lance|demarre|ouvrir|lancer|va sur|allume)\s+(.+)$"):
+    if mm := ch(r"^\s*(?:ouvres?|lances?|demarres?|ouvrir|lancer|va sur|allumes?)\s+(.+)$"):
         return ("ouvrir", re.sub(r"(?i)^moi ", "", orig(mm)))
     return None
 
