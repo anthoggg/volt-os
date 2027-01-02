@@ -211,12 +211,65 @@
     "t": "Jarvis, ton assistant vocal",
     "liste": [
      "Installe d'abord le pilote NVIDIA si ton PC a une carte GeForce, puis Centre @NOM@ → « Installer Jarvis ». Prévois environ 6 Go à télécharger.",
-     "Ouvre-le avec <b>Windows+J</b>. Refais Windows+J, ou clique sur le cercle, puis parle. Tu peux aussi écrire. Échap l'interrompt.",
+     "Ouvre-le avec <b>Windows+J</b> : il s'affiche en grand. Refais Windows+J, ou clique sur le cercle, puis parle. Tu peux aussi écrire. Échap l'interrompt ou ferme un panneau.",
      "Exemples : « ouvre Steam », « mets le volume à 30 », « quelle est la météo à Lyon demain », « rappelle-moi dans 10 minutes de sortir le plat », « note que… », « à quoi sert la commande chmod ».",
-     "Menu ≡ → « Répondre quand je dis Hey Jarvis » : il écoute alors en permanence, sur ton PC seulement. Prononce « Hé Djarvis ».",
+     "Réglages → « Répondre quand vous dites Hey Jarvis » : il écoute alors en permanence, sur ton PC seulement. Prononce « Hé Djarvis ».",
      "Les ordres simples sont immédiats. Les questions libres passent par un petit modèle de langage : il peut se tromper, vérifie ce qui est important.",
-     "Ta voix ne quitte pas le PC. Seules la météo (le nom de la ville) et les recherches Wikipédia (le sujet) vont sur Internet, et ça se coupe dans le menu ≡.",
+     "Ta voix ne quitte pas le PC. Seules la météo (le nom de la ville) et les recherches Wikipédia (le sujet) vont sur Internet, et ça se coupe dans les réglages.",
      "Il n'utilise de la mémoire que quand il est ouvert : ferme-le avant de jouer. Pour l'enlever : <code>volt-installer jarvis-retirer</code>"
+    ]
+   },
+   {
+    "t": "Jarvis : ta journée, tes pièces, sa mémoire",
+    "table": [
+     [
+      "Ce que tu veux",
+      "Dis-lui"
+     ],
+     [
+      "Le point de la journée",
+      "« Fais-moi mon brief »"
+     ],
+     [
+      "Un rappel, même plusieurs jours avant",
+      "« Rappelle-moi mardi à 14 heures de passer au garage »"
+     ],
+     [
+      "Un objectif",
+      "« Mon objectif du jour est de finir l'exercice 3 », puis « objectif atteint »"
+     ],
+     [
+      "Suivre ton équipe",
+      "« Cette semaine, je suis du matin ». Il alterne ensuite chaque semaine"
+     ],
+     [
+      "Vérifier la sécurité",
+      "« Je suis protégé ? »"
+     ],
+     [
+      "Ranger tes téléchargements",
+      "« Range mes téléchargements ». Pour revenir en arrière : « annule le rangement »"
+     ],
+     [
+      "Voir une pièce en 3D",
+      "« Affiche ma pièce » montre ton dernier fichier STL ou 3MF. « Montre-moi le vérin » prend une pièce de l'Atelier"
+     ],
+     [
+      "La démonter",
+      "« Démonte-la », puis « remonte-la »"
+     ],
+     [
+      "Lui apprendre quelque chose",
+      "« Retiens que mon chien s'appelle Max ». Jamais de mot de passe"
+     ],
+     [
+      "Voir ou effacer sa mémoire",
+      "« Montre ta mémoire ». Un clic sur une étoile montre l'échange"
+     ],
+     [
+      "Passer d'une taille à l'autre",
+      "« Mets-toi en petit », « grand écran »"
+     ]
     ]
    },
    {

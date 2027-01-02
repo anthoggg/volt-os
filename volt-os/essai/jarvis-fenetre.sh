@@ -6,6 +6,7 @@ pulseaudio --start --exit-idle-time=-1; sleep 1
 pactl load-module module-null-sink sink_name=hp >/dev/null; pactl load-module module-null-sink sink_name=micro >/dev/null
 pactl set-default-sink hp; pactl set-default-source micro.monitor
 xfwm4 >/dev/null 2>&1 & sleep 1
+mkdir -p ~/.config/jarvis; echo '{"appel": false, "grand": false}' > ~/.config/jarvis/reglages.json   # cet essai regarde la petite fenêtre
 photo() { import -window root /r/$1.png; }
 /opt/volt-jarvis/python/bin/python3 -B - <<'P'
 import sys, wave; sys.path.insert(0, "/usr/local/lib/volt/jarvis"); import voix

@@ -6,7 +6,7 @@ gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gio, GLib, Gtk
 
-import cerveau, reglages, voix
+import actions, cerveau, ecran, journee, memoire, reglages, voix
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
@@ -28,12 +28,18 @@ class Jarvis(Gtk.Application):
         self.fen = None
         self.etat, self.niveau, self.demandes, self.vivant, self.couper = "charge", 0., queue.Queue(), True, False
         self.cerveau, self.oreille, self.bouche = cerveau.Cerveau(), voix.Oreille(), voix.Bouche()
+        self.ecran, self.menus = ecran.Ecran(self), {}
+        self.bouche.niveau = lambda n: self.ecran.pousser(t="niveau", v=round(n, 2))
+        actions.afficher, journee.prevenir = self._afficher, self._rappel
 
     # --- Fenêtre
     def do_activate(self):
         if self.fen:  # Windows+J quand Jarvis est déjà ouvert : il se met à écouter
-            self.fen.show_all()
-            self.fen.present()
+            if self.ecran.ouvert():
+                self.ecran.devant()
+            else:
+                self.fen.show_all()
+                self.fen.present()
             self.toucher()
             return
         css = Gtk.CssProvider()
@@ -68,7 +74,10 @@ class Jarvis(Gtk.Application):
         self.icone = Gtk.StatusIcon.new_from_icon_name("volt-jarvis")
         self.icone.set_tooltip_text("Jarvis")
         self.icone.connect("activate", lambda *_: self.fen.present())
-        self.fen.show_all()
+        self.fen.get_child().show_all()
+        barre.show_all()
+        if not (reglages.lire("grand") and self.ecran.ouvrir()):
+            self.fen.show_all()
         self.saisie.grab_focus()
         GLib.timeout_add(40, self._animer)
         GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, signal.SIGTERM, self.quitter)
@@ -79,8 +88,9 @@ class Jarvis(Gtk.Application):
         for cle, nom in (("appel", "Répondre quand je dis « Hey Jarvis »"), ("voix", "Répondre à voix haute"), ("internet", "Utiliser Internet (météo, Wikipédia)")):
             c = Gtk.CheckMenuItem(label=nom, active=reglages.lire(cle))
             c.connect("toggled", self._reglage, cle)
+            self.menus[cle] = c
             m.append(c)
-        for nom, f in (("Tout oublier et effacer l'écran", self._oublier), ("Que sais-tu faire ?", lambda *_: self.demandes.put(("texte", "aide"))), ("Quitter", lambda *_: self.quitter())):
+        for nom, f in (("Grand écran", lambda *_: self.grand()), ("Effacer la conversation", self._oublier), ("Voir ou effacer ma mémoire", lambda *_: actions.memoire()), ("Que sais-tu faire ?", lambda *_: self.demandes.put(("texte", "aide"))), ("Quitter", lambda *_: self.quitter())):
             i = Gtk.MenuItem(label=nom)
             i.connect("activate", f)
             m.append(i)
@@ -105,8 +115,51 @@ class Jarvis(Gtk.Application):
             return True
         self.quitter()
 
+    # --- Le grand écran
+    def _afficher(self, nom, d):
+        if nom == "petit":
+            self._ui(self.petit)
+        elif nom == "grand":
+            self._ui(self.grand)
+        else:
+            self._ui(self._panneau, nom, d)
+
+    def _panneau(self, nom, d):
+        self.ecran.montrer(nom, d)
+        if self.ecran.ouvert():
+            self.fen.hide()
+
+    def grand(self):
+        if self.ecran.ouvrir():
+            self.fen.hide()
+
+    def petit(self):
+        self.ecran.fermer()
+        self.fen.show_all()
+        self.fen.present()
+
+    def ecran_ferme(self):
+        """La grande fenêtre a été fermée par l'utilisateur : comme la croix de la petite."""
+        if self.vivant:
+            self._ui(lambda: self.fen.get_visible() or reglages.lire("appel") or self.quitter())
+
+    def fermer(self):
+        self.ecran.fermer()
+        self.ecran_ferme()
+
+    def dire(self, t):
+        self.taire()
+        self.demandes.put(("texte", t))
+
+    def choisir(self, cle, v):
+        if cle in self.menus:
+            self._ui(self.menus[cle].set_active, v)
+        else:
+            reglages.ecrire(cle, v)
+
     def quitter(self, *_):
         self.vivant = False
+        self.ecran.fermer()
         self.couper = self.cerveau.arret = True
         self.bouche.taire()
         self.cerveau.fermer()
@@ -158,6 +211,7 @@ class Jarvis(Gtk.Application):
         c.stroke()
 
     def _ajouter(self, style, morceau, neuf=True):
+        self.ecran.pousser(t=style, v=morceau, neuf=neuf)
         t = self.texte.get_buffer()
         if neuf and t.get_char_count():
             t.insert(t.get_end_iter(), "\n")
@@ -165,6 +219,8 @@ class Jarvis(Gtk.Application):
         GLib.idle_add(lambda: self.defile.get_vadjustment().set_value(self.defile.get_vadjustment().get_upper()) and False)
 
     def _mettre(self, etat):
+        if etat != self.etat:
+            self.ecran.pousser(t="etat", v=etat)
         self.etat = etat
         self.legende.set_text("Dites « Hey Jarvis », ou cliquez sur le cercle" if etat == "pret" and reglages.lire("appel") else ETATS[etat])
 
@@ -184,8 +240,7 @@ class Jarvis(Gtk.Application):
     def _ecrit(self, e):
         t = e.get_text().strip()
         if t:
-            self.taire()
-            self.demandes.put(("texte", t))
+            self.dire(t)
             e.set_text("")
 
     # --- Travail en arrière-plan
@@ -202,8 +257,11 @@ class Jarvis(Gtk.Application):
         threading.Thread(target=self.cerveau.prechauffer, daemon=True).start()
         bonjour = f"Bonjour {reglages.prenom()}. À votre service."
         self._ui(self._ajouter, "jarvis", bonjour)
+        manques = journee.reprendre()
+        if manques:
+            self._ui(self._ajouter, "jarvis", "Pendant mon absence : " + ", ".join(manques) + ".")
         if reglages.lire("voix"):
-            self.bouche.dire(bonjour)
+            self.bouche.dire(bonjour + (" Pendant mon absence, il y avait : " + ", ".join(manques) + "." if manques else ""))
         while self.vivant:
             self._ui(self._mettre, "pret")
             try:
@@ -224,7 +282,8 @@ class Jarvis(Gtk.Application):
                 self.oreille.charger_appel()
             self.bouche.attendre()
             if self.oreille.attendre_appel(lambda: self.vivant and self.demandes.empty() and reglages.lire("appel")):
-                self._ui(self.fen.show_all)
+                if not self.ecran.ouvert():
+                    self._ui(self.fen.show_all)
                 return ("ecouter",)
         except Exception as e:
             print("Appel :", e, file=sys.stderr)
@@ -251,6 +310,7 @@ class Jarvis(Gtk.Application):
 
     def _entendre(self, n):
         self.niveau = max(self.niveau, n)
+        self.ecran.pousser(t="niveau", v=round(n, 2))
 
     def _traiter(self, texte):
         self._ui(self._ajouter, "moi", texte)
@@ -272,12 +332,13 @@ class Jarvis(Gtk.Application):
         if reglages.lire("voix") and reste.strip() and not self.cerveau.arret:
             self._ui(self._mettre, "parle")
             self.bouche.dire(reste)
+        memoire.noter(texte, tout, self.cerveau.action)
         self.bouche.attendre()
         return tout.strip().endswith("?")
 
     def _rappel(self, texte):
         self._ui(self._ajouter, "jarvis", texte)
-        self._ui(self.fen.present)
+        self._ui(lambda: self.ecran.ouvert() and self.ecran.devant() or self.ecran.ouvert() or self.fen.present())
         self.bouche.dire(texte)
 
 

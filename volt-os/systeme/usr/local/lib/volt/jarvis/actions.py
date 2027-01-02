@@ -1,12 +1,17 @@
 """Ce que Jarvis sait faire sur le PC. Il ne peut rien lancer d'autre que cette liste :
 aucune phrase, même venue du modèle de langage, n'est exécutée comme une commande."""
-import ast, datetime, difflib, glob, json, operator, os, random, re, shutil, socket, subprocess, threading, unicodedata, urllib.parse, urllib.request
+import ast, datetime, difflib, glob, json, operator, os, random, re, shutil, socket, subprocess, threading, time, unicodedata, urllib.parse, urllib.request
 
 import reglages
+
+nb_blocs = 0        # éléments de la pièce affichée, dit par le grand écran
+afficher = None     # mis par la fenêtre : montre un panneau sur le grand écran
 
 JOURS = "lundi mardi mercredi jeudi vendredi samedi dimanche".split()
 MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
 A_CONFIRMER = {"veille": "Je mets le PC en veille. Vous confirmez ?", "eteindre": "J'éteins le PC. Vous confirmez ?", "redemarrer": "Je redémarre le PC. Vous confirmez ?"}
+# Demandé mot pour mot, c'est fait. Deviné par le modèle de langage, il faut un oui.
+A_CONFIRMER_SI_DEVINE = {"ranger": "Je range vos téléchargements par genre. Vous confirmez ?", "oublier": "J'efface ce souvenir. Vous confirmez ?", "maj": "J'ouvre la mise à jour du système. Vous confirmez ?"}
 
 # nom : (ce que ça fait, ce qu'il faut donner). Cette liste est aussi montrée au modèle de langage.
 ACTIONS = {
@@ -19,7 +24,22 @@ ACTIONS = {
     "etat": ("donner la mémoire, la place sur le disque et la température du PC", ""),
     "sante": ("dire si le PC travaille ou chauffe trop, et quel programme en est la cause", ""),
     "meteo": ("donner la météo", "la ville, ou vide"),
-    "minuteur": ("lancer un minuteur ou un rappel", "la durée, puis le motif. Exemple : 10 minutes, sortir le plat"),
+    "minuteur": ("lancer un minuteur ou un rappel", "la durée ou le moment, puis le motif. Exemples : 10 minutes, sortir le plat ; demain à 8 heures, appeler le garage"),
+    "rappels": ("dire les rappels prévus", ""),
+    "brief": ("faire le brief : la journée, la météo, les rappels, l'état du PC", ""),
+    "objectif": ("fixer ou rappeler l'objectif du jour", "l'objectif, ou vide"),
+    "objectif_fait": ("dire que l'objectif du jour est atteint", ""),
+    "equipe": ("dire si la semaine de travail est du matin ou de l'après-midi", "matin, après-midi, ou vide pour demander"),
+    "protege": ("faire le bilan de sécurité du PC", ""),
+    "ranger": ("ranger le dossier Téléchargements par genre", ""),
+    "deranger": ("annuler le dernier rangement des téléchargements", ""),
+    "piece": ("montrer une pièce en 3D", "son nom, ou vide pour la dernière"),
+    "demonter": ("écarter les éléments de la pièce 3D affichée", ""),
+    "remonter": ("remettre ensemble les éléments de la pièce 3D affichée", ""),
+    "memoire": ("montrer la mémoire de Jarvis", ""),
+    "retenir": ("retenir un fait sur l'utilisateur", "le fait, en une phrase"),
+    "oublier": ("oublier un fait retenu", "le sujet"),
+    "ecran": ("passer du grand écran à la petite fenêtre", "grand ou petit"),
     "note": ("écrire une note", "le texte de la note"),
     "lire_notes": ("lire les dernières notes", ""),
     "chercher": ("ouvrir une recherche sur Internet", "les mots à chercher"),
@@ -207,13 +227,19 @@ def date(_=""):
     return f"Nous sommes le {JOURS[j.weekday()]} {'premier' if j.day == 1 else j.day} {MOIS[j.month - 1]} {j.year}."
 
 
-def batterie(_=""):
+def charge():
     for b in sorted(glob.glob("/sys/class/power_supply/BAT*")):
         try:
-            n = open(b + "/capacity").read().strip()
-            e = open(b + "/status").read().strip()
-        except OSError:
+            return int(open(b + "/capacity").read()), open(b + "/status").read().strip()
+        except (OSError, ValueError):
             continue
+    return None
+
+
+def batterie(_=""):
+    c = charge()
+    if c:
+        n, e = c
         return f"Batterie à {n} %, " + {"Charging": "en charge.", "Discharging": "sur batterie.", "Full": "pleine."}.get(e, "sur secteur.")
     return "Je ne vois pas de batterie sur ce PC."
 
@@ -254,6 +280,40 @@ CIEL = [((0,), "ciel dégagé"), ((1, 2), "quelques nuages"), ((3,), "ciel couve
         (range(71, 78), "neige"), (range(80, 83), "averses"), ((85, 86), "averses de neige"), (range(95, 100), "orages")]
 
 
+def ciel(c):
+    return next((n for codes, n in CIEL if c in codes), "temps variable")
+
+
+def _prevoir(v):
+    """Rend (lieu, prévisions), ou None si la ville est inconnue."""
+    g = telecharger_json("https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name=" + urllib.parse.quote(v)).get("results")
+    if not g:
+        return None
+    g = g[0]
+    return g, telecharger_json(f"https://api.open-meteo.com/v1/forecast?latitude={g['latitude']}&longitude={g['longitude']}&timezone=auto&forecast_days=2"
+                               "&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max")
+
+
+_meteo = [0, None, ""]
+
+
+def previsions():
+    """La météo de la ville déjà connue, pour le grand écran et le brief. Redemandée au plus toutes les 20 minutes."""
+    v = reglages.lire("ville")
+    if not v or not reglages.lire("internet"):
+        return None
+    if time.time() - _meteo[0] < 1200 and _meteo[2] == v:
+        return _meteo[1]
+    try:
+        g, d = _prevoir(v)
+        j = d["daily"]
+        _meteo[:] = [time.time(), {"ville": g["name"], "temp": round(d["current"]["temperature_2m"]), "ciel": ciel(d["current"]["weather_code"]), "min": round(j["temperature_2m_min"][0]),
+                                   "max": round(j["temperature_2m_max"][0]), "pluie": j["precipitation_probability_max"][0] or 0, "demain": {"ciel": ciel(j["weather_code"][1]), "min": round(j["temperature_2m_min"][1]), "max": round(j["temperature_2m_max"][1])}}, v]
+    except (OSError, ValueError, KeyError, TypeError, IndexError):
+        return _meteo[1] if _meteo[2] == v else None
+    return _meteo[1]
+
+
 def meteo(v):
     if not reglages.lire("internet"):
         return "L'accès à Internet est coupé dans mes réglages."
@@ -263,16 +323,13 @@ def meteo(v):
     if not v:
         return "Pour quelle ville ? Dites par exemple : météo à Lyon."
     try:
-        g = telecharger_json("https://geocoding-api.open-meteo.com/v1/search?count=1&language=fr&name=" + urllib.parse.quote(v)).get("results")
-        if not g:
+        r = _prevoir(v)
+        if not r:
             return f"Je ne trouve pas la ville {v}."
-        g = g[0]
-        d = telecharger_json(f"https://api.open-meteo.com/v1/forecast?latitude={g['latitude']}&longitude={g['longitude']}&timezone=auto&forecast_days=2"
-                             "&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_min,temperature_2m_max,precipitation_probability_max")
+        g, d = r
     except (OSError, ValueError, KeyError):
         return "Je n'arrive pas à joindre le service météo. Vérifiez Internet."
     reglages.ecrire("ville", g["name"])
-    ciel = lambda c: next((n for codes, n in CIEL if c in codes), "temps variable")
     j, i = d["daily"], int(demain)
     pluie = j["precipitation_probability_max"][i]
     fin = f"entre {round(j['temperature_2m_min'][i])} et {round(j['temperature_2m_max'][i])} degrés" + (f", risque de pluie {pluie} %" if pluie else "")
@@ -305,26 +362,31 @@ def _duree(p):
 
 
 def minuteur(v, prevenir=None):
+    import journee
     p = plat(v)
+    q = journee.moment(p)       # « à 18 heures » est un moment, « dans 2 heures » une durée
+    if q:
+        quand, debut, fin = q
+        motif = re.sub(r"(?i)^(?:de |d'|que |qu'|pour |il faut que |,|:)+", "", re.sub(r"\s+", " ", v[:debut] + " " + v[fin:]).strip(" .,:")).strip(" .,:")
+        journee.ajouter(quand, motif)
+        return f"C'est noté, {journee.dire_quand(quand)}{f' : {motif}' if motif else ''}."
     s = _duree(p)
     if not 1 <= s <= 86400:
-        return "Pour combien de temps ? Dites par exemple : minuteur de 10 minutes."
+        return "Pour quand ? Dites par exemple : dans 10 minutes, ou demain à 8 heures."
     m = re.search(r"(?:(?:pour|de|que)\s+|d')(?!\d)((?!(?:" + "|".join(NOMBRES) + r")\b).+)$", re.sub(r"dans\s+.*?(heures?|minutes?|secondes?)", lambda x: " " * len(x.group()), p))
     motif = v[m.start(1):m.end(1)].strip(" .,") if m and not _duree(m.group(1)) else (v.split(",", 1)[1].strip(" .") if "," in v else "")
     motif = re.sub(r"(?i)\s*dans\s+\S+\s+(heures?|minutes?|secondes?)$", "", motif)
-    texte = f"Rappel : {motif}." if motif else "Le minuteur est terminé."
-
-    def sonner():
-        reussi("notify-send", "-u", "critical", "Jarvis", texte)
-        if prevenir:
-            prevenir(texte)
-    t = threading.Timer(s, sonner)
-    t.daemon = True
-    t.start()
+    journee.ajouter(datetime.datetime.now() + datetime.timedelta(seconds=s), motif)
     h, r = divmod(s, 3600)
     mi, se = divmod(r, 60)
     dit = " ".join(f"{n} {u}{'s' if n > 1 else ''}" for n, u in ((h, "heure"), (mi, "minute"), (se, "seconde")) if n)
     return f"C'est noté, dans {dit}{f' : {motif}' if motif else ''}."
+
+
+def rappels(_=""):
+    import journee
+    l = journee.brief()["rappels"]
+    return "Vos rappels : " + " ; ".join(f"{x['v']}, {x['quand']}" for x in l[:5]) + "." if l else "Aucun rappel prévu."
 
 
 def _notes():
@@ -341,11 +403,15 @@ def note(v):
     return "C'est noté."
 
 
-def lire_notes(_=""):
+def dernieres_notes(n):
     try:
-        l = [x.split("  ", 1)[1].strip() for x in open(_notes(), encoding="utf-8") if "  " in x][-3:]
+        return [x.split("  ", 1)[1].strip() for x in open(_notes(), encoding="utf-8") if "  " in x][-n:]
     except OSError:
-        l = []
+        return []
+
+
+def lire_notes(_=""):
+    l = dernieres_notes(3)
     return "Vos dernières notes : " + " ; ".join(l) + "." if l else "Vous n'avez pas encore de note."
 
 
@@ -443,6 +509,108 @@ def sauvegarde(_=""):
     return (r.stdout.strip().splitlines() or ["La sauvegarde a échoué."])[0]
 
 
+# --- Le grand écran : chaque action rend la phrase à dire, et montre le détail
+def _montrer(nom, **d):
+    if afficher:
+        afficher(nom, d)
+
+
+def brief(_=""):
+    import journee
+    d = journee.brief()
+    _montrer("brief", brief=d)
+    return journee.dire_brief(d)
+
+
+def objectif(v):
+    import journee
+    return journee.objectif(v)
+
+
+def objectif_fait(_=""):
+    import journee
+    return journee.objectif_fait()
+
+
+def equipe(v):
+    import journee
+    return journee.equipe(v)
+
+
+def protege(_=""):
+    import protection
+    b = protection.bilan()
+    if b:
+        _montrer("protege", bilan=b)
+    return protection.dire(b)
+
+
+def ranger(_=""):
+    import rangement
+    r = rangement.ranger()
+    if r is None:
+        return "Je ne trouve pas le dossier Téléchargements."
+    if not r["total"]:
+        return "Vos téléchargements sont déjà rangés."
+    _montrer("range", rangement=r)
+    return f"{r['total']} fichier{'s rangés' if r['total'] > 1 else ' rangé'} : " + ", ".join(f"{n} dans {g}" for g, n in r["genres"][:3]) + ". Pour revenir en arrière, dites : annule le rangement."
+
+
+def deranger(_=""):
+    import rangement
+    n = rangement.deranger()
+    return f"{n} fichier{'s remis' if n > 1 else ' remis'} à sa place.".replace("remis à sa", "remis à leur" if n > 1 else "remis à sa") if n else "Il n'y a pas de rangement à annuler."
+
+
+def piece(v):
+    import pieces
+    x = pieces.trouver(v)
+    if not x:
+        return f"Je ne trouve pas de pièce « {v.strip()} ». Je lis les fichiers STL et 3MF de vos dossiers Projets, Documents et Téléchargements."
+    if not afficher:
+        return f"J'ai trouvé {x['nom']}. Ouvrez mon grand écran pour la voir."
+    _montrer("piece", piece=x)
+    return f"Voici : {x['nom']}."
+
+
+def demonter(_=""):
+    if nb_blocs == 1:
+        return "Cette pièce est d'un seul bloc, il n'y a rien à démonter."
+    _montrer("demonter")
+    return f"Voilà ses {nb_blocs} éléments." if afficher and nb_blocs else "Ouvrez d'abord une pièce sur mon grand écran."
+
+
+def remonter(_=""):
+    _montrer("remonter")
+    return "La voilà remontée." if afficher and nb_blocs else "Ouvrez d'abord une pièce sur mon grand écran."
+
+
+def memoire(_=""):
+    import memoire as m
+    t = m.tout()
+    _montrer("memoire", memoire=t)
+    n = len(t["faits"])
+    return (f"J'ai retenu {n} chose{'s' if n > 1 else ''} sur vous." if n else "Je n'ai encore rien retenu sur vous. Dites : retiens que…") + " Tout reste sur ce PC."
+
+
+def retenir(v):
+    import memoire as m
+    return m.retenir(v)
+
+
+def oublier(v):
+    import memoire as m
+    return m.oublier(v)
+
+
+def ecran(v):
+    petit = "petit" in plat(v)
+    if not afficher:
+        return "Le grand écran n'est pas disponible ici."
+    afficher("petit" if petit else "grand", {})
+    return "Me voilà en petit." if petit else "Me voilà en grand."
+
+
 # --- Calcul exact, sans passer par le modèle de langage
 _OP = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
 
@@ -499,6 +667,7 @@ def comprendre(texte):
     p, t = p[m.end():], texte[m.end():]
     f = re.search(r"\s*(?:s'il (?:te|vous) plait|stp|merci(?: beaucoup)?|maintenant|tout de suite)?\s*$", p)
     p, t = p[:f.start()], t[:f.start()]
+    p = re.sub(r"\b(monte|baisse|coupe|augmente|diminue|remets?)( le) (sang|sont)\b", r"\1\2 son ", p)     # mal entendu ; la longueur ne change pas
     ch = lambda motif: re.search(motif, p)
     orig = lambda mm, g=1: t[mm.start(g):mm.end(g)].strip(" .,?!:")
 
@@ -512,6 +681,29 @@ def comprendre(texte):
         return ("dire", random.choice(BLAGUES))
     if ch(r"^\s*(qui es tu|t'es qui|comment tu t'appelles|presente toi)\s*$"):
         return ("dire", "Je suis Jarvis, l'assistant de Volt OS. Je fonctionne sur votre PC, votre voix n'en sort pas.")
+    if ch(r"\b(brief|briefing|debrief)\b|\bmoi mon (brieve?s?|breves?|brif|bref|brefs)\b|^\s*fais(?: moi)? (le|un) point(?: (sur|de) ma journee)?\s*$|^\s*(resume|raconte)(?: moi)? ma journee|^\s*(c'est quoi|quel est) (le|mon) programme|^\s*quoi de prevu|\bqu'est ce que j'ai (de )?prevu"): return ("brief", "")
+    if ch(r"\b(je suis|suis je|on est|le pc est|mon pc est)\b.*\b(protege|en securite)\b|\b(bilan|etat|point|verifie)\b.*\bsecurite\b"): return ("protege", "")
+    if ch(r"\bannule\b.*\brangement\b|\bremets?\b.*\btelechargements?\b.*\b(comme avant|en desordre)\b"): return ("deranger", "")
+    if ch(r"\b(range|trie|classe|organise)r?\b.*\btelechargements?\b"): return ("ranger", "")
+    if ch(r"^\s*(demonte|eclate|ouvre la piece|separe)\b(?!.*\b(disque|cle|usb)\b)"): return ("demonter", "")
+    if ch(r"^\s*(remonte|rassemble|referme)\b(?! le (son|volume))"): return ("remonter", "")
+    if mm := ch(r"^\s*(?:affiche|montre|fais voir|ouvre|visualise)r?\s+(?:moi )?(?:ma |mes |la |le |les |l'|une? )?(?:derniere )?pieces?\b\s*(?:3d\b)?\s*(?:de |du |d'|nommee |appelee )?(.*)$"): return ("piece", orig(mm))
+    if mm := ch(r"^\s*(?:affiche|montre|fais voir|visualise)r?\s+(?:moi )?(?:ma |mon |mes |la |le |les |l'|une? )?(.+?)\s+(?:en )?(?:3d|trois d|trois dimensions)\s*$"): return ("piece", orig(mm))
+    if mm := ch(r"^\s*(?:affiche|montre|fais voir)r?\s+(?:moi )?(?:la |le |l'|une? )?((?:verin|robot|pince|ventouse|tapis|perceuse|presse|laser|elevateur|convoyeur|magasin|aiguillage|butee|capteur|cellule|coffret|pupitre|balance|colonne|barriere)\b.*)$"): return ("piece", orig(mm))
+    if (mm := ch(r"^\s*(?:affiche|montre|fais voir)r?\s+(?:moi )?(?:la |le |l'|une? )([a-z]+(?: [a-z]+){0,2})\s*$")) and not ch(r"\b(memoire|notes?|rappels?|heure|meteo|date)\b"):
+        import pieces                # « vérin » mal entendu, « vrin », reste un vérin
+        noms = {" ".join(plat(n).split()) for n in pieces.CATALOGUE.values()} | set(pieces.CATALOGUE)
+        if proche := difflib.get_close_matches(" ".join(mm.group(1).split()), noms, 1, .75): return ("piece", proche[0])
+    if ch(r"\b(montre|affiche|ouvre|voir)\b.*\b(ta|votre) memoire\b|\b(que|qu'est ce que) (tu|vous) (sais|savez|as retenu|avez retenu|retiens)\b.*\b(de|sur) moi\b"): return ("memoire", "")
+    if mm := ch(r"^\s*(?:retiens|souviens toi|memorise|rappelle toi)\s+(?:bien )?(?:que |qu'|de |:)?\s*(.+)$"): return ("retenir", orig(mm))
+    if mm := ch(r"^\s*oublie\s+(?:que |qu'|ce que (?:je t'ai|je) (?:dit|ai dit) (?:sur|de) )?(.+)$"): return ("oublier", orig(mm))
+    if ch(r"\bobjectif\b.*\b(fait|fini|atteint|termine|rempli)\b|^\s*(j'ai )?(fini|atteint|rempli) mon objectif"): return ("objectif_fait", "")
+    if mm := ch(r"^\s*(?:mon )?objectif(?: du jour| d'aujourd'hui| pour aujourd'hui)?\s*(?:c'est|est|sera|:)?\s*(?:de |d')?(.*)$"): return ("objectif", orig(mm))
+    if ch(r"\bquel est mon objectif\b"): return ("objectif", "")
+    if ch(r"\b(je suis|je travaille|j'etais|suis je|je bosse)\b.*\b(du|de l'|le|l'|d')\s?(matin|apres midi|equipe)\b.*\bsemaine|\bsemaine\b.*\b(je suis|je travaille|suis je|je bosse)\b.*\b(du|de l'|le|l'|d'|de quelle)\s?(matin|apres midi|equipe)\b"): return ("equipe", t)
+    if ch(r"\b(grand ecran|en grand|plein ecran)\b"): return ("ecran", "grand")
+    if ch(r"\b(petite fenetre|en petit|petit ecran|reduis toi)\b"): return ("ecran", "petit")
+    if ch(r"\b(quels sont|lis|montre|liste)\b.*\b(mes |les )rappels\b|^\s*mes rappels\s*$"): return ("rappels", "")
     if mm := ch(r"^\s*(?:rappelle(?:r)?(?: moi)?|previens(?: moi)?|(?:mets|lance|demarre|fais|regle|met)\s+(?:moi )?(?:un )?(?:minuteur|compte a rebours|rappel|chrono(?:metre)?)|minuteur|reveille(?: moi)?)\b(.*)$"):
         return ("minuteur", orig(mm))
     if mm := ch(r"^\s*(?:note[rz]?|prends?(?: en)? note|ajoute (?:a|dans) (?:mes )?notes?)\s*(?:que |qu'|de |d'|:)?\s*(.+)$"):
@@ -572,7 +764,7 @@ def comprendre(texte):
     if mm := ch(r"^\s*(?:combien (?:ca |sa )?(?:font|fait)|calcule|ca fait combien|c'est combien)\s+(.+)$"):
         r = calcul(mm.group(1))
         if r: return ("dire", r)
-    if mm := ch(r"^\s*(?:ouvre|lance|demarre|ouvrir|lancer|va sur|allume)\s+(.+)$"):
+    if mm := ch(r"^\s*(?:ouvres?|lances?|demarres?|ouvrir|lancer|va sur|allumes?)\s+(.+)$"):
         return ("ouvrir", re.sub(r"(?i)^moi ", "", orig(mm)))
     return None
 
