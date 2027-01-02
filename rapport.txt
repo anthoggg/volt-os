@@ -1,0 +1,120 @@
+Unable to find image 'debian:trixie' locally
+trixie: Pulling from library/debian
+b0a8c25fcc4a: Pulling fs layer
+b0a8c25fcc4a: Verifying Checksum
+b0a8c25fcc4a: Download complete
+b0a8c25fcc4a: Pull complete
+Digest: sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+Status: Downloaded newer image for debian:trixie
++ export DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
++ DEBIAN_FRONTEND=noninteractive
++ LANG=C.UTF-8
++ apt-get update -q
++ apt-get install -yq sudo wget ca-certificates python3 python3-gi xdg-user-dirs xfconf pulseaudio dbus-x11 xvfb xdotool imagemagick wmctrl adwaita-icon-theme librsvg2-common fonts-dejavu procps util-linux xfwm4 firefox-esr mousepad locales fonts-inter libgl1-mesa-dri gir1.2-gtk-3.0
++ echo 'fr_FR.UTF-8 UTF-8'
++ locale-gen
++ . /src/volt-os/commun.sh
+++++ dirname /src/volt-os/commun.sh
++++ cd /src/volt-os
++++ pwd
+++ ICI=/src/volt-os
+++ . /src/volt-os/reglages.conf
++++ NOM='Volt OS'
++++ CODE=volt
++++ VERSION=1.0
++++ DEPOT=https://github.com/anthoggg/volt-os
++++ SESSION_ESSAI=volt
+++ mktemp -d
++ t=/tmp/tmp.pMoPpJPgUu
++ preparer_systeme /tmp/tmp.pMoPpJPgUu
++ python3 /src/volt-os/tuto/generer.py /src/volt-os/systeme/usr/share/volt/tuto
+tuto : 257 commandes, 68 outils Kali, 55 applications, 60 fiches pratiques
++ mkdir -p /tmp/tmp.pMoPpJPgUu
++ cp -a /src/volt-os/systeme/. /tmp/tmp.pMoPpJPgUu/
++ chown -R root:root /tmp/tmp.pMoPpJPgUu
++ chmod -R u=rwX,go=rX /tmp/tmp.pMoPpJPgUu
++ chmod 755 /tmp/tmp.pMoPpJPgUu/usr/local/bin/batterie /tmp/tmp.pMoPpJPgUu/usr/local/bin/bilan /tmp/tmp.pMoPpJPgUu/usr/local/bin/jarvis /tmp/tmp.pMoPpJPgUu/usr/local/bin/kali /tmp/tmp.pMoPpJPgUu/usr/local/bin/tuto /tmp/tmp.pMoPpJPgUu/usr/local/bin/volt-atelier /tmp/tmp.pMoPpJPgUu/usr/local/bin/volt-centre /tmp/tmp.pMoPpJPgUu/usr/local/bin/volt-corriger /tmp/tmp.pMoPpJPgUu/usr/local/bin/volt-deb /tmp/tmp.pMoPpJPgUu/usr/local/bin/volt-imprimante /tmp/tmp.pMoPpJPgUu/usr/local/bin/volt-installer /tmp/tmp.pMoPpJPgUu/usr/local/bin/volt-jeu /tmp/tmp.pMoPpJPgUu/usr/local/bin/volt-kali-menu /tmp/tmp.pMoPpJPgUu/usr/local/bin/volt-maj /tmp/tmp.pMoPpJPgUu/usr/local/bin/volt-openplc /tmp/tmp.pMoPpJPgUu/usr/local/bin/volt-packs /tmp/tmp.pMoPpJPgUu/usr/local/bin/volt-photos /tmp/tmp.pMoPpJPgUu/usr/local/bin/volt-sante /tmp/tmp.pMoPpJPgUu/usr/local/bin/volt-sauvegarde /tmp/tmp.pMoPpJPgUu/usr/local/bin/volt-tuto /tmp/tmp.pMoPpJPgUu/usr/local/lib/volt/agent-polkit /tmp/tmp.pMoPpJPgUu/usr/local/lib/volt/apres /tmp/tmp.pMoPpJPgUu/usr/local/lib/volt/atelier /tmp/tmp.pMoPpJPgUu/usr/local/lib/volt/correcteur /tmp/tmp.pMoPpJPgUu/usr/local/lib/volt/fiche-kali /tmp/tmp.pMoPpJPgUu/usr/local/lib/volt/fond-ecran /tmp/tmp.pMoPpJPgUu/usr/local/lib/volt/jarvis /tmp/tmp.pMoPpJPgUu/usr/local/lib/volt/kali-outil /tmp/tmp.pMoPpJPgUu/usr/local/lib/volt/photos /tmp/tmp.pMoPpJPgUu/usr/local/lib/volt/premiere-session /tmp/tmp.pMoPpJPgUu/usr/local/lib/volt/sante
++ nommer /tmp/tmp.pMoPpJPgUu
++ grep -rlIE '@NOM@|@VERSION@|@DEPOT@' /tmp/tmp.pMoPpJPgUu
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.pMoPpJPgUu/usr/share/applications/volt-centre.desktop
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.pMoPpJPgUu/usr/share/volt/tuto/tuto.html
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.pMoPpJPgUu/usr/share/volt/tuto/tuto.json
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.pMoPpJPgUu/usr/local/bin/volt-centre
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.pMoPpJPgUu/usr/local/bin/tuto
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.pMoPpJPgUu/usr/local/bin/volt-maj
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.pMoPpJPgUu/usr/local/lib/volt/fond-ecran
++ read -r f
++ cp -a /tmp/tmp.pMoPpJPgUu/usr/. /usr/
++ gtk-update-icon-cache -q -f /usr/share/icons/hicolor
++ useradd -m -c Anthony -s /bin/bash anthony
++ echo 'anthony ALL=(ALL) NOPASSWD:ALL'
++ chmod 777 /r
++ python3 -B /src/volt-os/essai/jarvis-journee.py
++ grep -v '^OK'
+TOUT EST BON
++ '[' grand = oreille ']'
++ '[' grand = grand ']'
++ sed -i '/dire "3\/5/,/^FIN$/d' /usr/local/bin/volt-installer
++ bash -n /usr/local/bin/volt-installer
++ su - anthony -c 'volt-installer jarvis'
++ grep -v %
++ tail -5
+[1;36m==> 5/5 : raccourcis[0m
+
+Jarvis est prêt : touche Windows+J, ou l'icône sur le Bureau.
+
+[1;32mTerminé.[0m
++ '[' grand = grand ']'
++ su - anthony -c 'xdg-user-dirs-update; timeout 600 dbus-run-session bash /src/volt-os/essai/jarvis-grand.sh'
+dbus-daemon[9470]: [session uid=1000 pid=9470 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.1' (uid=1000 pid=9489 comm="xfwm4" label="unconfined")
+dbus-daemon[9470]: [session uid=1000 pid=9470 pidfd=5] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[9498]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=1000 pid=9489 comm="xfwm4" label="unconfined")
+dbus-daemon[9470]: [session uid=1000 pid=9470 pidfd=5] Activating service name='org.xfce.Xfconf' requested by ':1.3' (uid=1000 pid=9489 comm="xfwm4" label="unconfined")
+dbus-daemon[9498]: Successfully activated service 'org.a11y.atspi.Registry'
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+dbus-daemon[9470]: [session uid=1000 pid=9470 pidfd=5] Successfully activated service 'org.xfce.Xfconf'
+[0;93m2027-01-02 10:20:33.326201341 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+OK      le grand écran s'ouvre tout seul
+Cannot get client list properties.
+(_NET_CLIENT_LIST or _WIN_CLIENT_LIST)
+fenêtre après 2 s
+ouvert en 23 s
+OK      la petite fenêtre reste cachée
+0x00600003  0 cac03dc2d8e5 Jarvis — Mozilla Firefox
+météo : Lyon
+{'ville': 'Lyon', 'temp': 6, 'ciel': 'ciel couvert', 'min': 4, 'max': 8, 'pluie': 100, 'demain': {'ciel': 'averses', 'min': 1, 'max': 6}}
+OK      son accord est noté
+{ "voix": true, "appel": false, "internet": true, "ville": "Lyon", "prenom": "", "modele": "", "grand": true, "souvenirs": true, "equipe": ""}
+OK      il a entendu et gardé les échanges
+   Journée | Mon objectif du jour est de finir l'exercice 3 -> C'est votre objectif du jour.
+   Journée | Rappelle-moi mardi a 14 heures de passer au garage -> C'est noté, mardi à 14 h : passer au garage.
+   Journée | Fais-moi mon briève. -> Bonjour Anthony. Nous sommes samedi 2 janvier. À Lyon, ciel couvert, 6 degrés, entre 4 et 8 aujourd'hui, risque de pluie 100 %. Votre objectif du jour
+   Atelier | Montre-moi le vérin. -> Voici : Vérin.
+   Atelier | Démonte-le -> Voilà ses 36 éléments.
+   PC | Je suis protege ? -> 2 protections sur 6 sont en place. À corriger : pare-feu inactif ; mises à jour automatiques désactivées ; disque non chiffré. La marche à suivre est 
+   Notes | Montre ta mémoire -> Je n'ai encore rien retenu sur vous. Dites : retiens que… Tout reste sur ce PC.
+{"niveau": 1, "lecons": {}, "corriges": [["He is a French.", "He is French.", "Ici, on n'en met pas : on parle en général.", "2027-01-02"]], "minutes": 2, "cours": 1}
+OK      la voix anglaise est venue toute seule
+OK      le cours s'est fait à la voix, du début à la fin
+processeur, écran ouvert :
+0,0% 1,0% WebExte+
+0,0% 0,3% RDD
+0,0% 0,2% Utility+
+0,0% 0,7% Web
+0,0% 0,5% Web
+0,0% 0,5% Web
+OK      « en petit » ferme le grand et montre la petite fenêtre
+OK      « grand écran » le rouvre
+OK      fermer la fenêtre arrête tout
+OK      avec « Hey Jarvis », il reste à l'écoute, fenêtre fermée
+OK      plus rien ne tourne
+[0;93m2027-01-02 10:21:05.630277624 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+FIN GRAND 0
++ exit
