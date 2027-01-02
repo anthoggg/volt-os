@@ -13,6 +13,10 @@ xfce4-power-manager-plugins
 systemd-timesyncd
 xfce4-notifyd
 xfce4-screenshooter
+redshift
+tesseract-ocr
+tesseract-ocr-fra
+tesseract-ocr-eng
 xfce4-screensaver
 xfce4-taskmanager
 mousepad
@@ -77,6 +81,8 @@ pipewire-alsa
 wireplumber
 libspa-0.2-bluetooth
 pavucontrol
+pulseaudio-utils
+python3-numpy
 rtkit
 
 # --- Pilotes du matériel

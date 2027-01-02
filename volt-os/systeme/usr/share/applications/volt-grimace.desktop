@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Grimace
+Comment=Un visage ou un fruit en 3D à faire bouger, parler et filmer
+Exec=volt-grimace
+Icon=volt-grimace
+Terminal=false
+Categories=AudioVideo;Graphics;
+Keywords=visage;avatar;webcam;fruit;tiktok;vidéo;marionnette;personnage;
+StartupNotify=true
+StartupWMClass=volt-grimace

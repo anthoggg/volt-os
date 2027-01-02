@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Dictée
+Comment=Parle, le texte s'écrit tout seul là où est le curseur (Windows + H)
+Exec=volt-dicter
+Icon=volt-dicter
+Terminal=false
+Categories=Utility;Office;
+Keywords=dicter;voix;parler;écrire;micro;texte;
+StartupWMClass=volt-dictee

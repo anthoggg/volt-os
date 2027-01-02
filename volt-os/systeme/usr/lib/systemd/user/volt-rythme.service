@@ -1,0 +1,7 @@
+[Unit]
+Description=Rythme 2x8 : lumière, silence et rappel
+ConditionPathExists=%h/.config/volt/rythme.json
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/volt-rythme appliquer

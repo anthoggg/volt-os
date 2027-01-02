@@ -1,0 +1,4 @@
+#!/bin/bash
+# Lire le texte d'une image (Windows + T) : entoure une zone de l'écran. « volt-lire photo.png » lit un fichier.
+export PYTHONDONTWRITEBYTECODE=1
+exec /usr/bin/python3 /usr/local/lib/volt/lire/lire.py "$@"

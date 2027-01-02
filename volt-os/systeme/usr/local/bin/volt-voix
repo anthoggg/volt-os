@@ -1,0 +1,4 @@
+#!/bin/bash
+# Modificateur de voix en direct pour les appels sur le PC. « volt-voix robot » choisit une voix, « volt-voix arret » coupe.
+export PYTHONDONTWRITEBYTECODE=1
+exec /usr/bin/python3 /usr/local/lib/volt/voix/fenetre.py "$@"

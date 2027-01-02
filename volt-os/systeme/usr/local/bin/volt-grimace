@@ -1,0 +1,4 @@
+#!/bin/bash
+# Grimace : décris un visage ou un fruit, fais-le bouger avec la souris ou ta webcam, et filme.
+export PYTHONDONTWRITEBYTECODE=1
+exec /usr/bin/python3 /usr/local/lib/volt/grimace/serveur.py "$@"

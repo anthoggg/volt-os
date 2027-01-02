@@ -11,16 +11,18 @@ if [ ! -e "$veille" ]; then
 fi
 
 [ -e "$HOME/.config/volt/jeu" ] && volt-jeu session    # le PC a été éteint pendant le mode jeu
-# Raccourcis ajoutés par une mise à jour : Windows + G (mode jeu) et Windows + C (correcteur). Un raccourci déjà pris n'est jamais changé.
-touches="$HOME/.config/volt/raccourcis-1"
-if [ ! -e "$touches" ]; then
-  mkdir -p "${touches%/*}"
-  for r in "g volt-jeu" "c volt-corriger"; do
+# Raccourcis ajoutés par les mises à jour, une seule fois chacun. Un raccourci déjà pris n'est jamais changé.
+raccourcis() { # marque, puis « touche commande »
+  local marque="$HOME/.config/volt/raccourcis-$1" r p; shift
+  [ -e "$marque" ] && return; mkdir -p "${marque%/*}"
+  for r in "$@"; do
     p="/commands/custom/<Super>${r%% *}"
     xfconf-query -c xfce4-keyboard-shortcuts -p "$p" >/dev/null 2>&1 || xfconf-query -c xfce4-keyboard-shortcuts -p "$p" -n -t string -s "${r#* }" 2>/dev/null
   done
-  touch "$touches"
-fi
+  touch "$marque"
+}
+raccourcis 1 "g volt-jeu" "c volt-corriger"      # mode jeu, correcteur
+raccourcis 2 "h volt-dicter" "t volt-lire"       # dictée, texte d'une image
 
 bureau=$(xdg-user-dir DESKTOP 2>/dev/null); [ -d "$bureau" ] || { bureau="$HOME/Bureau"; mkdir -p "$bureau"; }
 # Marque les icônes comme sûres, sinon Xfce demande une confirmation (celle de l'installateur comprise)

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Lire le texte d'une image
+Comment=Entoure une zone de l'écran : le texte devient copiable et traduisible (Windows + T)
+Exec=volt-lire
+Icon=volt-lire
+Terminal=false
+Categories=Utility;
+Keywords=ocr;texte;image;traduire;capture;copier;
+StartupWMClass=volt-lire

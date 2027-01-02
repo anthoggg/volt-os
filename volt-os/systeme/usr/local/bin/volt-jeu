@@ -23,6 +23,7 @@ marche() {
     for _ in $(seq 40); do jarvis_ouvert || break; sleep .2; done
     phrases+=("Jarvis est fermé")
   fi
+  pkill -TERM -u "$(id -u)" -f '/volt/dictee/dicter\.py'   # la dictée garde son oreille en mémoire 10 minutes
   # le correcteur garde son dictionnaire en mémoire 10 minutes : on le ferme, sauf si un texte est à l'écran
   [ -n "$(xdotool search --onlyvisible --class volt-corriger 2>/dev/null)" ] || pkill -TERM -u "$(id -u)" -f '/volt/correcteur/fenetre\.py'
   # l'Atelier reste ouvert, mais réduit : caché, il ne dessine plus sa 3D

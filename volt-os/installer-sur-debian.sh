@@ -12,6 +12,14 @@ if [ "$mode" != --maj ]; then
   maison=$(getent passwd "$qui" | cut -d: -f6)
 fi
 
+if [ "$mode" = --maj ]; then
+  titre "Copie du système, pour pouvoir revenir en arrière"
+  command -v timeshift >/dev/null || { apt-get update -q && apt-get install -yq timeshift; } >/dev/null 2>&1 || true
+  if ! bash "$ICI/systeme/usr/local/lib/volt/retour" copier "avant la mise à jour" && [ -t 0 ]; then
+    read -rp "Continuer sans copie ? [o/N] " r; [[ $r == [oOyY]* ]] || { echo "Rien n'a été changé."; exit 1; }
+  fi
+fi
+
 if [ "$mode" != --maj ]; then
 titre "Sources de logiciels"
 s=/root/volt-sauvegarde-$(date +%Y%m%d-%H%M%S); mkdir -p "$s"

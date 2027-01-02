@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Grimace</title>
+<meta name="claude:search" content="Grimace fabrique une tête en 3D à partir d'une phrase en français (cheveux, yeux, peau, barbe, lunettes), puis on la fait grimacer en tirant des poignées rondes posées sur le visage. On peut aussi faire parler le personnage sur un son et filmer le résultat. On peut aussi choisir un fruit qui parle : banane, fraise, ananas. Marionnette de visage 3D, créateur de personnage, avatar animé.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><!--POLICE--><link rel="stylesheet" href="style.css"></head><body>
+<div id="appli"><header><h1>Grimace</h1><button id="annuler" disabled>Annuler</button><button id="miroir" aria-pressed="true">Symétrie</button><button id="ronds" aria-pressed="true">Poignées</button><button id="zero">Calme</button></header>
+<main id="plateau"><canvas id="scene" aria-label="Ton personnage en 3D"></canvas><div id="poignees"></div><div id="nom" hidden></div><div id="mot" role="status" hidden></div></main>
+<section id="panneau" aria-label="Réglages"><div id="onglets" role="tablist"></div><div id="corps"></div></section></div>
+<div id="resultat" hidden></div><div id="attente"><h1>Grimace</h1><div><i id="barre"></i></div><p>Je sculpte le visage…</p></div>
+<script type="module" src="app.js"></script></body></html>

@@ -1,0 +1,8 @@
+#!/bin/bash
+# Dictée (Windows + H) : parle, le texte s'écrit là où est le curseur. Encore Windows + H pour arrêter.
+export PYTHONDONTWRITEBYTECODE=1
+if [ ! -x /opt/volt-jarvis/python/bin/python3 ] || [ ! -d /opt/volt-jarvis/whisper ]; then
+  zenity --question --title="Dictée" --text="La dictée utilise l'oreille de Jarvis, qui n'est pas encore installée.\n\nInstaller Jarvis maintenant ?" --ok-label="Installer" --cancel-label="Plus tard" 2>/dev/null && exec xfce4-terminal --title="Jarvis" -x bash -c 'volt-installer jarvis; read -rp "Entrée pour fermer."'
+  exit 0
+fi
+exec /opt/volt-jarvis/python/bin/python3 /usr/local/lib/volt/dictee/dicter.py "$@"

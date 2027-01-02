@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Rythme 2x8
+Comment=La lumière, les notifications et le coucher suivent ton équipe de la semaine
+Exec=volt-rythme
+Icon=volt-rythme
+Terminal=false
+Categories=Utility;
+Keywords=équipe;faction;2x8;sommeil;nuit;lumière;horaires;travail;
+StartupWMClass=volt-rythme

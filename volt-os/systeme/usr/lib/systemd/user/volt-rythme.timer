@@ -1,0 +1,9 @@
+[Unit]
+Description=Rythme 2x8, toutes les 5 minutes
+
+[Timer]
+OnStartupSec=40
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

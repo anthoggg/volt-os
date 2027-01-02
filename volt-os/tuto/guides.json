@@ -108,6 +108,26 @@
      [
       "Impr. écran",
       "Capture d'écran"
+     ],
+     [
+      "Windows+C",
+      "Corrige le texte sélectionné"
+     ],
+     [
+      "Windows+H",
+      "Dicte au lieu d'écrire"
+     ],
+     [
+      "Windows+T",
+      "Copie le texte d'une image"
+     ],
+     [
+      "Windows+J",
+      "Appelle Jarvis"
+     ],
+     [
+      "Windows+G",
+      "Mode jeu"
      ]
     ]
    },
@@ -156,6 +176,15 @@
      "Un jeu tourne sur la petite puce graphique ? Dans Steam : clic droit sur le jeu → Propriétés → Options de lancement, et colle <code>__NV_PRIME_RENDER_OFFLOAD=1 __GLX_VENDOR_LIBRARY_NAME=nvidia %command%</code>.",
      "Clic sur l'icône de batterie pour choisir entre économie, équilibré et performance. <code>batterie 80</code> ménage la batterie si le PC reste branché.",
      "Armoury Crate n'existe pas sous Linux, et son équivalent <code>asusctl</code> n'est pas prévu pour Debian. Certains réglages, comme les effets de lumière du clavier, peuvent manquer."
+    ]
+   },
+   {
+    "t": "Revenir en arrière",
+    "liste": [
+     "Avant chaque mise à jour, le PC fait une copie du système. Il garde les trois dernières.",
+     "Quelque chose ne marche plus après une mise à jour ? Centre @NOM@ → <b>Revenir en arrière</b>, choisis la date, tape <code>oui</code>. Le PC redémarre tout seul.",
+     "Le Bureau ne démarre plus ? Au démarrage, choisis la ligne <b>Revenir en arrière</b> dans le menu, puis la date.",
+     "Tes fichiers personnels ne changent jamais. Mais ce n'est pas une sauvegarde : une copie ne sert à rien si le disque casse."
     ]
    },
    {
@@ -314,6 +343,61 @@
      "Chaque photo est copiée, vérifiée sur le téléphone, puis retirée du PC : même une énorme photothèque passe. Tu peux arrêter et reprendre quand tu veux.",
      "Les photos arrivent dans des albums « iCloud-2019 », « iCloud-2020 »… Une photo modifiée sur l'iPhone arrive modifiée. Relance l'outil plus tard : il ne prend que les nouvelles.",
      "Dans Google Photos, vérifie que la sauvegarde est coupée si tu ne veux rien envoyer chez Google. À la fin, désactive « Débogage USB »."
+    ]
+   }
+  ]
+ },
+ {
+  "id": "studio",
+  "titre": "Voix, visages, dictée, sommeil",
+  "blocs": [
+   {
+    "t": "Grimace : des visages et des fruits qui bougent",
+    "liste": [
+     "Ouvre <b>Grimace</b> dans le menu. Décris quelqu'un : « une femme brune, cheveux longs avec une frange, yeux verts », puis <b>Fabriquer</b>.",
+     "Demande ensuite un changement : « cheveux plus courts », « des lunettes », « un plus gros nez ». Pour un fruit : « une banane avec des lunettes de soleil ».",
+     "Tire les ronds blancs pour bouger les sourcils, la bouche ou la langue. Clique sur le visage et glisse pour tourner la tête. <b>Symétrie</b> fait bouger les deux côtés ensemble.",
+     "Onglet <b>Webcam</b> : ajoute le lecteur de visage une fois, puis allume la webcam. Le personnage copie ton visage. Garde la touche <kbd>L</kbd> enfoncée pour tirer la langue. Ton image reste sur ce PC.",
+     "Onglet <b>Parler</b> : choisis un enregistrement de ta voix, change-la si tu veux, et le personnage bouge la bouche dessus.",
+     "Onglet <b>Filmer</b> : la vidéo est rangée dans <code>Vidéos/Grimace</code>, en MP4, prête pour TikTok."
+    ]
+   },
+   {
+    "t": "Changer de voix pendant un appel",
+    "liste": [
+     "Ouvre <b>Modificateur de voix</b>, choisis un personnage, clique sur <b>Activer</b>.",
+     "Appelle ensuite avec Discord, WhatsApp Web ou Messenger, sur le PC. Si rien ne change, choisis <b>Micro Volt</b> dans les réglages audio de l'application.",
+     "<b>Essayer 4 secondes</b> t'enregistre et te fait écouter le résultat. <b>M'écouter</b> est fait pour un casque, sinon ça siffle.",
+     "Les deux réglages du bas changent la hauteur et la taille de la voix : tu peux fabriquer la tienne.",
+     "Au clavier : <code>volt-voix robot</code> change de voix, <code>volt-voix arret</code> coupe.",
+     "En appel, dis qui tu es si on te le demande : se faire passer pour quelqu'un pour tromper est interdit."
+    ]
+   },
+   {
+    "t": "Dicter au lieu d'écrire",
+    "liste": [
+     "Clique là où tu veux écrire, puis appuie sur <kbd>Windows</kbd> + <kbd>H</kbd>. Parle normalement : chaque phrase s'écrit, corrigée.",
+     "Tu peux dire : « à la ligne », « nouveau paragraphe », « point d'interrogation », « efface », « efface tout », « fin de la dictée ».",
+     "La première fois, compte quelques secondes de démarrage. Ensuite, c'est immédiat pendant 10 minutes.",
+     "La dictée utilise l'oreille de Jarvis : il doit être installé. Ta voix n'est ni envoyée, ni gardée."
+    ]
+   },
+   {
+    "t": "Copier le texte d'une image",
+    "liste": [
+     "Appuie sur <kbd>Windows</kbd> + <kbd>T</kbd>, puis entoure le texte avec la souris.",
+     "Corrige si besoin, puis <b>Copier</b>. <b>Traduire</b> marche si Jarvis est installé.",
+     "Le texte est mal lu ? Agrandis l'image avant, et entoure de plus près.",
+     "Un fichier : <code>volt-lire photo.png</code>."
+    ]
+   },
+   {
+    "t": "Suivre mon rythme 2x8",
+    "liste": [
+     "Ouvre <b>Rythme 2x8</b>, choisis ton équipe de la semaine et vérifie tes horaires. Clique sur <b>Allumer</b>.",
+     "Deux heures avant l'heure du coucher, l'écran devient plus chaud. Trente minutes avant, les notifications se taisent.",
+     "Quand tu travailles le matin, un rappel arrive 45 minutes avant l'heure de dormir.",
+     "Les semaines alternent toutes seules, et Jarvis utilise la même équipe. <b>Éteindre</b> remet tout comme avant."
     ]
    }
   ]
@@ -544,6 +628,25 @@
      "Apprendre un point au robot : clique sur lui, puis <b>Viser dans la 3D</b>, puis clique sur la pièce. Menu du point → « Ajouter un point 8 cm au-dessus » pour approcher sans rien toucher.",
      "Dans le programme : <code>R1_Point</code> reçoit le numéro, <code>R1_Aller</code> à 1 le fait bouger, <code>R1_EnPosition</code> dit qu'il est arrivé. Change de point dans une étape, teste l'arrivée dans la suivante.",
      "Commence par « Amener des pièces », puis « Trier par couleur ». Garde « Ligne complète » pour la fin."
+    ]
+   },
+   {
+    "t": "Ma machine : assembler des contacts",
+    "liste": [
+     "Dans <b>Autre machine</b>, choisis <b>Assembler des contacts</b>. C'est une machine inventée, pour s'entraîner : poser le poussoir, tester, graver, trier.",
+     "Blocs verts : contact NO, ouvert au repos. Blocs rouges : contact NF, fermé au repos.",
+     "Le <b>banc de test électrique</b> descend, mesure la résistance (en milliohms), puis l'isolation (courant de fuite, en microampères). Garde <code>TE1_Tester</code> à 1 jusqu'à <code>TE1_Fini</code>.",
+     "<code>TE1_Bon</code> donne le résultat. Tu peux aussi lire les mesures toi-même dans <code>TE1_Resistance</code> et <code>TE1_Fuite</code>, et régler les seuils sur le banc.",
+     "Le banc est aussi dans le catalogue, rayon Usinage : tu peux le poser sur tes machines."
+    ]
+   },
+   {
+    "t": "Ma machine : la mettre en panne",
+    "liste": [
+     "Ta machine doit déjà marcher. Fais-la tourner quelques cycles, puis clique sur <b>Mettre la machine en panne</b>.",
+     "Un élément lâche : capteur, fil, voie de l'automate, distributeur, ou un vérin devenu lent. Ton programme, lui, n'a pas changé.",
+     "Regarde où le cycle bloque, clique sur l'élément, puis mesure en suivant le courant : voyant du capteur, borne, entrée de l'automate.",
+     "Répare, puis <b>Relancer et vérifier</b>. Une réparation au hasard te coûte du temps."
     ]
    },
    {

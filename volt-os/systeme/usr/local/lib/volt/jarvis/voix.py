@@ -16,7 +16,7 @@ def sources():
     except (OSError, subprocess.TimeoutExpired):
         return [], ""
     noms = [l.split("\t")[1] for l in t.splitlines() if "\t" in l]
-    vrais = [n for n in noms if not n.endswith(".monitor")]
+    vrais = [n for n in noms if not n.endswith(".monitor") and not n.startswith("volt_")]   # volt_micro : le modificateur de voix
     return vrais or noms, d if d in vrais or not vrais else vrais[0]
 
 

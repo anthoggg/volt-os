@@ -214,6 +214,14 @@ pilote_nvidia() {
   echo; echo "Redémarre, puis vérifie avec : nvidia-smi. Ensuite, tape : flatpak update"
 }
 
+# Avant ce qui touche au cœur du système : une copie, pour pouvoir revenir en arrière
+copie_avant() {
+  [ -x /usr/local/lib/volt/retour ] && [ ! -d /run/live/medium ] || return 0
+  dire "Copie du système, pour pouvoir revenir en arrière"
+  sudo /usr/local/lib/volt/retour copier "$1" && return 0
+  [ -t 0 ] || return 0; read -rp "Continuer sans copie ? [o/N] " r; [[ $r == [oOyY]* ]] || exit 1
+}
+
 if [ -d /run/live/medium ] && [ "$quoi" != maj ]; then
   echo "Tu es en mode essai, depuis la clé USB : ce que tu installes sera perdu à l'extinction."
   read -rp "Continuer quand même ? [o/N] " r; [[ $r == [oOyY]* ]] || exit 1
@@ -221,9 +229,10 @@ fi
 
 case $quoi in
   maj)
+    copie_avant "avant la mise à jour de Debian"
     dire "Mise à jour du système"; sources_completes; sudo apt-get update; sudo apt-get full-upgrade -y
     dire "Mise à jour des applications Flatpak"; flatpak update -y ;;
-  nvidia) pilote_nvidia ;;
+  nvidia) copie_avant "avant le pilote NVIDIA"; pilote_nvidia ;;
   manette) pilote_manette ;;
   steam)
     dire "Installation de Steam"; flathub_systeme

@@ -1,0 +1,3 @@
+#!/bin/bash
+# Revenir en arrière : remet le système comme il était avant une mise à jour. Les fichiers personnels ne changent pas.
+exec sudo /usr/local/lib/volt/retour "${@:-menu}"

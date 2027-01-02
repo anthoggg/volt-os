@@ -1,0 +1,42 @@
+"""Dictée, texte d'une image et rythme 2x8, sur un vrai Bureau : une voix de synthèse parle dans un faux micro pendant que Mousepad est ouvert."""
+import datetime, glob, json, os, re, subprocess, sys, threading, time, unicodedata
+import numpy as np
+from piper import PiperVoice
+ko = 0
+def ok(t, v, d=""):
+    global ko; ko += not v; print("OK     " if v else "RATÉ   ", t, "" if v else repr(d)[:400], flush=True)
+def sh(c, t=90): return subprocess.run(c, shell=True, capture_output=True, text=True, timeout=t).stdout.strip()
+FS = 48000; sh("pactl load-module module-null-sink sink_name=casque; pactl load-module module-null-sink sink_name=faux channels=1 channel_map=mono rate=48000; pactl load-module module-remap-source master=faux.monitor source_name=faux_micro channels=1 channel_map=mono; pactl set-default-sink casque; pactl set-default-source faux_micro")
+v = PiperVoice.load(glob.glob("/opt/volt-jarvis/voix/*.onnx")[0])
+def dire(t, avant=.3, apres=1.6):
+    m = list(v.synthesize(t)); a = np.frombuffer(b"".join(x.audio_int16_bytes for x in m), np.int16).astype(np.float32) / 32768; n = int(len(a) * FS / m[0].sample_rate); a = np.interp(np.linspace(0, len(a) - 1, n), np.arange(len(a)), a); a = np.concatenate([np.zeros(int(FS * avant)), a / np.abs(a).max() * .4, np.zeros(int(FS * apres))]).astype(np.float32); subprocess.run(f"pacat --playback --raw --format=float32le --rate={FS} --channels=1 --device=faux".split(), input=a.tobytes())
+plat = lambda t: re.sub(r"\s+", " ", re.sub(r"[^a-z0-9? \n]", " ", unicodedata.normalize("NFD", t.lower()).encode("ascii", "ignore").decode())).strip()
+print("--- Dictée"); subprocess.run("printf 'ancien presse-papiers' | xclip -selection clipboard >/dev/null 2>&1", shell=True); ed = subprocess.Popen(["mousepad"], stderr=subprocess.DEVNULL); time.sleep(4); W = sh("xdotool search --onlyvisible --class mousepad | tail -1"); sh(f"xdotool windowactivate --sync {W}")
+di = subprocess.Popen(["volt-dicter"], stderr=open("/tmp/di.err", "w")); t = time.time()
+while not sh("xdotool search --onlyvisible --class volt-dictee") and time.time() - t < 60: time.sleep(.3)
+ok("la petite fenêtre s'ouvre", time.time() - t < 30); ok("elle ne prend pas la place de l'éditeur", sh("xdotool getactivewindow") == W, sh("xdotool getactivewindow getwindowname")); time.sleep(14); subprocess.run("import -window root /r/dictee-1.png", shell=True)
+def lire():
+    sh(f"xdotool windowactivate --sync {W} key --clearmodifiers ctrl+a ctrl+c"); time.sleep(.5); r = sh("xclip -o -selection clipboard"); sh("xdotool key --clearmodifiers ctrl+End"); return r
+P = ["Bonjour Paul, je serai en retard demain matin.", "Les pièces sont arrivées hier au magasin.", "Est-ce que tu peux prévenir le chef ?"]
+for p in P: dire(p); time.sleep(4)
+ok("le presse-papiers est remis", sh("xclip -o -selection clipboard") == "ancien presse-papiers", sh("xclip -o -selection clipboard")); r = lire(); print("   ", repr(r)); m = plat(" ".join(P)).split(); ok("les trois phrases sont écrites", sum(x in plat(r).split() for x in m) / len(m) > .85, r)
+dire("Cette phrase ne sert à rien."); time.sleep(4); a = lire(); dire("Efface."); time.sleep(4); b = lire(); ok("« efface » retire la dernière phrase", "sert" in plat(a) and "sert" not in plat(b) and plat(b) == plat(r), (a, b))
+dire("À la ligne."); time.sleep(3.5); dire("Merci à tous, à la ligne, à demain."); time.sleep(4); r = lire(); print("   ", repr(r)); ok("« à la ligne »", r.count("\n") >= 1, r); dire("Fin de la dictée."); time.sleep(4); ok("« fin de la dictée » la ferme", not sh("xdotool search --onlyvisible --class volt-dictee"), sh("xdotool search --onlyvisible --class volt-dictee"))
+sh("volt-dicter"); t = time.time()
+while not sh("xdotool search --onlyvisible --class volt-dictee") and time.time() - t < 10: time.sleep(.1)
+print(f"    relance : {time.time() - t:.1f} s"); ok("relance rapide", time.time() - t < 2); sh("volt-dicter arret"); time.sleep(1); ok("arrêt au clavier", not sh("xdotool search --onlyvisible --class volt-dictee")); print("    mémoire au repos :", sh("ps -o rss= -p $(pgrep -f '[d]ictee/dicter.py' | head -1)"), "Ko"); sh("volt-dicter quitte"); time.sleep(2); ok("elle se ferme vraiment", not sh("pgrep -f '[d]ictee/dicter.py'")); print(open("/tmp/di.err").read()[-600:]); ed.terminate()
+print("--- Texte d'une image"); T = "Le vérin n°3 ne sort plus.\nVérifier la pression d'air,\npuis le capteur de fin de course."; E = "Warning: disconnect power\nbefore opening the cover."
+for n, tx, opt in (("clair", T, "-background white -fill black -pointsize 15"), ("sombre", T, "-background '#1b1f2a' -fill '#d8dee9' -pointsize 15"), ("gris", T, "-background '#e8e8e8' -fill '#777777' -pointsize 13"), ("anglais", E, "-background white -fill '#222222' -pointsize 18")):
+    subprocess.run(f"convert {opt} -font DejaVu-Sans label:{json.dumps(tx, ensure_ascii=False)} -bordercolor '{'#1b1f2a' if n == 'sombre' else 'white'}' -border 20 /tmp/{n}.png", shell=True); r = sh(f"volt-lire --texte /tmp/{n}.png"); m = plat(tx).split(); q = sum(x in plat(r).split() for x in m) / len(m); print("   ", n, f"{q:.0%}", repr(r)); ok(f"texte {n} lu", q > .88, r)
+ok("les accents sont gardés", "vérin" in sh("volt-lire --texte /tmp/clair.png").lower())
+l = subprocess.Popen(["volt-lire", "/tmp/anglais.png"], stderr=open("/tmp/li.err", "w")); time.sleep(6); subprocess.run("import -window root /r/lire.png", shell=True); ok("la fenêtre s'ouvre", bool(sh("xdotool search --onlyvisible --class volt-lire"))); sys.path.insert(0, "/usr/local/lib/volt/lire")
+t = time.time(); r = sh("python3 -B -c \"import sys; sys.path.insert(0,'/usr/local/lib/volt/lire'); import lire; print(lire.traduire('Warning: disconnect power before opening the cover.')); print(lire.traduire('Le capteur est en panne depuis ce matin.'))\"", 400); print("   ", repr(r), f"{time.time() - t:.0f} s"); ok("traduction anglais → français", re.search("couvercle|capot", r.lower()) and re.search("alimentation|courant|coupe|debranche|électri", plat(r)), r); ok("traduction français → anglais", "sensor" in r.lower(), r); l.terminate(); print(open("/tmp/li.err").read()[-400:])
+time.sleep(6); print('   ', sh("ps aux | grep '[o]llama' | cut -c1-150")); ok("le modèle s'arrête après la traduction", not sh("pgrep -f '[o]llama serve'"))
+print("--- Rythme 2x8"); d = datetime.date.today(); lundi = d - datetime.timedelta(d.weekday()); ok("éteint au départ : rien ne change", sh("volt-rythme appliquer; cat ~/.cache/volt-rythme.json") and json.loads(sh("cat ~/.cache/volt-rythme.json"))["temp"] == 6500, sh("cat ~/.cache/volt-rythme.json"))
+p = subprocess.Popen(["volt-rythme"], stderr=open("/tmp/ry.err", "w")); time.sleep(4); subprocess.run("import -window root /r/rythme.png", shell=True); ok("la fenêtre s'ouvre", bool(sh("xdotool search --onlyvisible --class volt-rythme"))); W = sh("xdotool search --onlyvisible --class volt-rythme | tail -1"); ok("pas d'équipe choisie au départ", "matin" not in sh("cat ~/.config/jarvis/reglages.json"), sh("cat ~/.config/jarvis/reglages.json")); sh(f"xdotool mousemove --window {W} 240 100 click 1"); time.sleep(1.5); subprocess.run("import -window root /r/rythme-2.png", shell=True); ok("un clic choisit l'équipe", re.search('2027|202[0-9]-', sh("grep equipe ~/.config/jarvis/reglages.json")), sh("cat ~/.config/jarvis/reglages.json")); p.terminate(); print(open("/tmp/ry.err").read()[-400:])
+code = """import sys, datetime as D; sys.path.insert(0,'/usr/local/lib/volt/rythme'); import rythme as R, reglages
+vus=[]; R.x=lambda *a: (vus.append(' '.join(a)), __import__('subprocess').run(a, capture_output=True, text=True) if a[0]=='xfconf-query' else None)[1]
+reglages.ecrire('equipe','2027-01-04 matin'); r=R.charger(); r['actif']=True
+for t in ('2027-01-04 15:00','2027-01-04 19:00','2027-01-04 19:50','2027-01-04 19:55','2027-01-04 20:10','2027-01-05 02:00','2027-01-05 04:05'):
+    vus.clear(); R.appliquer(D.datetime.fromisoformat(t), r); print(t, [v[:70] for v in vus])"""
+open("/tmp/ry.py", "w").write(code); r = sh("python3 -B /tmp/ry.py"); print(r); L = r.split("\n"); ok("l'écran chauffe, puis redevient normal", "redshift -P -O 5000" in L[1] and "3400" in L[2] and "redshift -x" in L[-1], r); ok("un seul rappel", sum("notify-send" in x for x in L) == 1, r); ok("le silence commence et finit", "-s true" in L[4] + L[4] or "do-not" in L[4], L[4]); ok("à la fin, les notifications reviennent", sh("xfconf-query -c xfce4-notifyd -p /do-not-disturb") == "false", sh("xfconf-query -c xfce4-notifyd -p /do-not-disturb")); print("FIN", ko)

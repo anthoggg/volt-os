@@ -3,7 +3,7 @@ name: Essai de Jarvis
 on:
   workflow_dispatch:
     inputs:
-      essai: { description: "complet, oreille, grand ou anglais", default: "complet" }
+      essai: { description: "complet, oreille, grand, anglais, voix ou bureau", default: "complet" }
 permissions:
   contents: write
 jobs:

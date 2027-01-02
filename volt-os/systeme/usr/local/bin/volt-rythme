@@ -1,0 +1,5 @@
+#!/bin/bash
+# Rythme 2x8 : lumière de l'écran, silence et rappel du coucher d'après l'équipe de la semaine. Rien ne change tant que tu ne l'allumes pas.
+export PYTHONDONTWRITEBYTECODE=1
+if [ "${1:-}" = appliquer ]; then exec /usr/bin/python3 -c 'import sys; sys.path.insert(0, "/usr/local/lib/volt/rythme"); import rythme; rythme.appliquer()'; fi
+exec /usr/bin/python3 /usr/local/lib/volt/rythme/fenetre.py

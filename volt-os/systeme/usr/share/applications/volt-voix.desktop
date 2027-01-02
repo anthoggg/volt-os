@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Modificateur de voix
+Comment=Change ta voix en direct pendant les appels : robot, géant, souris, vieux mage
+Exec=volt-voix
+Icon=volt-voix
+Terminal=false
+Categories=AudioVideo;Audio;
+Keywords=voix;micro;discord;appel;robot;effet;modificateur;voice;changer;
+StartupNotify=true
+StartupWMClass=volt-voix

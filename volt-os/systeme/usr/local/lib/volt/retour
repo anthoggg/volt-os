@@ -1,0 +1,76 @@
+#!/bin/bash
+# Copies du système et retour en arrière, avec Timeshift. Les fichiers personnels (/home) ne sont ni copiés ni changés.
+#   retour copier [raison]   retour menu   retour demarrage (appelé par le menu de démarrage du PC)
+set -u; export LC_ALL=C.UTF-8 PATH=$PATH:/usr/sbin:/sbin
+[ "$(id -u)" = 0 ] || exec sudo "$0" "$@"
+CONF=/etc/timeshift/timeshift.json; GARDER=3; MARGE=10   # copies gardées, et place à laisser libre en Go
+MOIS=(janvier février mars avril mai juin juillet août septembre octobre novembre décembre)
+source_racine() { findmnt -no SOURCE / | sed 's/\[.*//'; }
+rouge() { printf '\033[1;31m%s\033[0m\n' "$*"; }; gras() { printf '\033[1m%s\033[0m\n' "$*"; }
+
+regler() { # ce qui se réinstalle tout seul et pèse lourd n'est pas copié : au retour, il reste comme il est
+  command -v timeshift >/dev/null || { rouge "Timeshift n'est pas installé."; return 1; }
+  [ -s "$CONF" ] || { mkdir -p "${CONF%/*}"; cp /etc/timeshift/default.json "$CONF" 2>/dev/null || echo '{}' > "$CONF"; }
+  python3 - "$CONF" <<'P'
+import json, sys
+f = sys.argv[1]
+try: c = json.load(open(f))
+except ValueError: c = {}
+c["do_first_run"] = "false"
+l = c.setdefault("exclude", [])
+for x in ("/var/lib/flatpak/***", "/var/lib/containers/***", "/opt/volt-jarvis/***", "/opt/volt-correcteur/***", "/opt/openplc*/***", "/var/cache/apt/archives/***", "/var/tmp/***", "/home/***", "/root/***"):
+    if x not in l: l.append(x)
+json.dump(c, open(f, "w"), indent=2)
+P
+}
+liste() { timeshift --list --scripted 2>/dev/null | sed -nE 's/^ *[0-9]+ +>? *([0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}) +(([OBHDWM] )*[OBHDWM] +)?(.*[^ ])? *$/\1|\4/p' | sort -r; }
+date_de() { local d=${1%_*} h=${1#*_}; echo "$((10#${d:8:2})) ${MOIS[$((10#${d:5:2} - 1))]} ${d:0:4} à $((10#${h:0:2})) h ${h:3:2}"; }
+
+copier() {
+  regler || return 1
+  local raison=${1:-à la main} libre besoin=0 opt=() n c r
+  libre=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+  if [ -z "$(liste)" ]; then
+    echo "C'est la première copie : elle prend quelques minutes. Les suivantes iront bien plus vite."
+    besoin=$(du -sx -BG --exclude=/home --exclude=/root --exclude=/var/lib/flatpak --exclude=/var/lib/containers --exclude=/opt/volt-jarvis --exclude=/opt/volt-correcteur --exclude=/var/cache/apt --exclude=/timeshift / 2>/dev/null | tr -dc '0-9\t' | cut -f1)
+  fi
+  if [ "$libre" -lt $((${besoin:-0} + MARGE)) ]; then rouge "Pas assez de place : il faut $((${besoin:-0} + MARGE)) Go libres, il en reste $libre."; return 1; fi
+  grep -qE '"backup_device_uuid" *: *"[^"]+"' "$CONF" || opt=(--snapshot-device "$(source_racine)")
+  timeshift --create --comments "Volt : $raison" --scripted "${opt[@]}" > /var/log/volt-copie.log 2>&1; c=$?
+  if [ $c != 0 ] || ! liste | head -1 | grep -q "Volt : "; then rouge "La copie n'a pas marché."; tail -5 /var/log/volt-copie.log; return 1; fi
+  n=0; while IFS='|' read -r r _; do n=$((n + 1)); [ $n -gt $GARDER ] && timeshift --delete --snapshot "$r" --scripted >/dev/null 2>&1; done < <(liste | grep "Volt : ")
+  echo "Copie faite. Il reste $(df --output=avail -BG / | tail -1 | tr -dc 0-9) Go libres."
+}
+
+revenir() { # nom de la copie
+  echo; gras "Je remets le système comme il était le $(date_de "$1")."; echo "Ne touche à rien. Le PC redémarre tout seul à la fin."; echo
+  sync; if ! yes "" | timeshift --restore --snapshot "$1" --target-device "$(source_racine)" --skip-grub --scripted --yes; then
+    rouge "Le retour n'a pas marché. Le PC n'a pas redémarré : ne l'éteins pas, et montre ce message."; return 1
+  fi
+  sync; sleep 3; systemctl reboot --force 2>/dev/null || reboot -f
+}
+
+menu() {
+  local l=() x i c r
+  while true; do
+    mapfile -t l < <(liste); clear 2>/dev/null; gras "Revenir en arrière"; echo "Tes fichiers personnels ne changent pas : seul le système revient à la date choisie."; echo
+    [ ${#l[@]} = 0 ] && echo "  Aucune copie pour l'instant."
+    i=0; for x in "${l[@]}"; do i=$((i + 1)); r=${x#*|}; echo "  $i) $(date_de "${x%%|*}") : ${r#Volt : }"; done
+    echo; [ "${1:-}" = demarrage ] || echo "  c) Faire une copie maintenant"; echo "  Entrée) Ne rien changer"; echo; read -rp "Ton choix : " c || return
+    case $c in
+      "") return ;;
+      c|C) [ "${1:-}" = demarrage ] && continue; echo; copier "faite à la main"; read -rp "Entrée pour continuer." ;;
+      *[!0-9]*) ;;
+      *) [ "$c" -ge 1 ] && [ "$c" -le ${#l[@]} ] || continue; x=${l[$((c - 1))]%%|*}
+        echo; echo "Ce que tu as installé ou mis à jour depuis le $(date_de "$x") sera enlevé. Tes fichiers personnels restent."; read -rp "Écris oui pour continuer : " r; [ "${r,,}" = oui ] && { revenir "$x"; return; } ;;
+    esac
+  done
+}
+
+case ${1:-menu} in
+  copier) copier "${2:-}" ;;
+  liste) liste ;;
+  menu) menu ;;
+  demarrage) sleep 2; command -v setfont >/dev/null && setfont Lat15-Terminus20x10 2>/dev/null; loadkeys fr >/dev/null 2>&1; menu demarrage; echo "Le PC redémarre."; sleep 1; systemctl reboot ;;
+  *) sed -n 2,3p "$0"; exit 2 ;;
+esac

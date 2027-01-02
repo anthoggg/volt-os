@@ -1,0 +1,10 @@
+#!/bin/sh
+# Ajoute au menu de démarrage une ligne qui ouvre seulement le retour en arrière, sans le Bureau ni le pilote NVIDIA.
+# On part de la ligne normale, écrite par 10_linux : elle sait déjà ouvrir le disque chiffré.
+set -e
+[ -x /usr/local/lib/volt/retour ] && [ -x /etc/grub.d/10_linux ] || exit 0
+GRUB_CMDLINE_LINUX_DEFAULT="systemd.unit=volt-retour.target plymouth.enable=0 nomodeset modprobe.blacklist=nvidia,nvidia_drm,nvidia_modeset,nouveau loglevel=3"
+export GRUB_CMDLINE_LINUX_DEFAULT
+/etc/grub.d/10_linux 2>/dev/null | awk '
+  /^menuentry /{ sub(/^menuentry .[^'"'"']*./, "menuentry '"'"'Revenir en arrière (@NOM@)'"'"'"); sub(/gnulinux-simple-[^'"'"' ]*/, "volt-retour"); dedans = 1 }
+  dedans { print } dedans && /^}/ { exit }'
