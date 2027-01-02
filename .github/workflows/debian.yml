@@ -3,7 +3,7 @@ name: Essai dans un Debian neuf
 on:
   workflow_dispatch:
     inputs:
-      essai: { type: choice, default: tuto, options: [tuto, boosteroid, applis, atelier, sante, firefox, creation, freecad] }
+      essai: { type: choice, default: tuto, options: [tuto, boosteroid, applis, atelier, sante, firefox, creation, freecad, correcteur, jeu, maj] }
 permissions: { contents: write }
 jobs:
   essai:

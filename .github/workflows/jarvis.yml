@@ -1,9 +1,9 @@
 name: Essai de Jarvis
-# Installe Jarvis dans un Debian 13 neuf, lui parle avec une voix de synthèse et range le résultat dans la branche « essais-complet » ou « essais-oreille ».
+# Installe Jarvis dans un Debian 13 neuf, lui parle avec une voix de synthèse et range le résultat dans la branche « essais-<essai> ».
 on:
   workflow_dispatch:
     inputs:
-      essai: { description: "complet, oreille ou grand", default: "complet" }
+      essai: { description: "complet, oreille, grand ou anglais", default: "complet" }
 permissions:
   contents: write
 jobs:

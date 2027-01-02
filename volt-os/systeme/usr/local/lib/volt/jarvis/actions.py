@@ -5,13 +5,14 @@ import ast, datetime, difflib, glob, json, operator, os, random, re, shutil, soc
 import reglages
 
 nb_blocs = 0        # éléments de la pièce affichée, dit par le grand écran
+cours = None        # le cours d'anglais, mis par la fenêtre
 afficher = None     # mis par la fenêtre : montre un panneau sur le grand écran
 
 JOURS = "lundi mardi mercredi jeudi vendredi samedi dimanche".split()
 MOIS = "janvier février mars avril mai juin juillet août septembre octobre novembre décembre".split()
 A_CONFIRMER = {"veille": "Je mets le PC en veille. Vous confirmez ?", "eteindre": "J'éteins le PC. Vous confirmez ?", "redemarrer": "Je redémarre le PC. Vous confirmez ?"}
 # Demandé mot pour mot, c'est fait. Deviné par le modèle de langage, il faut un oui.
-A_CONFIRMER_SI_DEVINE = {"ranger": "Je range vos téléchargements par genre. Vous confirmez ?", "oublier": "J'efface ce souvenir. Vous confirmez ?", "maj": "J'ouvre la mise à jour du système. Vous confirmez ?"}
+A_CONFIRMER_SI_DEVINE = {"mode_jeu": "Je me ferme et je laisse toute la place au jeu. Vous confirmez ?", "ranger": "Je range vos téléchargements par genre. Vous confirmez ?", "oublier": "J'efface ce souvenir. Vous confirmez ?", "maj": "J'ouvre la mise à jour du système. Vous confirmez ?"}
 
 # nom : (ce que ça fait, ce qu'il faut donner). Cette liste est aussi montrée au modèle de langage.
 ACTIONS = {
@@ -52,6 +53,8 @@ ACTIONS = {
     "eteindre": ("éteindre ou arrêter le PC, la machine, l'ordinateur", ""),
     "redemarrer": ("redémarrer le PC", ""),
     "maj": ("mettre le système à jour", ""),
+    "anglais": ("commencer un cours d'anglais à voix haute : conversation corrigée, leçon ou révision", "rien, leçon, révision, ou un thème : travail, atelier, restaurant, voyage, entretien"),
+    "mode_jeu": ("mettre le PC en mode jeu, ou arrêter le mode jeu. Jarvis se ferme pendant le jeu", "oui ou non"),
     "imprimante": ("dire où en est l'imprimante 3D", ""),
     "machine": ("l'Atelier : donner l'état de la machine virtuelle, lancer un cycle ou l'arrêter", "etat, cycle ou arret"),
     "sauvegarde": ("copier les projets dans le dossier Sauvegardes", ""),
@@ -659,6 +662,26 @@ BLAGUES = [
 ]
 
 
+def anglais(v):
+    """Le cours commence juste après cette phrase (voir anglais.py)."""
+    if cours is None:
+        return "Le cours d'anglais se fait à voix haute, dans ma fenêtre. Ouvrez-moi, puis dites : parlons anglais."
+    p = plat(v)
+    n = re.search(r"\d+", p)
+    t = next((t for t, m in (("restaurant", "restau"), ("voyage", "voyage|vacances"), ("entretien", "entretien|embauche"), ("atelier", "atelier|machine|panne"), ("travail", "travail|boulot")) if re.search(m, p)), "libre")
+    cours.prevoir("revision" if "revis" in p else "lecon:" + (n.group() if n else "suite") if re.search("lecon|grammaire|theorie|regle", p) else "theme:" + t)
+    return "Avec plaisir."
+
+
+def mode_jeu(v):
+    """Le mode jeu ferme Jarvis : on lui laisse le temps de finir sa phrase."""
+    if re.search(r"non|arr|stop|off", plat(v)):
+        lancer("volt-jeu", "off")
+        return "J'arrête le mode jeu."
+    lancer("sh", "-c", "sleep 6; exec volt-jeu on")
+    return "Je vous laisse la place. Pour me retrouver, appuyez sur Windows et G. Bonne partie."
+
+
 def comprendre(texte):
     """Phrases courantes : réponse immédiate, sans modèle de langage. Rend (action, valeur) ou None."""
     p = plat(texte)
@@ -701,6 +724,9 @@ def comprendre(texte):
     if mm := ch(r"^\s*(?:mon )?objectif(?: du jour| d'aujourd'hui| pour aujourd'hui)?\s*(?:c'est|est|sera|:)?\s*(?:de |d')?(.*)$"): return ("objectif", orig(mm))
     if ch(r"\bquel est mon objectif\b"): return ("objectif", "")
     if ch(r"\b(je suis|je travaille|j'etais|suis je|je bosse)\b.*\b(du|de l'|le|l'|d')\s?(matin|apres midi|equipe)\b.*\bsemaine|\bsemaine\b.*\b(je suis|je travaille|suis je|je bosse)\b.*\b(du|de l'|le|l'|d'|de quelle)\s?(matin|apres midi|equipe)\b"): return ("equipe", t)
+    if (mm := ch(r"\b(parlons|parler|parle|discuter|discutons|cours|lecons?|apprends?|apprendre|entraine|entrainer|revis\w*|pratiquer|progresser|grammaire)\b.*\banglais\b(.*)$")) and len(p.split()) < 14 and not ch(r"\b(comment|pourquoi|traduis|dit on|on dit|ouvre|cherche|video)\b"):
+        return ("anglais", ("révision " if mm.group(1).startswith("revis") else "leçon " if re.match("lecon|grammaire", mm.group(1)) else "") + orig(mm, 2))
+    if ch(r"\bmodes? (jeux?|gaming|gamer)\b"): return ("mode_jeu", "non" if ch(r"\b(arrete|coupe|stop|quitte|enleve|desactive|fini)") else "oui")
     if ch(r"\b(grand ecran|en grand|plein ecran)\b"): return ("ecran", "grand")
     if ch(r"\b(petite fenetre|en petit|petit ecran|reduis toi)\b"): return ("ecran", "petit")
     if ch(r"\b(quels sont|lis|montre|liste)\b.*\b(mes |les )rappels\b|^\s*mes rappels\s*$"): return ("rappels", "")

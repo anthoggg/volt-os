@@ -100,6 +100,19 @@ class Cerveau:
                     raise OSError(d["error"])
                 yield d.get("message", {})
 
+    def json(self, messages, schema, limite=300):
+        """Une réponse rangée, pour le cours d'anglais. None si le modèle n'a pas répondu correctement."""
+        corps = {"model": modele(), "messages": messages, "stream": False, "think": False, "format": schema,
+                 "options": {"temperature": 0.2, "num_predict": limite, "num_ctx": 4096}}
+        r = urllib.request.Request(URL + "/api/chat", json.dumps(corps).encode(), {"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(r, timeout=180) as f:
+                d = json.loads(json.load(f)["message"]["content"])
+            return d if isinstance(d, dict) else None
+        except (OSError, ValueError, KeyError) as e:
+            print("Ollama :", e)
+            return None
+
     def _wikipedia(self, texte):
         """Un petit modèle se trompe facilement sur les faits : on lui donne le début de l'article Wikipédia."""
         p = actions.plat(texte)

@@ -14,7 +14,7 @@ maj(); setInterval(maj, 1000); const meteo = () => api("meteo").then(m => { $("#
 // --- Barre du bas et menu
 const dire = v => () => api("dire", { v }), parler = h("button", { id: "parler", onclick: () => api("toucher", {}) }, "Parler"), muet = h("button", { id: "muet", onclick: () => regler("voix", !S.reg.voix) }, "Couper la voix")
 const saisie = h("input", { placeholder: "ou écrivez ici", maxLength: 600, autocomplete: "off", "aria-label": "Écrire à Jarvis", onkeydown: e => { if (e.key == "Enter" && saisie.value.trim()) { api("dire", { v: saisie.value }); saisie.value = "" } } })
-const IDEES = [["Mon brief", "Fais-moi mon brief"], ["Je suis protégé ?", "Je suis protégé ?"], ["Ma dernière pièce", "Affiche ma pièce"], ["Ranger les téléchargements", "Range mes téléchargements"], ["Ta mémoire", "Montre ta mémoire"]]
+const IDEES = [["Mon brief", "Fais-moi mon brief"], ["Je suis protégé ?", "Je suis protégé ?"], ["Ma dernière pièce", "Affiche ma pièce"], ["Parlons anglais", "Parlons anglais"], ["Ranger les téléchargements", "Range mes téléchargements"], ["Ta mémoire", "Montre ta mémoire"]]
 $("#barre").append(h("div", { id: "saisie" }, parler, saisie, muet), h("div", { id: "idees" }, IDEES.map(([n, v]) => h("button", { onclick: dire(v) }, n)), h("button", { onclick: () => ouvrir("aide") }, "Tout voir")))
 const plein = h("button", { onclick: () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => { }) }, "Plein écran"); document.addEventListener("fullscreenchange", () => plein.textContent = document.fullscreenElement ? "Quitter le plein écran" : "Plein écran")
 $("#menu").append(h("button", { onclick: () => ouvrir("reglages") }, "Réglages"), plein, h("button", { onclick: () => api("petit", {}) }, "Petite fenêtre"), h("button", { onclick: () => api("fermer", {}) }, "Fermer"))
@@ -43,10 +43,35 @@ function place() { const v = S.vue; orbe.discret = v == "piece" || v == "memoire
 addEventListener("resize", place)
 function fermer() { fin?.(); fin = null; S.vue = ""; P.hidden = true; P.replaceChildren(); place() }
 function ouvrir(nom, d = {}) { fin?.(); fin = null; S.vue = nom; P.hidden = false; P.replaceChildren(...VUES[nom](d).flat().filter(Boolean)); P.scrollTop = 0; P.style.animation = "none"; void P.offsetWidth; P.style.animation = ""; place() }
-function montrer(m) { if (m.nom == "demonter" || m.nom == "remonter") S.demonter?.(m.nom == "demonter"); else if (VUES[m.nom]) ouvrir(m.nom, m) }
+function montrer(m) { if (m.nom == "anglais" && S.vue == "anglais" && S.cours && m.cours) return S.cours(m.cours); if (m.nom == "demonter" || m.nom == "remonter") S.demonter?.(m.nom == "demonter"); else if (VUES[m.nom]) ouvrir(m.nom, m) }
 const ligne = (...e) => h("li", {}, ...e), liste = l => h("ul", { className: "liste" }, l)
 
+// --- Le cours d'anglais. Entre accolades : de l'anglais, montré en gras
+const bilingue = t => t.split(/(\{[^{}]*\})/).filter(Boolean).map(x => x[0] == "{" ? h("b", { lang: "en" }, x.slice(1, -1)) : x), nu = m => m.toLowerCase().replace(/[^\p{L}\p{N}']/gu, "")
+/** La phrase juste, avec les mots qui ont changé mis en valeur. */
+function marques(faux, juste) {
+  const a = faux.split(/\s+/).map(nu), b = juste.split(/\s+/), T = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0)); for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) T[i][j] = a[i] == nu(b[j]) ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1])
+  const r = []; let i = 0, j = 0; while (j < b.length) { if (i < a.length && a[i] == nu(b[j])) { r.push(b[j] + " "); i++; j++ } else if (i < a.length && T[i + 1][j] >= T[i][j + 1]) i++; else { r.push(h("mark", {}, b[j]), " "); j++ } } return r
+}
+const NIV = ["Débutant", "Intermédiaire", "Avancé"], cours = v => () => api("anglais", { v })
+function echange(e) {
+  const t = e.fr && h("button", { className: "petit", onclick: () => t.replaceWith(h("em", {}, e.fr)) }, "Voir la traduction")
+  return h("li", {}, e.consigne && h("p", { className: "doux" }, e.consigne), e.vous && h("p", { className: e.juste ? "faux" : "" }, h("span", { className: "doux" }, "Vous : "), e.vous), e.juste && h("p", { className: "juste", lang: "en" }, marques(e.vous || "", e.juste)), e.bon && h("p", { className: "juste" }, "C'est juste."), e.pourquoi && h("p", { className: "pourquoi" }, e.pourquoi), e.lecon && h("button", { className: "petit", onclick: cours("lecon:" + e.lecon) }, `Voir la leçon ${e.lecon}`), e.aide && h("p", { className: "juste", lang: "en" }, e.aide), e.jarvis && h("p", { className: "rep", lang: "en" }, e.jarvis), t)
+}
+function pageCours(c) {
+  if (c.mode == "fin") return [tete("Fin du cours", `${c.cours} cours, ${c.total} minute${c.total > 1 ? "s" : ""} en tout`), h("div", { className: "deux" }, h("div", { className: "carte" }, h("div", { className: "grand" }, c.dit), h("span", { className: "doux" }, "phrases en anglais")), h("div", { className: "carte" }, h("div", { className: "grand" }, c.minutes), h("span", { className: "doux" }, c.minutes > 1 ? "minutes" : "minute"))), c.corrections.length ? [h("h2", {}, "À retenir"), h("ul", { className: "fil" }, c.corrections.map(([vous, juste, pourquoi]) => echange({ vous, juste, pourquoi })))] : null, h("p", {}, h("button", { className: "fort", onclick: cours("theme:libre") }, "Reprendre le cours"))]
+  const l = c.mode == "lecon", n = c.ou && Math.min(c.ou[0] + 1, c.ou[1]), fil = [...c.fil].reverse()
+  const t = tete(c.titre || "Parlons anglais", c.ou ? (c.question ? `Phrase ${n} sur ${c.ou[1]}` : `${c.bonnes} sur ${c.ou[1]}`) : c.themes[c.theme]); t.querySelector(".fermer").replaceWith(h("button", { className: "fermer", onclick: cours("fin") }, "Fin du cours"))
+  const choix = (k, v, nom, on) => h("button", { className: "puce" + (on ? " ici" : ""), onclick: cours(k + ":" + v) }, nom), note = x => x == null ? "" : Math.round(x * 100) + " %"
+  return [t, h("div", { className: "puces" }, NIV.map((x, i) => choix("niveau", i + 1, x, c.niveau == i + 1))), c.mode == "parler" && h("div", { className: "puces" }, Object.entries(c.themes).map(([k, v]) => choix("theme", k, v, c.theme == k))),
+    l && h("div", { className: "carte regle" }, h("p", {}, bilingue(c.regle)), h("ul", {}, c.exemples.map(([en, fr]) => h("li", {}, h("b", { lang: "en" }, en), h("span", { className: "doux" }, fr))))),
+    c.question && h("div", { className: "carte but" }, h("span", { className: "doux" }, l ? "Comment dit-on ?" : "Corrigez cette phrase"), h("b", {}, c.question)), fil.length ? h("ul", { className: "fil" }, fil.map(echange)) : null,
+    h("div", { className: "puces" }, h("button", { className: "puce", onclick: cours("dire:repete") }, "Répéter"), h("button", { className: "puce", onclick: cours("dire:traduis") }, "Traduire"), c.mode != "parler" && choix("theme", "libre", "Parler librement"), h("button", { className: "puce", onclick: cours("lecon:suite") }, l ? "Leçon suivante" : "Faire une leçon"), c.a_revoir > 0 && h("button", { className: "puce", onclick: cours("revision") }, `Réviser mes fautes (${c.a_revoir})`)),
+    h("details", { open: !!S.lecons, ontoggle: e => S.lecons = e.target.open }, h("summary", {}, `Les ${c.lecons.length} leçons`), [1, 2, 3].flatMap(v => [h("h2", {}, NIV[v - 1]), h("ul", { className: "liste lecons" }, c.lecons.filter(x => x[1] == v).map(([i, , nom, s]) => h("li", {}, h("button", { onclick: cours("lecon:" + i) }, `${i}. ${nom}`), h("span", { className: s >= .7 ? "bien" : "doux" }, note(s)))))]))]
+}
+
 const VUES = {
+  anglais({ cours: c }) { const z = h("div", { className: "cours" }); S.cours = x => { const y = P.scrollTop; z.replaceChildren(...pageCours(x).flat(3).filter(Boolean)); P.scrollTop = x.mode == "fin" ? 0 : y }; S.cours(c); fin = () => S.cours = null; return [z] },
   brief({ brief: b }) {
     const re = x => ouvrir("brief", { brief: x }), m = b.meteo, r = b.rappels, o = b.objectif, eq = [b.equipe && `équipe ${b.equipe} cette semaine`, b.equipe_suivante && `équipe ${b.equipe_suivante} la semaine prochaine`].filter(Boolean).join(", ")
     return [tete("Votre journée", maj1(eq) || b.salut),
@@ -93,7 +118,7 @@ const VUES = {
     Promise.all([import("./ciel.js"), api("memoire")]).then(([{ Ciel }, d]) => { if (mort) return; ciel = S.ciel = new Ciel(c, choisir); poser(d) }); fin = () => { mort = true; ciel?.fin() }; return [c, h("div", { className: "dessus" }, h("h1", {}, "Ma mémoire"), s), coin, ph]
   },
   aide() {
-    const G = { "Votre journée": ["Fais-moi mon brief", "Rappelle-moi mardi à 14 heures de passer au garage", "Mon objectif du jour est de finir l'exercice 3", "Cette semaine, je suis du matin", "Note : acheter du câble"], "Le PC": ["Je suis protégé ?", "Range mes téléchargements", "Le PC chauffe ?", "Ouvre Steam", "Mets le volume à 40"], "L'atelier": ["Affiche ma pièce", "Montre-moi le vérin", "Démonte-la", "Où en est l'impression ?", "Lance un cycle"], "Moi": ["Retiens que mon chien s'appelle Max", "Montre ta mémoire", "Mets-toi en petit"] }
+    const G = { "Apprendre l'anglais": ["Parlons anglais", "Parlons anglais au restaurant", "Une leçon d'anglais", "Révisons mon anglais"], "Votre journée": ["Fais-moi mon brief", "Rappelle-moi mardi à 14 heures de passer au garage", "Mon objectif du jour est de finir l'exercice 3", "Cette semaine, je suis du matin", "Note : acheter du câble"], "Le PC": ["Je suis protégé ?", "Range mes téléchargements", "Le PC chauffe ?", "Ouvre Steam", "Mets le volume à 40"], "L'atelier": ["Affiche ma pièce", "Montre-moi le vérin", "Démonte-la", "Où en est l'impression ?", "Lance un cycle"], "Moi": ["Retiens que mon chien s'appelle Max", "Montre ta mémoire", "Mets-toi en petit"] }
     return [tete("Ce que je sais faire", "Dites-le ou écrivez-le"), h("div", { className: "deux" }, Object.entries(G).map(([n, l]) => h("div", {}, h("h2", {}, n), l.map(v => h("button", { style: "display:block;text-align:left;padding:8px 10px;margin-left:-10px", onclick: () => { saisie.value = v; saisie.focus() } }, `« ${v} »`))))), h("p", { className: "doux" }, "Un clic met la phrase dans la barre : changez-la si besoin, puis Entrée. Vous pouvez aussi me poser n'importe quelle question.")]
   },
   reglages() {

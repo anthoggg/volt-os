@@ -37,3 +37,10 @@ body[data-vue=piece] #parole .moi,body[data-vue=memoire] #parole .moi{font-size:
 @media(max-width:900px){#panneau{width:100vw}body.cote #parole,body.cote #barre{display:none}#horloge b{font-size:40px}.choixpieces,.mesures{display:none}}
 @media(max-height:760px){#parole{bottom:138px}#barre{bottom:18px}#parole .jarvis{font-size:21px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* cours d'anglais */
+.cours{display:grid;gap:16px}.puces{display:flex;flex-wrap:wrap;gap:8px}.puce{border:1px solid rgba(140,190,255,.24);border-radius:999px;padding:8px 16px;font-size:15.500px}.puce.ici{background:rgba(70,150,255,.26);border-color:transparent;font-weight:600}
+.regle p{margin:0 0 12px;line-height:1.6;max-width:68ch}.regle b{font-weight:700;color:#9fd0ff}.regle ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}.regle li{display:grid;gap:1px}
+.fil{margin:0;padding:0;list-style:none;display:grid;gap:12px}.fil li{border:1px solid rgba(140,190,255,.16);border-radius:14px;padding:14px 18px;display:grid;gap:6px;justify-items:start}.fil li:not(:first-child){opacity:.62}.fil p{margin:0}.fil .faux{opacity:.75}.fil .juste{font-size:20px;font-weight:600;color:var(--bon)}.fil mark{background:rgba(90,230,160,.2);color:inherit;border-radius:5px;padding:0 4px}.fil .pourquoi{line-height:1.5}.fil .rep{font-size:20px;line-height:1.4}.fil em{font-style:normal;opacity:.8}
+.cours summary{cursor:pointer;padding:6px 0;font-weight:600}.lecons li{justify-content:space-between}.lecons button{text-align:left;flex:1}.lecons .bien{color:var(--bon);font-weight:600}
+.lecons li span{flex:none}

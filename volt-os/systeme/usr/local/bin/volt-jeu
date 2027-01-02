@@ -1,0 +1,71 @@
+#!/bin/bash
+# Mode jeu : Jarvis et le superflu en pause, toute la puissance pour le jeu. Ensuite, tout revient comme avant.
+#   volt-jeu : marche ou arrêt     volt-jeu on | off | etat
+export LC_ALL=C.UTF-8
+d="$HOME/.config/volt"; avant="$d/jeu"; mkdir -p "$d"
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/volt-jeu.verrou"; flock -w 20 9 || exit 1
+dit() { notify-send -t "${3:-7000}" -e -i volt-jeu -a "Mode jeu" "$1" "$2" 2>/dev/null 9>&-; echo "$1. $2"; }
+lit() { xfconf-query -c "$1" -p "$2" 2>/dev/null; }
+# met CANAL PROPRIÉTÉ VALEUR : garde l'ancienne valeur, puis met la nouvelle
+met() {
+  local a; a=$(lit "$1" "$2"); [ "$a" = "$3" ] && return 0
+  xfconf-query -c "$1" -p "$2" -n -t bool -s "$3" 2>/dev/null && echo "reglage $1 $2 ${a:-absent}" >> "${4:-$avant.part}"
+}
+jarvis_ouvert() { pgrep -u "$(id -u)" -f '/volt/jarvis/fenetre\.py' >/dev/null; }
+graphique() { command -v nvidia-smi >/dev/null && timeout 6 nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits 2>/dev/null | head -1 | tr -dc 0-9; }
+secteur() { local f; for f in /sys/class/power_supply/*/; do [ "$(cat "$f/type" 2>/dev/null)" = Mains ] && { [ "$(cat "$f/online" 2>/dev/null)" = 1 ]; return; }; done; return 0; }
+
+marche() {
+  [ -e "$avant" ] && { dit "Le mode jeu est déjà en marche" "Relance-le pour l'arrêter."; return; }
+  : > "$avant.part"; local phrases=() n p f
+  if jarvis_ouvert; then
+    echo "jarvis" >> "$avant.part"; pkill -TERM -u "$(id -u)" -f '/volt/jarvis/fenetre\.py'
+    for _ in $(seq 40); do jarvis_ouvert || break; sleep .2; done
+    phrases+=("Jarvis est fermé")
+  fi
+  # le correcteur garde son dictionnaire en mémoire 10 minutes : on le ferme, sauf si un texte est à l'écran
+  [ -n "$(xdotool search --onlyvisible --class volt-corriger 2>/dev/null)" ] || pkill -TERM -u "$(id -u)" -f '/volt/correcteur/fenetre\.py'
+  # l'Atelier reste ouvert, mais réduit : caché, il ne dessine plus sa 3D
+  if command -v xdotool >/dev/null; then
+    for f in $(xdotool search --onlyvisible --class volt-atelier 2>/dev/null); do xdotool windowminimize "$f" 2>/dev/null && echo "fenetre $f" >> "$avant.part"; done
+  fi
+  met xfwm4 /general/use_compositing false
+  met xfce4-power-manager /xfce4-power-manager/presentation-mode true
+  if command -v powerprofilesctl >/dev/null; then
+    p=$(powerprofilesctl get 2>/dev/null)
+    if [ -n "$p" ] && [ "$p" != performance ]; then
+      if ! secteur; then phrases+=("branche le PC, sur batterie il reste bridé")
+      elif powerprofilesctl set performance 2>/dev/null; then echo "puissance $p" >> "$avant.part"; phrases+=("puissance au maximum"); fi
+    fi
+  fi
+  mv "$avant.part" "$avant"; n=$(graphique); [ -n "$n" ] && phrases+=("$n Mo libres sur la carte graphique")
+  p=$(printf ', %s' "${phrases[@]}"); p=${p:2}; [ -n "$p" ] || p="tout est prêt"
+  dit "Mode jeu en marche" "${p^}. Pour l'arrêter : Windows + G."
+  sleep .5; met xfce4-notifyd /do-not-disturb true "$avant"   # après notre message, sinon il serait caché lui aussi
+}
+
+arret() {
+  [ -e "$avant" ] || { [ "$1" = muet ] || dit "Le mode jeu n'est pas en marche" "Rien à remettre."; return; }
+  local quoi a b c rouvrir=
+  while read -r quoi a b c; do
+    case $quoi in
+      reglage) if [ "$c" = absent ]; then xfconf-query -c "$a" -p "$b" -r 2>/dev/null; else xfconf-query -c "$a" -p "$b" -n -t bool -s "$c" 2>/dev/null; fi ;;
+      puissance) powerprofilesctl set "$a" 2>/dev/null ;;
+      fenetre) [ "$1" = muet ] || xdotool windowmap "$a" 2>/dev/null ;;
+      jarvis) rouvrir=1 ;;
+    esac
+  done < "$avant"
+  rm -f "$avant" "$avant.part"
+  [ "$1" = muet ] && return
+  [ -n "$rouvrir" ] && setsid -f jarvis >/dev/null 2>&1 9>&-
+  dit "Mode jeu arrêté" "Tout est revenu comme avant${rouvrir:+, Jarvis aussi}." 5000
+}
+
+case ${1:-} in
+  on) marche ;;
+  off) arret ;;
+  session) arret muet ;;   # au démarrage : si le PC a été éteint pendant un jeu
+  etat) if [ -e "$avant" ]; then echo "Le mode jeu est en marche."; else echo "Le mode jeu est arrêté."; fi ;;
+  "") if [ -e "$avant" ]; then arret; else marche; fi ;;
+  *) sed -n 2,3p "$0"; exit 1 ;;
+esac

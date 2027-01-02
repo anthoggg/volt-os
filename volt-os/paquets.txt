@@ -39,6 +39,9 @@ fonts-noto-color-emoji
 plymouth
 plymouth-themes
 zenity
+xdotool
+xclip
+python3-grammalecte
 libnotify-bin
 x11-utils
 x11-xserver-utils

@@ -17,21 +17,25 @@ export class Poste {
   get presente() { return this.pile.length > 0 && this.chute <= 0 && this.pos <= .05 && !this.enAttente }
   capteurs() { return { VerinRentre: this.pos <= .02, VerinSorti: this.pos >= .98 && !this.capteur_coupe, BpDepart: this.s1, BpRearmement: this.s2, ArretOK: !this.au, PiecePresente: this.presente, PieceMauvaise: this.tapis.some(p => p.ko && Math.abs(p.x - XB2) < .0315), ModeAuto: this.auto, FinTapis: this.tapis.some(p => Math.abs(p.x - XB3) < .024), PressionOK: this.bar > 4 } }
   entrees() { const c = this.capteurs(); return [...ENTREES.map(([n]) => c[n] ? 1 : 0), 0, 0, 0, 0] }
+  // Ce qu'une panne peut changer (voir panne-poste.js). Ici, la machine est en bon état.
+  glisse = 1
+  air() { return !this.sans_air } limites() { return [0, 1] } pas(dt, sortie) { return dt / (sortie ? T_SORTIE : T_RENTREE) } coince() { return false }
+  vanneVoulue(s) { return !!s.SortirVerin } entraine(s) { return this.forceTapis || !!s.MoteurTapis } souffle(s, air) { return s.Soufflette && air && this.bar > 3 } pressionVoulue(s) { return this.sans_air ? 0 : 6 - (s.Soufflette ? .5 : 0) }
   /** s : tableau des sorties %Q0.0… */
   avancer(dt, q) {
-    this.t += dt; const s = this.sorties = {}; SORTIES.forEach(([n], i) => s[n] = q[i] ? 1 : 0); this.bar += ((this.sans_air ? 0 : 6 - (s.Soufflette ? .5 : 0)) - this.bar) * Math.min(1, dt * (this.sans_air ? 3 : 5)); const air = !this.sans_air, av = this.pos
-    if (!!s.SortirVerin != this.vanne) { if ((this.tv += dt) >= .035) { this.vanne = !this.vanne; this.tv = 0 } } else this.tv = 0   // le distributeur met un peu de temps à basculer
-    if (air) this.pos = this.vanne ? Math.min(1, av + dt / T_SORTIE) : Math.max(0, av - dt / T_RENTREE)
+    this.t += dt; const s = this.sorties = {}; SORTIES.forEach(([n], i) => s[n] = q[i] ? 1 : 0); this.bar += (this.pressionVoulue(s) - this.bar) * Math.min(1, dt * (this.sans_air ? 3 : 5)); const air = this.air(), av = this.pos, [posMin, posMax] = this.limites()
+    if (this.vanneVoulue(s) != this.vanne) { if ((this.tv += dt) >= .035) { this.vanne = !this.vanne; this.tv = 0 } } else this.tv = 0   // le distributeur met un peu de temps à basculer
+    if (air) this.pos = this.vanne ? Math.min(Math.max(posMax, av), av + this.pas(dt, 1)) : Math.max(Math.min(posMin, av), av - this.pas(dt, 0))
     const pousse = this.pile[0], xp = MX + COURSE * this.pos
     if (av <= .02 && this.pos > .02) { this.debut = this.t; this.butee = ""; this.noter("part") } if (pousse && this.chute <= 0 && !pousse.pris && this.pos > .02) pousse.pris = true
     if (pousse?.pris) { let x = xp; for (const p of [...this.tapis].sort((a, b) => a.x - b.x)) if (p.x < x + EP) { p.x = x + EP; x = p.x } else break }
     if (av < .98 && this.pos >= .98) { this.butee = "sorti"; this.noter("sorti"); if (pousse?.pris) { this.pile.shift(); pousse.x = xp; this.tapis.push(pousse); this.enAttente = true } }
     if (av > .02 && this.pos <= .02) { this.noter(this.butee == "sorti" ? "rentre" : "demi-tour"); if (this.debut != null && this.butee == "sorti") { this.cycles.push([this.t, this.t - this.debut]); if (this.cycles.length > 60) this.cycles.shift() } this.butee = "rentre"; if (this.pile[0]) this.pile[0].pris = false; if (this.enAttente) { this.enAttente = false; this.chute = CHUTE } }
-    this.chute = Math.max(0, this.chute - dt); if (this.appro && this.pile.length < 3 && this.pos <= .02) { const n = this.pile.length; while (this.pile.length < PLEIN) this.pile.push(this._piece()); if (!n) this.chute = CHUTE }
-    const marche = this.forceTapis || s.MoteurTapis; this.vt = (this.vt || 0) + ((marche ? VIT : 0) - (this.vt || 0)) * Math.min(1, dt * 14); const d = this.vt * dt; this.defile += d; const l = this.tapis.sort((a, b) => b.x - a.x); let devant = Infinity
+    if (!this.coince()) this.chute = Math.max(0, this.chute - dt); if (this.appro && this.pile.length < 3 && this.pos <= .02) { const n = this.pile.length; while (this.pile.length < PLEIN) this.pile.push(this._piece()); if (!n) this.chute = CHUTE }
+    this.vt = (this.vt || 0) + ((this.entraine(s) ? VIT * this.glisse : 0) - (this.vt || 0)) * Math.min(1, dt * 14); const d = this.vt * dt; this.defile += d; const l = this.tapis.sort((a, b) => b.x - a.x); let devant = Infinity
     for (const p of [...l]) {
       p.x = Math.min(p.x + d, devant - EP); devant = p.x
-      if (s.Soufflette && air && this.bar > 3 && Math.abs(p.x - XBUSE) < .042) { l.splice(l.indexOf(p), 1); this._vol(p, "r"); this.rebut++; if (!p.ko) this.erreurs++; this.noter(p.ko ? "soufflee-mauvaise" : "soufflee-bonne") }
+      if (this.souffle(s, air) && Math.abs(p.x - XBUSE) < .042) { l.splice(l.indexOf(p), 1); this._vol(p, "r"); this.rebut++; if (!p.ko) this.erreurs++; this.noter(p.ko ? "soufflee-mauvaise" : "soufflee-bonne") }
       else if (p.x >= XFIN) { l.splice(l.indexOf(p), 1); this._vol(p, "v"); this.bons++; if (p.ko) this.erreurs++; this.noter(p.ko ? "bac-mauvaise" : "bac-bonne") }
     }
     for (const v of this.vols) { v.k += dt / v.d; if (v.k >= 1) { this.bac[v.b].push({ ...v.a, ko: v.p.ko }) } } this.vols = this.vols.filter(v => v.k < 1)

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Correcteur
+Comment=Corrige ton français et t'explique tes fautes, sans Internet. Raccourci : Windows + C
+Exec=volt-corriger --vide
+Icon=volt-corriger
+Terminal=false
+Categories=Office;
+Keywords=orthographe;grammaire;conjugaison;français;faute;texte;
+StartupNotify=true
+StartupWMClass=volt-corriger

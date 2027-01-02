@@ -1,5 +1,5 @@
 #!/bin/bash
-# Installe un élément.  Usage : volt-installer {maj|nvidia|manette|steam|geforce|boosteroid|kali|kali-tout|kali-retirer|jarvis|jarvis-retirer|atelier|atelier-retirer|vpn|tor}
+# Installe un élément.  Usage : volt-installer {maj|nvidia|manette|steam|geforce|boosteroid|kali|kali-tout|kali-retirer|correcteur|jarvis|jarvis-retirer|atelier|atelier-retirer|vpn|tor}
 quoi=${1:-}; pause=${2:-}
 FLATHUB=https://dl.flathub.org/repo/flathub.flatpakrepo
 PATH=$PATH:/usr/sbin:/sbin   # dkms et d'autres outils système y sont rangés
@@ -57,6 +57,17 @@ prendre() { # adresse, empreinte, fichier : ne télécharge que ce qui manque, e
   sudo wget -q --show-progress --tries=5 -c -O "$3.part" "$1" || { sudo rm -f "$3.part"; sudo wget -q --show-progress --tries=5 -O "$3.part" "$1"; }
   echo "$2  $3.part" | sha256sum -c --quiet || { sudo rm -f "$3.part"; echo "Fichier abîmé ou modifié : $1"; exit 1; }
   sudo mv "$3.part" "$3"
+}
+renfort_correcteur() { # LanguageTool : un deuxième correcteur, libre, qui travaille sur le PC
+  C=/opt/volt-correcteur; place 2
+  dire "1/2 : Java et les outils"
+  sudo apt-get update
+  sudo apt-get install -y openjdk-21-jre-headless python3-grammalecte xclip xdotool unzip wget
+  dire "2/2 : LanguageTool (240 Mo)"
+  prendre https://languagetool.org/download/LanguageTool-6.6.zip 53600506b399bb5ffe1e4c8dec794fd378212f14aaf38ccef9b6f89314d11631 $C/lt.zip
+  sudo rm -rf $C/LanguageTool $C/LanguageTool-6.6; sudo unzip -q $C/lt.zip -d $C; sudo mv $C/LanguageTool-6.6 $C/LanguageTool; sudo rm -f $C/lt.zip; sudo chmod -R a+rX $C
+  pkill -u "$(id -u)" -f '/volt/correcteur/fenetre\.py' || true
+  echo; echo "C'est prêt. Sélectionne un texte, puis appuie sur Windows + C."
 }
 assistant_jarvis() {
   J=/opt/volt-jarvis; code=/usr/local/lib/volt/jarvis; place 12
@@ -245,6 +256,7 @@ case $quoi in
     read -rp "Supprimer l'espace Kali ? Tes fichiers de ~/Kali restent. [o/N] " r; [[ $r == [oOyY]* ]] || exit 1
     distrobox rm --root --force kali; rm -f "$HOME/Kali/.pret" ;;
   jarvis) assistant_jarvis ;;
+  correcteur) renfort_correcteur ;;
   jarvis-retirer)
     read -rp "Supprimer Jarvis et ses réglages ? Tes notes restent. [o/N] " r; [[ $r == [oOyY]* ]] || exit 1
     sudo rm -rf /opt/volt-jarvis; rm -rf "$HOME/.local/share/jarvis" "$HOME/.local/share/volt/jarvis-fenetre" "$HOME/.config/jarvis"; rm -f "$(xdg-user-dir DESKTOP)/volt-jarvis.desktop" ;;
@@ -264,5 +276,5 @@ case $quoi in
   tor)
     dire "Installation du navigateur Tor"; flathub_systeme
     sudo flatpak install -y flathub org.torproject.torbrowser-launcher; relance ;;
-  *) echo "Usage : volt-installer {maj|nvidia|manette|steam|geforce|boosteroid|kali|kali-tout|kali-retirer|jarvis|jarvis-retirer|atelier|atelier-retirer|vpn|tor}"; exit 2 ;;
+  *) echo "Usage : volt-installer {maj|nvidia|manette|steam|geforce|boosteroid|kali|kali-tout|kali-retirer|correcteur|jarvis|jarvis-retirer|atelier|atelier-retirer|vpn|tor}"; exit 2 ;;
 esac

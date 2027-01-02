@@ -69,7 +69,7 @@ class Oreille:
         self.appel = Model(wakeword_models=[d + "hey_jarvis_v0.1.onnx"], inference_framework="onnx",
                            melspec_model_path=d + "melspectrogram.onnx", embedding_model_path=d + "embedding_model.onnx")
 
-    def ecouter(self, continuer, niveau=None, patience=6, maximum=20):
+    def ecouter(self, continuer, niveau=None, patience=6, maximum=20, silence=0.9):
         """Enregistre une phrase, jusqu'au silence. Rend le son, ou None si personne n'a parlé."""
         from faster_whisper.vad import VadOptions, get_speech_timestamps
         reglage = VadOptions(threshold=0.5, min_speech_duration_ms=150, min_silence_duration_ms=300, speech_pad_ms=100)
@@ -89,7 +89,7 @@ class Oreille:
                 paroles = get_speech_timestamps(nettoyer(son), reglage)
                 if paroles:
                     vu = True
-                    if len(son) - paroles[-1]["end"] > 0.9 * HZ:
+                    if len(son) - paroles[-1]["end"] > silence * HZ:
                         fini = son[max(0, paroles[0]["start"] - 4800):paroles[-1]["end"] + 4800]
                         break
                 elif len(son) > patience * HZ:
@@ -109,6 +109,23 @@ class Oreille:
         t = " ".join(s.text.strip() for s in seg if s.no_speech_prob < 0.7).strip()
         # Phrases que Whisper invente parfois dans le bruit
         return "" if re.search(r"(?i)sous-titr|amara\.org|merci d'avoir regard", t) else t
+
+    def transcrire_cours(self, son, langue_de, aide=.25):
+        """Pendant le cours d'anglais : rend (phrase, langue). On écoute d'abord en anglais. Si ce qui sort est du français, ou si
+        c'est peu sûr, on écoute aussi en français et on garde ce qui a le plus de sens. « aide » : l'avantage donné à l'anglais,
+        parce qu'avec un accent français, l'anglais ressemble à du français."""
+        def essai(l):
+            seg, _ = self.whisper.transcribe(son, language=l, beam_size=5, condition_on_previous_text=False, without_timestamps=True)
+            seg = [s for s in seg if s.no_speech_prob < 0.7]
+            return " ".join(s.text.strip() for s in seg).strip(), sum(s.avg_logprob for s in seg) / len(seg) if seg else -9
+        en, n = essai("en")
+        t, langue, self.mesure = en, "en", (en, round(n, 2))
+        if en and (langue_de(en) == "fr" or n < -.3):
+            fr, m = essai("fr")
+            self.mesure += (fr, round(m, 2))
+            if fr and (langue_de(en) == "fr" or m > n + aide):
+                t, langue = fr, "fr"
+        return ("" if re.search(r"(?i)sous-titr|amara\.org|merci d'avoir regard|thanks? (?:you )?for watching|^\W*$", t) else t), langue
 
     def attendre_appel(self, continuer, seuil=0.35):
         """Tourne jusqu'à entendre « Hey Jarvis ». Rend True, ou False si on l'arrête."""
@@ -135,7 +152,8 @@ class Bouche:
     """Piper lit les phrases l'une après l'autre, dès qu'elles sont prêtes."""
 
     def __init__(self):
-        self.voix, self.file, self.lecteur, self.numero = None, queue.Queue(), None, 0
+        self.voix, self.anglaise, self.vitesse = None, None, 1.0      # la voix anglaise ne sert que pendant le cours
+        self.file, self.lecteur, self.numero = queue.Queue(), None, 0
         self.occupe = threading.Event()
         self.niveau = None         # appelé 20 fois par seconde avec la force de la voix, pour l'animation
 
@@ -144,8 +162,13 @@ class Bouche:
         self.voix = PiperVoice.load(glob.glob(RACINE + "/voix/*.onnx")[0])
         threading.Thread(target=self._boucle, daemon=True).start()
 
+    def charger_anglaise(self, fichier):
+        from piper import PiperVoice
+        if not self.anglaise:
+            self.anglaise = PiperVoice.load(fichier)
+
     def dire(self, phrase):
-        phrase = propre(phrase)
+        phrase = bilingue(phrase)
         if phrase and self.voix:
             self.occupe.set()
             self.file.put((self.numero, phrase))
@@ -163,8 +186,25 @@ class Bouche:
             time.sleep(0.05)
 
     def synthese(self, phrase):
-        morceaux = list(self.voix.synthesize(phrase))
-        return morceaux[0].sample_rate, b"".join(m.audio_int16_bytes for m in morceaux)
+        if "{" not in phrase:
+            morceaux = list(self.voix.synthesize(phrase))
+            return morceaux[0].sample_rate, b"".join(m.audio_int16_bytes for m in morceaux)
+        # Entre accolades : de l'anglais, avec la voix anglaise. Le tout fait un seul son, sans coupure.
+        from piper.config import SynthesisConfig
+        hz, sons = self.voix.config.sample_rate, []
+        for bout in re.split(r"(\{[^{}]*\})", phrase):
+            anglais = bout.startswith("{")
+            bout = bout.strip("{} ")
+            if not re.search(r"\w", bout) or (anglais and not self.anglaise):
+                continue
+            v = self.anglaise if anglais else self.voix
+            for m in v.synthesize(bout, SynthesisConfig(length_scale=(v.config.length_scale or 1) * self.vitesse) if anglais else None):
+                a = np.frombuffer(m.audio_int16_bytes, np.int16)
+                if m.sample_rate != hz:
+                    n = round(len(a) * hz / m.sample_rate)
+                    a = np.interp(np.linspace(0, len(a) - 1, n), np.arange(len(a)), a).astype(np.int16)
+                sons += [a, np.zeros(hz * (22 if anglais else 9) // 100, np.int16)]
+        return hz, np.concatenate(sons).tobytes() if sons else b""
 
     def _boucle(self):
         while True:
@@ -190,6 +230,12 @@ class Bouche:
             if lecteur.poll() is not None:
                 break
             self.niveau(min(1.0, float(np.sqrt(np.mean(a[i:i + pas] ** 2))) * 5))
+
+
+def bilingue(t):
+    """Nettoie chaque morceau, et garde les accolades qui entourent l'anglais."""
+    b = [(x.startswith("{"), propre(x)) for x in re.split(r"(\{[^{}]*\})", t)]
+    return " ".join("{" + x + "}" if a else x for a, x in b if x).strip()
 
 
 def propre(t):

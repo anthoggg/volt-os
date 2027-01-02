@@ -1,0 +1,21 @@
+#!/bin/bash
+# Correcteur de français. Sélectionne un texte, appuie sur Windows + C : il le corrige et t'explique. Rien ne sort du PC.
+#   volt-corriger : le texte sélectionné     volt-corriger --vide : une page blanche     volt-corriger --texte "…" : dans le terminal
+export PYTHONDONTWRITEBYTECODE=1; d=/usr/local/lib/volt/correcteur
+if [ "${1:-}" = --texte ]; then
+  exec python3 - "${2:-}" <<'P'
+import sys; sys.path.insert(0, "/usr/local/lib/volt/correcteur")
+import astuces, moteur
+m = moteur.Moteur(); t, l = moteur.corriger_tout(sys.argv[1], m.complet); print(t)
+for a, b, f in l: print(f"  {a.strip()} → {b} : {astuces.ASTUCE.get(f.cle) or f.pourquoi}")
+for f in m.complet(t): print(f"  ? {t[f.debut:f.fin]} : {f.pourquoi} {', '.join(f.mots[:3])}")
+m.fermer()
+P
+fi
+a=()
+if [ "${1:-}" != --vide ]; then
+  w=$(xdotool getactivewindow 2>/dev/null)
+  f=$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/corriger.XXXXXX") && timeout 2 xclip -o -selection primary > "$f" 2>/dev/null
+  a=(--texte "$f" --fenetre "$w" --classe "$(xdotool getwindowclassname "$w" 2>/dev/null)")
+fi
+exec python3 $d/fenetre.py "${a[@]}"

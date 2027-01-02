@@ -21,6 +21,8 @@ while true; do
     photos    "Photos iCloud vers Android" "Tu te connectes, tu branches le téléphone, il fait tout" \
     vpn       "Installer Proton VPN"       "Offre gratuite, compte nécessaire" \
     tor       "Installer le navigateur Tor" "Navigation plus anonyme, mais lente" \
+    jeu       "Mode jeu"                   "Jarvis et le superflu en pause, puissance au maximum" \
+    correcteur "Renforcer le correcteur"   "En option : trouve encore plus de fautes, 650 Mo" \
     sante     "Santé de mon PC"            "Travaille-t-il trop ? Test au repos, test en effort, alertes" \
     bilan     "Vérifier ma sécurité"       "Pare-feu, mises à jour, chiffrement" \
     2>/dev/null) || exit 0
@@ -28,6 +30,7 @@ while true; do
     "") ;;
     bilan) xfce4-terminal --title="Bilan de sécurité" -x bash -c 'bilan; read -rp "Entrée pour fermer."' ;;
     sante) volt-sante & ;;
+    jeu) volt-jeu ;;
     packs) volt-packs ;;
     photos) volt-photos & ;;
     imprimante) volt-imprimante --regler ;;

@@ -1,12 +1,12 @@
 """La fenêtre de Jarvis."""
-import math, queue, signal, sys, threading, time, warnings
+import math, os, queue, re, signal, sys, threading, time, warnings
 
 import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gdk, Gio, GLib, Gtk
 
-import actions, cerveau, ecran, journee, memoire, reglages, voix
+import actions, anglais, cerveau, ecran, journee, memoire, reglages, voix
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
@@ -31,6 +31,7 @@ class Jarvis(Gtk.Application):
         self.ecran, self.menus = ecran.Ecran(self), {}
         self.bouche.niveau = lambda n: self.ecran.pousser(t="niveau", v=round(n, 2))
         actions.afficher, journee.prevenir = self._afficher, self._rappel
+        self.lecon = actions.cours = anglais.Cours(self.cerveau)
 
     # --- Fenêtre
     def do_activate(self):
@@ -150,6 +151,10 @@ class Jarvis(Gtk.Application):
     def dire(self, t):
         self.taire()
         self.demandes.put(("texte", t))
+
+    def choix_cours(self, v):
+        self.taire()
+        self.demandes.put(("cours", v))
 
     def choisir(self, cle, v):
         if cle in self.menus:
@@ -271,8 +276,19 @@ class Jarvis(Gtk.Application):
                     continue
                 demande = self._veiller()
             self.couper = False
-            if demande[0] == "texte":
-                self._traiter(demande[1])
+            if demande[0] in ("texte", "cours"):
+                if demande[0] == "texte":
+                    self._traiter(demande[1])
+                elif not self.lecon.actif:
+                    if demande[1] != "fin" and not demande[1].startswith("dire:"):
+                        self.lecon.prevoir(demande[1])
+                        self._ouvrir_cours()
+                elif demande[1].startswith("dire:"):
+                    self._cours(self.lecon.repondre(demande[1][5:], "fr"))
+                else:
+                    self._cours(self.lecon.choisir(demande[1]))
+                if self.lecon.actif and self.demandes.empty() and not self.couper and reglages.lire("voix"):
+                    self._conversation()
             elif demande[0] == "ecouter":
                 self._conversation()
 
@@ -295,16 +311,24 @@ class Jarvis(Gtk.Application):
             self.bouche.taire()
             self.bouche.attendre()
             self._ui(self._mettre, "ecoute")
-            son = self.oreille.ecouter(lambda: self.vivant and not self.couper, self._entendre)
+            en_cours = self.lecon.actif      # pour parler une autre langue, il faut le temps de chercher ses mots
+            son = self.oreille.ecouter(lambda: self.vivant and not self.couper, self._entendre, patience=15 if en_cours else 6, silence=1.5 if en_cours else .9)
             if son is None:
+                if en_cours and not self.couper:
+                    self._ui(self._ajouter, "source", "Je vous attends. Touchez le cercle pour reprendre, ou dites « fin du cours ».")
                 return
             self._ui(self._mettre, "reflechit")
-            texte = self.oreille.transcrire(son)
+            texte, langue = self.oreille.transcrire_cours(son, anglais.langue_de, .45 if self.lecon.question else .25) if en_cours else (self.oreille.transcrire(son), None)
+            if not texte and en_cours:
+                self._ui(self._ajouter, "source", "Je n'ai pas entendu la phrase. Dites-la encore une fois.")
+                continue
             if not texte:
                 self._ui(self._ajouter, "source", "Je n'ai pas compris. Parlez plus près du micro.")
                 return
             self.couper = False
-            question = self._traiter(texte)
+            question = self._traiter(texte, langue)
+            if self.lecon.actif and not self.couper:
+                continue
             if not question or self.couper or not reglages.lire("voix"):
                 return  # sinon Jarvis vient de poser une question : il écoute la réponse
 
@@ -312,9 +336,43 @@ class Jarvis(Gtk.Application):
         self.niveau = max(self.niveau, n)
         self.ecran.pousser(t="niveau", v=round(n, 2))
 
-    def _traiter(self, texte):
+    def _cours(self, suite):
+        """Ce que dit le prof d'anglais. L'anglais est entre accolades : il a sa propre voix."""
+        for genre, x in suite:
+            if genre == "panneau":
+                actions.afficher("anglais", {"cours": x})
+                continue
+            self._ui(self._ajouter, "source" if genre == "source" else "jarvis", re.sub(r"[{}]", "", x))
+            if genre == "texte" and reglages.lire("voix"):
+                self.bouche.vitesse = self.lecon.vitesse
+                self._ui(self._mettre, "parle")
+                self.bouche.dire(x)
+            if self.couper:
+                break
+        self.bouche.attendre()
+
+    def _ouvrir_cours(self):
+        """La voix anglaise se télécharge une seule fois, au premier cours."""
+        if not self.bouche.anglaise:
+            if not os.path.exists(anglais.VOIX + ".json"):
+                t = "Un instant, je télécharge ma voix anglaise. C'est seulement la première fois."
+                self._ui(self._ajouter, "jarvis", t)
+                if reglages.lire("voix"):
+                    self.bouche.dire(t)
+            try:
+                if not anglais.voix_prete():
+                    raise OSError("absente")
+                self.bouche.charger_anglaise(anglais.VOIX)
+            except Exception:
+                self._ui(self._ajouter, "source", "Ma voix anglaise n'a pas pu se télécharger : les phrases s'affichent, mais je ne les lis pas. Vérifiez Internet, puis relancez le cours.")
+        self._cours(self.lecon.ouvrir())
+
+    def _traiter(self, texte, langue=None):
         self._ui(self._ajouter, "moi", texte)
         self._ui(self._mettre, "reflechit")
+        if self.lecon.actif:
+            self._cours(self.lecon.repondre(texte, langue))
+            return False
         neuf, reste, tout = True, "", ""
         for genre, morceau in self.cerveau.repondre(texte, self._rappel):
             if genre == "source":
@@ -334,6 +392,9 @@ class Jarvis(Gtk.Application):
             self.bouche.dire(reste)
         memoire.noter(texte, tout, self.cerveau.action)
         self.bouche.attendre()
+        if self.lecon.prevu:
+            self._ouvrir_cours()
+            return False
         return tout.strip().endswith("?")
 
     def _rappel(self, texte):

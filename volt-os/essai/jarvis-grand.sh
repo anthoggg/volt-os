@@ -17,6 +17,11 @@ import sys, wave; sys.path.insert(0, "/usr/local/lib/volt/jarvis"); import voix
 b = voix.Bouche(); b.charger()
 for n, t in (("brief", "Fais-moi mon brief."), ("piece", "Montre-moi le vérin."), ("demonte", "Démonte le."), ("memoire", "Montre ta mémoire.")):
     hz, s = b.synthese(t); w = wave.open(f"/tmp/g_{n}.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(hz); w.writeframes(s); w.close()
+import anglais, shutil, os
+anglais.voix_prete(); b.charger_anglaise(anglais.VOIX)      # l'élève. Puis on l'efface : Jarvis doit la télécharger lui-même
+for n, t in (("e1", "{I am tired.}"), ("e2", "{He is a french.}"), ("e3", "{He is French.}"), ("fin", "Fin du cours.")):
+    hz, s = b.synthese(t); w = wave.open(f"/tmp/g_{n}.wav", "wb"); w.setnchannels(1); w.setsampwidth(2); w.setframerate(hz); w.writeframes(s); w.close()
+shutil.rmtree(os.path.dirname(anglais.VOIX))
 P
 mkdir -p ~/.config/jarvis ~/Projets; echo '{"grand": true, "ville": "Lyon"}' > ~/.config/jarvis/reglages.json
 t=$SECONDS; jarvis >/r/grand.log 2>&1 & attendre ff 30; ok "le grand écran s'ouvre tout seul" ff
@@ -38,6 +43,9 @@ ecrire "Je suis protege ?"; sleep 12; photo 9-protege
 parler memoire 10; sleep 9; photo 11-memoire
 ok "il a entendu et gardé les échanges" 'grep -qiE "bri(ef|ève)" ~/.local/share/jarvis/echanges.json && grep -qi "vérin" ~/.local/share/jarvis/echanges.json'
 python3 -c "import json,os; [print('  ', x['s'], '|', x['q'], '->', x['r'][:150]) for x in json.load(open(os.path.expanduser('~/.local/share/jarvis/echanges.json')))]"
+repondre() { silence; sleep 1; paplay --device=micro "/tmp/g_$1.wav"; sleep "${2:-9}"; }
+ecrire "Une lecon d'anglais"; sleep 25; photo 20-lecon; repondre e1; photo 21-juste; repondre e2; photo 22-faute; repondre e3; photo 23-repete; repondre fin 12; photo 24-fin; cat ~/.local/share/jarvis/anglais.json; echo
+ok "la voix anglaise est venue toute seule" '[ -s ~/.local/share/jarvis/voix/en_US-joe-medium.onnx ]'; ok "le cours s'est fait à la voix, du début à la fin" 'grep -q "\"cours\": 1" ~/.local/share/jarvis/anglais.json && grep -q "\"minutes\": [1-9]" ~/.local/share/jarvis/anglais.json'
 echo "processeur, écran ouvert :"; top -b -n 2 -d 3 -u "$(id -un)" | tail -12 | awk 'NR>1{print $9"%",$10"%",$12}' | head -6
 ecrire "Mets-toi en petit"; sleep 5; ok "« en petit » ferme le grand et montre la petite fenêtre" '! ff && [ "$(wmctrl -l | grep -c Jarvis)" = 1 ]'; photo 12-petit
 w=$(xdotool search --onlyvisible --name '^Jarvis$' | tail -1); xdotool windowfocus "$w"; sleep 1; xdotool type --delay 45 "grand ecran"; xdotool key Return; attendre ff 15; sleep 12; ok "« grand écran » le rouvre" 'ff && [ "$(wmctrl -l | grep -c Jarvis)" = 1 ]'; photo 13-grand

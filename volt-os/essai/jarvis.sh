@@ -16,6 +16,7 @@ fi
 echo "== NVIDIA"; ( wget -q https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64/cuda-keyring_1.1-1_all.deb -O /tmp/c.deb && dpkg -i /tmp/c.deb && sed -i 's/^Components: main$/Components: main contrib non-free non-free-firmware/' /etc/apt/sources.list.d/debian.sources && apt-get update -q >/dev/null; apt-get install -s nvidia-driver nvidia-driver-cuda nvidia-kernel-open-dkms | grep -E "^Inst .*(nvidia|cuda)" | cut -c1-90 )
 rm -f /etc/apt/sources.list.d/cuda*; apt-get update -q >/dev/null
 echo "== Installation"; time su - anthony -c "volt-installer jarvis" 2>&1 | grep -v "%" | tail -60
+[ "${ESSAI:-}" = anglais ] && { su - anthony -c "/opt/volt-jarvis/python/bin/python3 -B /src/volt-os/essai/jarvis-anglais.py"; exit; }
 du -sh /opt/volt-jarvis/* /home/anthony/.local/share/jarvis; ls -la /opt/volt-jarvis
 echo "== Deuxième passage"; time su - anthony -c "volt-installer jarvis" 2>&1 | grep -v "%" | tail -15
 su - anthony -c "/opt/volt-jarvis/python/bin/python3 -B /src/volt-os/essai/jarvis.py"

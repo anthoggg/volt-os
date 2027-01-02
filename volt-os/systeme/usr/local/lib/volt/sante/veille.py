@@ -3,6 +3,7 @@ import json, os, subprocess, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mesures as M
 
+JEU = os.path.expanduser("~/.config/volt/jeu")      # présent pendant le mode jeu
 REGLAGES = os.path.expanduser("~/.config/volt/sante.json")
 VERROU = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "volt-sante.pid")
 
@@ -38,7 +39,7 @@ class Veille:
 
     @staticmethod
     def notifier(titre, texte):
-        subprocess.Popen(["notify-send", "-i", "volt-sante", "-u", "normal", "-t", "15000", "-a", "Santé du PC", titre, texte], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.Popen(["notify-send", "-i", "volt-sante", "-u", "critical" if os.path.exists(JEU) else "normal", "-t", "15000", "-a", "Santé du PC", titre, texte], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def coupable(self, mem=False):
         self.m.programmes()
@@ -62,7 +63,7 @@ class Veille:
     def regarder(self, m, t):
         if self.dure("chaud", m["temp"] is not None and m["temp"] >= 95, 30, t):
             self.dire(f"Ton PC chauffe : {m['temp']:.0f} °C", f"Ce qui travaille : {self.coupable()}. Surélève l'arrière du PC et dégage les grilles.")
-        if self.dure("cpu", m["cpu"] >= 92, 90, t):
+        if self.dure("cpu", m["cpu"] >= 92 and not os.path.exists(JEU), 90, t):   # en jeu, c'est normal. La chaleur, elle, prévient toujours
             self.dire("Ton PC est à fond depuis 1 min 30", f"Ce qui travaille : {self.coupable()}.")
         if self.dure("mem", m["mem"] >= 93 or (m["mem"] >= 85 and m["attente_memory"] >= 15), 15, t, 900):
             self.dire("Il n'y a presque plus de mémoire", f"Le plus gros : {self.coupable(True)}. Ferme ce que tu n'utilises pas.")

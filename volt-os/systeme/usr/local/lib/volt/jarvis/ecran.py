@@ -118,6 +118,12 @@ class Ecran:
             if t:
                 m.dire(t)
             return {}
+        if quoi == "anglais":
+            v = str(d.get("v", ""))
+            if not re.fullmatch(r"fin|revision|theme:[a-z]{3,12}|niveau:[1-3]|lecon:(\d{1,2}|suite)|dire:(repete|traduis)", v):
+                raise ValueError("demande refusée")
+            m.choix_cours(v)
+            return {}
         if quoi in ("toucher", "taire", "petit", "fermer"):
             getattr(m, quoi)()
             return {}
@@ -256,9 +262,31 @@ class Essai:
     def __init__(self):
         self.ecran = Ecran(self)
         actions.afficher = lambda n, d: None if n in ("grand", "petit") else self.ecran.montrer(n, d)
+        import anglais
+        self.lecon = actions.cours = anglais.Cours(self)
+
+    def json(self, messages, schema, limite=0):
+        """Une fausse réponse du modèle, pour essayer la page du cours d'anglais."""
+        if "anglais" in schema["properties"]:
+            return {"anglais": "I have to replace the sensor."}
+        return {"correction": "I went to work yesterday and I fixed a machine.", "erreur": "Au passé, « go » devient « went » et « fix » devient « fixed ».", "reponse": "Well done! What was the problem with the machine?", "traduction": "Bravo ! Quel était le problème avec la machine ?"}
+
+    def _cours(self, suite):
+        for genre, x in suite:
+            if genre == "panneau":
+                self.ecran.montrer("anglais", {"cours": x})
+            else:
+                self.ecran.pousser(t="source" if genre == "source" else "jarvis", v=re.sub(r"[{}]", "", x), neuf=True)
+        self.ecran.pousser(t="etat", v="ecoute" if self.lecon.actif else "pret")
+
+    def choix_cours(self, v):
+        self._cours(self.lecon.repondre(v[5:], "fr") if v.startswith("dire:") else self.lecon.choisir(v))
 
     def dire(self, t):
         e = self.ecran
+        if self.lecon.actif:
+            e.pousser(t="moi", v=t)
+            return self._cours(self.lecon.repondre(t))
         e.pousser(t="moi", v=t)
         e.pousser(t="etat", v="reflechit")
 
@@ -273,6 +301,8 @@ class Essai:
                 e.pousser(t="niveau", v=.3 + .5 * ((i * 7) % 5) / 5)
                 time.sleep(.06)
             e.pousser(t="etat", v="pret")
+            if self.lecon.prevu:
+                self._cours(self.lecon.ouvrir())
         threading.Thread(target=suite, daemon=True).start()
 
     def toucher(self):

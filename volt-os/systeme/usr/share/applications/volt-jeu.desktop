@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Mode jeu
+Comment=Met Jarvis et le superflu en pause pour laisser la place au jeu. Un deuxième clic remet tout.
+Exec=volt-jeu
+Icon=volt-jeu
+Terminal=false
+Categories=Game;
+Keywords=jeu;performance;fps;puissance;steam;gaming;
+StartupNotify=false

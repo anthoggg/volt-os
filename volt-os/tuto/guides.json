@@ -168,6 +168,15 @@
     ]
    },
    {
+    "t": "Mode jeu",
+    "liste": [
+     "Appuie sur <b>Windows+G</b> avant de lancer ton jeu, ou ouvre <b>Mode jeu</b> dans le menu. Jarvis le fait aussi : « mode jeu ».",
+     "Il ferme Jarvis, réduit l'Atelier, coupe les effets de fenêtre, les notifications et la mise en veille. Si le chargeur est branché, il met le PC à pleine puissance.",
+     "Refais <b>Windows+G</b> après le jeu : tout revient comme avant, Jarvis aussi.",
+     "Si le PC chauffe trop, tu es prévenu quand même."
+    ]
+   },
+   {
     "t": "GeForce NOW",
     "liste": [
      "Centre @NOM@ → « GeForce NOW ». C'est l'application officielle de NVIDIA.",
@@ -195,6 +204,18 @@
      "Pour envoyer un fichier à quelqu'un sous Windows : Fichier → Enregistrer sous → Word ou Excel.",
      "Pour un affichage en onglets comme Microsoft Office : Affichage → Interface utilisateur → Onglets.",
      "Les macros Excel compliquées et certaines mises en page peuvent changer. Vérifie avant un envoi important, ou envoie un PDF."
+    ]
+   },
+   {
+    "t": "Écrire sans faute : le correcteur",
+    "liste": [
+     "Sélectionne un texte, dans un mail, un site ou un document, puis appuie sur <b>Windows+C</b>.",
+     "Chaque faute est soulignée, avec la correction et une astuce pour la retenir. Clique sur la bonne réponse, ou sur <b>Tout corriger</b>.",
+     "<b>Remplacer dans mon texte</b> remet le texte corrigé à sa place. Si rien ne change, il est aussi copié : colle-le avec Ctrl+V.",
+     "L'onglet <b>Mes fautes fréquentes</b> montre celles qui reviennent le plus, et si tu progresses.",
+     "Ton texte n'est envoyé nulle part, et il n'est pas gardé.",
+     "Pour trouver encore plus de fautes : <b>Centre @NOM@</b> → « Renforcer le correcteur » (650 Mo).",
+     "Un correcteur peut se tromper. Relis les phrases importantes."
     ]
    },
    {
@@ -270,6 +291,18 @@
       "Passer d'une taille à l'autre",
       "« Mets-toi en petit », « grand écran »"
      ]
+    ]
+   },
+   {
+    "t": "Apprendre l'anglais avec Jarvis",
+    "liste": [
+     "Dis ou écris « <b>Parlons anglais</b> ». La première fois, il télécharge sa voix anglaise (60 Mo). Ensuite, tout marche sans Internet.",
+     "Parle en anglais. Il te reprend quand tu te trompes, il explique la règle en français à l'écran, puis il te pose une question.",
+     "Tu ne sais pas le dire ? <b>Dis-le en français</b> : il te donne la phrase en anglais, et tu la répètes.",
+     "Pendant le cours : « répète », « traduis », « leçon suivante », « plus facile », « parlons du restaurant », « fin du cours ».",
+     "24 leçons, du débutant à l'avancé : une règle, des exemples, puis des phrases à dire. Il y a aussi tes mots de l'atelier.",
+     "« Révisons mon anglais » reprend tes propres fautes, jusqu'à ce que tu les dises bien.",
+     "Il ne note pas ta prononciation. Mais s'il a mal compris une phrase, c'est souvent qu'un mot était mal prononcé : regarde ce qu'il a entendu."
     ]
    },
    {
@@ -438,6 +471,18 @@
       "10. L'écran de l'opérateur",
       "Mots, calculs, supervision"
      ]
+    ]
+   },
+   {
+    "t": "Mode dépannage : trouver la panne",
+    "liste": [
+     "Atelier → <b>Dépannage</b>. Choisis les pannes (physiques, automatisme, ou les deux), le niveau et le langage du programme.",
+     "La machine ne marche plus, et l'opérateur te dit ce qu'il voit. À toi de trouver pourquoi, parmi 158 pannes.",
+     "Clique sur un élément, ou sur son repère dans la 3D, puis choisis une mesure. Elle reste en place et bouge avec la machine. Le bouton <b>Ralenti</b> aide à voir les signaux courts.",
+     "Suis le signal : capteur, fil, borne, voyant de l'automate, programme. La panne est là où il disparaît.",
+     "Répare, puis clique sur <b>Faire l'essai complet</b>. Il refait tout : un lot, le MANU, le magasin vide, l'arrêt d'urgence, l'air et les défauts.",
+     "Une panne d'automatisme se répare dans le programme, les temporisations, les compteurs ou les forçages.",
+     "Les indices et la réponse ne s'affichent que si tu cliques dessus. Ton projet est mis de côté et revient à la fin."
     ]
    },
    {

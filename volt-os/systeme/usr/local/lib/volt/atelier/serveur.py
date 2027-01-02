@@ -50,7 +50,7 @@ class Atelier:
             r = moteur.charger()
             if d is None:
                 return r.get("page", {})
-            r["page"] = {k: d.get(k) for k in ("projet", "ex", "reussis", "qual", "mode") if k in d}
+            r["page"] = {k: d.get(k) for k in ("projet", "ex", "reussis", "qual", "mode", "dep") if k in d}
             moteur.enregistrer(r)
             return {}
         if quoi == "projets":
