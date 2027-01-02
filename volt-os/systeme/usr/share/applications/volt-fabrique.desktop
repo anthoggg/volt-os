@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Fabrique
+Comment=Des pièces 3D à imprimer et une carte à programmer
+Exec=volt-fabrique
+Icon=volt-fabrique
+Terminal=false
+Categories=Graphics;Development;Education;
+Keywords=3d;imprimante;bambu;pièce;boîte;esp32;arduino;micropython;électronique;robot;
+StartupNotify=true
+StartupWMClass=volt-fabrique

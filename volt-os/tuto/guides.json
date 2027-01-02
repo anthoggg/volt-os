@@ -570,6 +570,27 @@
     ]
    },
    {
+    "t": "Armoire électrique : câbler",
+    "liste": [
+     "Atelier → <b>Armoire</b>. Dix armoires à câbler, du simple voyant au démarrage étoile-triangle, et une armoire libre.",
+     "Clique sur une borne, puis sur une autre : le fil est tiré. Deux fils au maximum par borne, comme en vrai.",
+     "Molette pour zoomer, clic maintenu pour se déplacer. Clique sur un fil pour changer sa couleur ou l'enlever.",
+     "<b>Alimenter</b> met sous tension. Si tu t'es trompé, ça saute, ou un appareil grille. Rien n'est perdu : tu réarmes ou tu remplaces.",
+     "Le <b>multimètre</b> mesure les volts sous tension, et les ohms hors tension. <b>Tension</b> montre où passe le courant.",
+     "<b>Vérifier</b> fait un vrai essai de mise en service et te dit ce qui cloche."
+    ]
+   },
+   {
+    "t": "Armoire électrique : trouver la panne",
+    "liste": [
+     "En bas de la page Armoire, choisis une installation et un niveau. Il y a plus de 200 pannes : fil coupé, bobine, contact, phase absente, mauvais réglage…",
+     "Cherche avec le multimètre, sous tension.",
+     "Avant de réparer, il faut mettre en sécurité : ouvrir Q0, poser ton cadenas, vérifier au VAT entre les bornes 2, 4 et 6.",
+     "Puis <b>Réparer</b>, et touche l'appareil ou le fil. Le bilan compte ce que tu as changé pour rien.",
+     "C'est un simulateur : sur une vraie armoire, il faut l'habilitation électrique."
+    ]
+   },
+   {
     "t": "Les adresses, comme sur un petit automate industriel",
     "table": [
      [
@@ -711,6 +732,101 @@
       "Suivre l'imprimante 3D",
       "Centre → « Relier l'imprimante 3D », puis « Où en est l'impression ? »"
      ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "impression",
+  "titre": "Imprimante 3D et Fabrique",
+  "blocs": [
+   {
+    "t": "Avant que l'imprimante arrive",
+    "liste": [
+     "Installe <b>Bambu Studio</b> : Centre @NOM@ → « Choisir des applications ». C'est lui qui prépare les impressions.",
+     "Prévois une table stable, avec de la place devant et derrière : le plateau avance et recule.",
+     "Prends du <b>PLA</b> pour commencer. C'est le plastique le plus facile.",
+     "Ouvre <b>Fabrique</b> et prépare tes premières pièces. Elles t'attendront dans le dossier <b>Impressions 3D</b>."
+    ]
+   },
+   {
+    "t": "Première impression sur une Bambu Lab A1",
+    "liste": [
+     "Suis le guide fourni pour le montage, et enlève toutes les cales de transport avant d'allumer.",
+     "Au premier démarrage, l'imprimante se règle toute seule. Ne touche pas le plateau pendant ce temps.",
+     "Commence par un des modèles fournis avec l'imprimante : si la pièce sort bien, tout va bien.",
+     "Ensuite, essaie ton premier porte-clés depuis Fabrique.",
+     "Le plateau et la buse brûlent. Laisse refroidir, puis plie doucement la plaque : la pièce se décolle."
+    ]
+   },
+   {
+    "t": "Fabrique : obtenir une pièce",
+    "liste": [
+     "Ouvre <b>Fabrique</b> dans le menu, ou dis « ouvre la Fabrique » à Jarvis.",
+     "Décris ta pièce : « une boîte de 80 par 50 par 30, écrit Vis », « un engrenage de 24 dents », « un boîtier pour ESP32 avec 2 boutons ».",
+     "Règle les mesures à droite. Si quelque chose ne va pas, un message rouge le dit.",
+     "<b>Ouvrir dans Bambu Studio</b> range la pièce et l'envoie au logiciel de l'imprimante. Les pièces sont dessinées pour s'imprimer sans support."
+    ]
+   },
+   {
+    "t": "Fabrique : programmer une carte",
+    "liste": [
+     "Onglet <b>Carte</b> : une carte ESP32 à l'écran, avec des LED, des boutons, un servomoteur, des capteurs. Rien à acheter, rien à griller.",
+     "Douze missions, de la LED au portail automatique. Tu écris tout le programme en Python.",
+     "<b>Lancer</b> fait vivre le montage. <b>Vérifier</b> joue des gestes à ta place et dit ce qui ne va pas.",
+     "L'<b>aide-mémoire</b> donne le vocabulaire, pas la réponse. Les indices sont derrière un bouton.",
+     "<b>Montage libre</b> : branche ce que tu veux."
+    ]
+   },
+   {
+    "t": "Passer sur une vraie carte",
+    "liste": [
+     "Il faut une carte ESP32 à 30 broches et un câble USB qui transporte les données.",
+     "La première fois, dans <b>Thonny</b> : Outils → Options → Interpréteur, choisis « MicroPython (ESP32) », puis « Installer ou mettre à jour MicroPython ».",
+     "Dans Fabrique, le bouton <b>Vraie carte</b> range ton programme et l'ouvre dans Thonny. Enregistre-le sur la carte sous le nom <code>main.py</code> : il démarrera tout seul.",
+     "Si la carte n'apparaît pas juste après une mise à jour, redémarre le PC une fois."
+    ]
+   },
+   {
+    "t": "Fabrique : les projets",
+    "table": [
+     [
+      "Projet",
+      "Ce que tu fabriques"
+     ],
+     [
+      "Lampe d'ambiance",
+      "Un abat-jour torsadé et un anneau de LED"
+     ],
+     [
+      "Radar de garage",
+      "Il sonne quand tu es trop près du mur"
+     ],
+     [
+      "Barrière de parking",
+      "Un servomoteur, un détecteur, une petite voiture"
+     ],
+     [
+      "Mini tapis roulant",
+      "Un convoyeur qui compte les pièces"
+     ]
+    ]
+   },
+   {
+    "t": "Imprimer un personnage de Grimace",
+    "liste": [
+     "Dans <b>Grimace</b>, crée ton fruit ou ton visage et donne-lui une expression.",
+     "Onglet <b>Figurine</b>, choisis la taille, puis <b>Préparer la figurine</b>.",
+     "Dans Bambu Studio, active les <b>supports</b> avant d'imprimer."
+    ]
+   },
+   {
+    "t": "Suivre l'impression avec Jarvis",
+    "liste": [
+     "Centre @NOM@ → « Relier l'imprimante 3D ». Recopie les trois informations de l'écran de l'imprimante.",
+     "Demande ensuite : « où en est l'impression ? »",
+     "@NOM@ lit seulement l'état : il ne peut ni lancer, ni arrêter une impression.",
+     "Pour qu'un autre logiciel que Bambu Studio commande l'A1, il faudrait le mode Développeur, qui coupe l'application du téléphone. Tu n'en as pas besoin ici."
     ]
    }
   ]

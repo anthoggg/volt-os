@@ -3,7 +3,7 @@ name: Essai dans un Debian neuf
 on:
   workflow_dispatch:
     inputs:
-      essai: { type: choice, default: tuto, options: [tuto, boosteroid, applis, atelier, sante, firefox, creation, freecad, correcteur, jeu, maj, retour, grimace] }
+      essai: { type: choice, default: tuto, options: [tuto, boosteroid, applis, atelier, sante, firefox, creation, freecad, correcteur, jeu, maj, retour, grimace, fabrique] }
 permissions: { contents: write }
 jobs:
   essai:
@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - run: |
-          mkdir -p /tmp/r /tmp/maison; [[ "$ESSAI" = atelier || "$ESSAI" = creation || "$ESSAI" = freecad || "$ESSAI" = retour ]] && plus="--privileged -v /tmp/maison:/home" || plus=
+          mkdir -p /tmp/r /tmp/maison; [[ "$ESSAI" = atelier || "$ESSAI" = creation || "$ESSAI" = freecad || "$ESSAI" = retour || "$ESSAI" = fabrique ]] && plus="--privileged -v /tmp/maison:/home" || plus=
           timeout 32m docker run --rm --name essai $plus -v "$GITHUB_WORKSPACE:/src:ro" -v /tmp/r:/r debian:trixie bash "/src/volt-os/essai/$ESSAI.sh" > /tmp/r/rapport.txt 2>&1 || true
           docker kill essai 2>/dev/null || true
           sudo chown -R "$USER" /tmp/r; cd /tmp/r && git init -q -b "essais-$ESSAI" && git config user.name "Essais automatiques" && git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

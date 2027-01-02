@@ -207,6 +207,7 @@ flameshot
 pdfarranger
 hardinfo
 thonny
+bubblewrap
 geany
 geany-plugins
 meld

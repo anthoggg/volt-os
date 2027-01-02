@@ -1,0 +1,4 @@
+#!/bin/bash
+# Fabrique : des pièces 3D à imprimer, une carte à programmer en Python, et des projets qui réunissent les deux.
+export PYTHONDONTWRITEBYTECODE=1
+exec /usr/bin/python3 /usr/local/lib/volt/fabrique/serveur.py "$@"

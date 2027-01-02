@@ -68,11 +68,13 @@ class Grimace:
         self.charge = None
 
     def garder(self, nom, octets):
-        if not re.fullmatch(r"[\w-]{1,60}\.(mp4|webm|png)", nom):
+        if not re.fullmatch(r"[\w-]{1,60}\.(mp4|webm|png|3mf)", nom):
             raise ValueError("nom refusé")
         quoi = "PICTURES" if nom.endswith(".png") else "VIDEOS"
         r = subprocess.run(["xdg-user-dir", quoi], capture_output=True, text=True).stdout.strip() if shutil.which("xdg-user-dir") else ""
         d = os.path.join(r or os.path.expanduser("~/Images" if quoi == "PICTURES" else "~/Vidéos"), "Grimace")
+        if nom.endswith(".3mf"):
+            d = os.path.expanduser("~/Impressions 3D")
         os.makedirs(d, exist_ok=True)
         base, ext = os.path.splitext(nom)
         fin = ".mp4" if ext == ".webm" and shutil.which("ffmpeg") else ext
@@ -96,7 +98,13 @@ class Grimace:
         else:
             with open(but, "wb") as f:
                 f.write(octets)
-        return {"ou": but.replace(os.path.expanduser("~") + "/", ""), "fichier": but}
+        rendu = {"ou": but.replace(os.path.expanduser("~") + "/", ""), "fichier": but}
+        if nom.endswith(".3mf"):                       # une figurine : on l'ouvre dans le logiciel de l'imprimante
+            s = "com.bambulab.BambuStudio"
+            rendu["studio"] = bool(shutil.which("flatpak")) and subprocess.run(["flatpak", "info", s], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0
+            if rendu["studio"]:
+                subprocess.Popen(["flatpak", "run", "--file-forwarding", s, "@@", but, "@@"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        return rendu
 
     def api(self, quoi, d):
         if quoi == "suivi":

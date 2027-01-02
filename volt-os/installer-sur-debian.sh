@@ -52,6 +52,7 @@ pkill -u "$qui" xfconfd || true
 fi
 p=$(mktemp); cp "$ICI/personnaliser.sh" "$p"
 sed -i -e "s/@NOM@/$NOM/g" -e "s/@VERSION@/$VERSION/g" "$p"; bash "$p"; rm -f "$p"
+for u in $(getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 { print $1 }'); do usermod -aG dialout "$u" || true; done      # parler aux cartes ESP32 et Arduino par le câble USB
 update-grub || true
 titre "Terminé"
 [ "$mode" = --maj ] || echo "Redémarre le PC. Tes anciens réglages sont dans $s"

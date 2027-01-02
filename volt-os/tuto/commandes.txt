@@ -274,3 +274,4 @@ speedtest-cli ¦ Mesure ta connexion Internet. ¦ speedtest-cli ¦ Débit montan
 qrencode ¦ Crée un QR code. ¦ qrencode -o code.png "https://exemple.fr" ¦ Image à partager
 timeshift ¦ Crée des points de restauration du système, comme sous Windows. ¦ sudo timeshift --create ¦ Se règle aussi avec des boutons, depuis le menu
 volt-packs ¦ Installe des applications à la carte. ¦ volt-packs GIMP Audacity ¦ « volt-packs --liste » montre tout
+volt-fabrique ¦ Ouvre la Fabrique : pièces 3D, carte à programmer, projets. ¦ volt-fabrique ¦ Ouvre la fenêtre
