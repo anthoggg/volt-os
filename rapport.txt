@@ -1,0 +1,74 @@
+Unable to find image 'debian:trixie' locally
+trixie: Pulling from library/debian
+b0a8c25fcc4a: Pulling fs layer
+b0a8c25fcc4a: Verifying Checksum
+b0a8c25fcc4a: Download complete
+b0a8c25fcc4a: Pull complete
+Digest: sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+Status: Downloaded newer image for debian:trixie
+--- L'Atelier seul, avec son automate
+       prêt en 3 s
+dbus-daemon[7187]: [session uid=1000 pid=7187 pidfd=5] Successfully activated service 'org.xfce.Xfconf'
+
+(xfwm4:7189): xfwm4-WARNING **: 13:51:27.898: Another compositing manager is running on screen 0
+
+(xfwm4:7189): xfwm4-WARNING **: 13:51:27.898: Failed to connect to session manager: Failed to connect to the session manager: SESSION_MANAGER environment variable not defined
+{"relie": true, "au": false, "auto": false, "bonnes": 0, "melangees": 0, "rebut": 0, "cadence": 0, "magasin": 8, "panne": false, "cycles": 0, "exercice": "Aller-retour", "sorties": {"SortirVerin": 0, "Soufflette": 0, "VoyantVert": 1, "VoyantRouge": 0, "VoyantOrange": 0, "MoteurTapis": 0}, "capteurs": {"VerinRentre": true, "VerinSorti": false, "BpDepart": false, "BpRearmement": false, "ArretOK": true, "PiecePresente": true, "PieceMauvaise": false, "ModeAuto": false, "FinTapis": false, "PressionOK": true}, "part": 0, "parti": false}
+OK      programme du projet démarré, H1 allumé
+OK      une seule fenêtre, à son nom
+OK      rien d'ouvert vers l'extérieur
+LISTEN 0      5          127.0.0.1:39533      0.0.0.0:*    users:(("python3",pid=7188,fd=3))
+{"relie": true, "au": false, "auto": false, "bonnes": 0, "melangees": 0, "rebut": 0, "cadence": 0, "magasin": 8, "panne"
+OK      appui sur S1 : le vérin sort
+J'ai appuyé sur départ, le vérin est parti.
+OK      Jarvis lance un cycle
+OK      deuxième lancement : pas de deuxième fenêtre
+1074.64 Mo 282% /usr/bin/firefox-esr --no-remote
+283.379 Mo 8.1% /usr/lib/firefox-esr/firefox-esr -contentproc
+159.059 Mo 1.5% /usr/lib/firefox-esr/firefox-esr -contentproc
+156.328 Mo 0.9% /usr/lib/firefox-esr/firefox-esr -contentproc
+OK      tout s'arrête avec la fenêtre
+OK      le projet est gardé
+--- Ma machine : un distributeur, un tapis et un bac construits dans l'Atelier
+       prêt en 16 s
+{"relie": true, "au": false, "auto": false, "bonnes": 1, "melangees": 0, "rebut": 0, "cadence": 0, "magasin": 1, "panne": false, "cycles": 0, "exercice": "Convoyeur", "sorties": {}, "capteurs": {}, "part": 8, "parti": false}
+OK      la machine construite tourne : des pièces arrivent dans le bac
+OK      aucune pièce tombée
+OK      le projet de la machine est gardé
+--- Avec OpenPLC
+Copying blob sha256:7eb07f3bc8c9680efd107aec17235d033f0c08deeb0949b97cf0ad8fd31385ee
+Copying blob sha256:f6fff3c2993b0afc406d80bb2d1dbec31033245ec90bcc5aa5cbee2883b81f89
+Copying blob sha256:68855b7c429663afbab95c847110233ed1076c7ac8d013b69d6b7a36ba0b4b89
+Copying blob sha256:071699f63072ad4a00c7247ddbde1ebb81eaa44fba34deeec7b812cb6594e477
+Copying blob sha256:3c76ea8f6f31a5e745b158a0804a7e08456b3d43d7dd96812ab35267a9526e00
+Copying config sha256:b9f394205dceeb15243cd6c9a61b652fba07a9c20ee27cc77019f494dd992000
+Writing manifest to image destination
+b9f394205dceeb15243cd6c9a61b652fba07a9c20ee27cc77019f494dd992000
+
+Ouvre « Atelier » dans le menu, puis Mise en service → Automate OpenPLC.
+
+[1;32mTerminé.[0m
+durée : 16 s
+OK      installation
+       prêt en 3 s
+OK      automate démarré par l'Atelier en 1 s
+OK      projets déjà câblés
+OK      projet vide accepté par l'éditeur
+Plugin summary: 1/5 enabled (3 Python, 2 Native)
+Compilation completed successfully (exit code: 0).
+PLC started.
+Upload complete.
+-------------------------------------------------------------------------------------------------------------
+
+Compilation complete
+Uploaded "Poste-ST" to 127.0.0.1 (OpenPLC Runtime v4).
+OK      programme envoyé
+{"relie": true, "au": false, "auto": false, "bonnes": 0, "melangees": 0, "rebut": 0, "cadence": 0, "magasin": 8, "panne": false, "cycles": 0, "exercice": "Aller-retour", "sorties": {"SortirVerin": 0, "Soufflette": 0, "VoyantVert": 1, "VoyantRouge": 0, "VoyantOrange": 0, "MoteurTapis": 0}, "capteurs": {"VerinRentre": true, "VerinSorti": false, "BpDepart": false, "BpRearmement": false, "ArretOK": true, "PiecePresente": true, "PieceMauvaise": false, "ModeAuto": false, "FinTapis": false, "PressionOK": true}, "part": 0, "parti": false}
+OK      machine reliée à l'automate
+OK      sortie commandée : H1 allumé
+{"relie": true, "au": false, "auto": false, "bonnes": 0, "melangees": 0, "rebut": 0, "cadence": 0, "magasin": 8, "panne"
+OK      appui sur S1 : le vérin sort
+OK      tout s'arrête avec la fenêtre
+       prêt en 5 s
+OK      rouvert : le programme gardé repart tout seul
+FIN 0
