@@ -1,0 +1,274 @@
+Unable to find image 'debian:trixie' locally
+trixie: Pulling from library/debian
+b0a8c25fcc4a: Pulling fs layer
+b0a8c25fcc4a: Verifying Checksum
+b0a8c25fcc4a: Download complete
+b0a8c25fcc4a: Pull complete
+Digest: sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+Status: Downloaded newer image for debian:trixie
++ export DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
++ DEBIAN_FRONTEND=noninteractive
++ LANG=C.UTF-8
++ apt-get update -q
++ apt-get install -yq sudo wget ca-certificates python3 python3-gi xdg-user-dirs xfconf pulseaudio dbus-x11 xvfb xdotool imagemagick wmctrl adwaita-icon-theme librsvg2-common fonts-dejavu procps util-linux xfwm4 firefox-esr mousepad locales fonts-inter libgl1-mesa-dri gir1.2-gtk-3.0
++ echo 'fr_FR.UTF-8 UTF-8'
++ locale-gen
++ . /src/volt-os/commun.sh
+++++ dirname /src/volt-os/commun.sh
++++ cd /src/volt-os
++++ pwd
+++ ICI=/src/volt-os
+++ . /src/volt-os/reglages.conf
++++ NOM='Volt OS'
++++ CODE=volt
++++ VERSION=1.0
++++ DEPOT=https://github.com/anthoggg/volt-os
++++ SESSION_ESSAI=volt
+++ mktemp -d
++ t=/tmp/tmp.4sojej2up3
++ preparer_systeme /tmp/tmp.4sojej2up3
++ python3 /src/volt-os/tuto/generer.py /src/volt-os/systeme/usr/share/volt/tuto
+tuto : 257 commandes, 68 outils Kali, 55 applications, 68 fiches pratiques
++ mkdir -p /tmp/tmp.4sojej2up3
++ cp -a /src/volt-os/systeme/. /tmp/tmp.4sojej2up3/
++ chown -R root:root /tmp/tmp.4sojej2up3
++ chmod -R u=rwX,go=rX /tmp/tmp.4sojej2up3
++ chmod 755 /tmp/tmp.4sojej2up3/usr/local/bin/batterie /tmp/tmp.4sojej2up3/usr/local/bin/bilan /tmp/tmp.4sojej2up3/usr/local/bin/jarvis /tmp/tmp.4sojej2up3/usr/local/bin/kali /tmp/tmp.4sojej2up3/usr/local/bin/tuto /tmp/tmp.4sojej2up3/usr/local/bin/volt-atelier /tmp/tmp.4sojej2up3/usr/local/bin/volt-centre /tmp/tmp.4sojej2up3/usr/local/bin/volt-corriger /tmp/tmp.4sojej2up3/usr/local/bin/volt-deb /tmp/tmp.4sojej2up3/usr/local/bin/volt-dicter /tmp/tmp.4sojej2up3/usr/local/bin/volt-grimace /tmp/tmp.4sojej2up3/usr/local/bin/volt-imprimante /tmp/tmp.4sojej2up3/usr/local/bin/volt-installer /tmp/tmp.4sojej2up3/usr/local/bin/volt-jeu /tmp/tmp.4sojej2up3/usr/local/bin/volt-kali-menu /tmp/tmp.4sojej2up3/usr/local/bin/volt-lire /tmp/tmp.4sojej2up3/usr/local/bin/volt-maj /tmp/tmp.4sojej2up3/usr/local/bin/volt-openplc /tmp/tmp.4sojej2up3/usr/local/bin/volt-packs /tmp/tmp.4sojej2up3/usr/local/bin/volt-photos /tmp/tmp.4sojej2up3/usr/local/bin/volt-retour /tmp/tmp.4sojej2up3/usr/local/bin/volt-rythme /tmp/tmp.4sojej2up3/usr/local/bin/volt-sante /tmp/tmp.4sojej2up3/usr/local/bin/volt-sauvegarde /tmp/tmp.4sojej2up3/usr/local/bin/volt-tuto /tmp/tmp.4sojej2up3/usr/local/bin/volt-voix /tmp/tmp.4sojej2up3/usr/local/lib/volt/agent-polkit /tmp/tmp.4sojej2up3/usr/local/lib/volt/apres /tmp/tmp.4sojej2up3/usr/local/lib/volt/atelier /tmp/tmp.4sojej2up3/usr/local/lib/volt/correcteur /tmp/tmp.4sojej2up3/usr/local/lib/volt/dictee /tmp/tmp.4sojej2up3/usr/local/lib/volt/fiche-kali /tmp/tmp.4sojej2up3/usr/local/lib/volt/fond-ecran /tmp/tmp.4sojej2up3/usr/local/lib/volt/grimace /tmp/tmp.4sojej2up3/usr/local/lib/volt/jarvis /tmp/tmp.4sojej2up3/usr/local/lib/volt/kali-outil /tmp/tmp.4sojej2up3/usr/local/lib/volt/lire /tmp/tmp.4sojej2up3/usr/local/lib/volt/photos /tmp/tmp.4sojej2up3/usr/local/lib/volt/premiere-session /tmp/tmp.4sojej2up3/usr/local/lib/volt/retour /tmp/tmp.4sojej2up3/usr/local/lib/volt/rythme /tmp/tmp.4sojej2up3/usr/local/lib/volt/sante /tmp/tmp.4sojej2up3/usr/local/lib/volt/voix
++ nommer /tmp/tmp.4sojej2up3
++ grep -rlIE '@NOM@|@VERSION@|@DEPOT@' /tmp/tmp.4sojej2up3
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.4sojej2up3/usr/share/applications/volt-centre.desktop
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.4sojej2up3/usr/share/volt/tuto/tuto.html
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.4sojej2up3/usr/share/volt/tuto/tuto.json
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.4sojej2up3/usr/local/bin/volt-centre
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.4sojej2up3/usr/local/bin/tuto
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.4sojej2up3/usr/local/bin/volt-maj
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.4sojej2up3/usr/local/lib/volt/fond-ecran
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.4sojej2up3/etc/grub.d/42_volt_retour
++ read -r f
++ cp -a /tmp/tmp.4sojej2up3/usr/. /usr/
++ gtk-update-icon-cache -q -f /usr/share/icons/hicolor
++ useradd -m -c Anthony -s /bin/bash anthony
++ echo 'anthony ALL=(ALL) NOPASSWD:ALL'
++ chmod 777 /r
++ python3 -B /src/volt-os/essai/jarvis-journee.py
++ grep -v '^OK'
+TOUT EST BON
++ '[' bureau = oreille ']'
++ '[' bureau = grand ']'
++ '[' bureau = voix ']'
++ echo '== NVIDIA'
+== NVIDIA
++ wget -q https://developer.download.nvidia.com/compute/cuda/repos/debian13/x86_64/cuda-keyring_1.1-1_all.deb -O /tmp/c.deb
++ dpkg -i /tmp/c.deb
+Selecting previously unselected package cuda-keyring.
+(Reading database ... 22705 files and directories currently installed.)
+Preparing to unpack /tmp/c.deb ...
+Unpacking cuda-keyring (1.1-1) ...
+Setting up cuda-keyring (1.1-1) ...
++ sed -i 's/^Components: main$/Components: main contrib non-free non-free-firmware/' /etc/apt/sources.list.d/debian.sources
++ apt-get update -q
++ apt-get install -s nvidia-driver nvidia-driver-cuda nvidia-kernel-open-dkms
++ grep -E '^Inst .*(nvidia|cuda)'
++ cut -c1-90
+Inst dkms (3.4.5-1 NVIDIA CUDA:developer.download.nvidia.com [all])
+Inst nvidia-modprobe (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-kernel-support (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst firmware-nvidia-gsp (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-kernel-open-dkms (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64
+Inst libnvidia-gpucomp (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-ptxjitcompiler1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd
+Inst libnvidia-pkcs11-openssl3 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd
+Inst libcuda1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libcudadebugger1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-glvkspirv (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-ml1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-eglcore (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libegl-nvidia0 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libgles-nvidia1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libgles-nvidia2 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-glcore (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libglx-nvidia0 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvcuvid1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-allocator1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-api1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-cfg1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-egl-gbm1 (1.1.4-2 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-egl-wayland21 (1.0.2-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-egl-xcb1 (1:1.0.6-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-egl-xlib1 (1:1.0.6-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-encode1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-ngx1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-nvvm4 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-nvvm704 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-opticalflow1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64]
+Inst libnvidia-present (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-rtcore (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-sandboxutils (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64]
+Inst libnvidia-tileiras (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-vulkan-icd (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvidia-vksc-core (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst libnvoptix1 (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-egl-icd (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-driver-libs (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst xserver-xorg-video-nvidia (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd
+Inst nvidia-vdpau-driver (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-powerd (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-driver (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-opencl-icd (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-persistenced (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
+Inst nvidia-driver-cuda (620.70.10-1 NVIDIA CUDA:developer.download.nvidia.com [amd64])
++ rm -f /etc/apt/sources.list.d/cuda-debian13-x86_64.list
++ apt-get update -q
+== Installation
++ echo '== Installation'
++ su - anthony -c 'volt-installer jarvis'
++ grep -v %
++ tail -60
+
+   fr_FR-tom-medium.onnx
+
+
+   fr_FR-tom-medium.onnx.json
+
+
+   hey_jarvis_v0.1.onnx
+
+
+   melspectrogram.onnx
+
+
+   embedding_model.onnx
+
+
+
+[1;36m==> 3/5 : Ollama, qui fait tourner le modèle (1,8 Go)[0m
+   ollama.tar.zst
+
+
+
+[1;36m==> 4/5 : modèle de langage (3,3 Go)[0m
+[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠼ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠴ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠦ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠧ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠇ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠏ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠋ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠙ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠹ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest ⠸ [K[?25h[?2026l[?2026h[?25l[1Gpulling manifest [K
+verifying sha256 digest ⠋ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠙ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠹ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠸ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠼ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠴ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠦ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠧ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠇ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠏ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠋ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠙ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠹ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠸ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠼ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠴ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠦ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠧ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠇ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠏ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠋ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠙ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠹ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠸ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠼ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠴ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest ⠦ [K[?25h[?2026l[?2026h[?25l[A[A[A[A[A[A[1Gpulling manifest [K
+verifying sha256 digest [K
+writing manifest [K
+success [K[?25h[?2026l
+
+[1;36m==> 5/5 : raccourcis[0m
+
+Jarvis est prêt : touche Windows+J, ou l'icône sur le Bureau.
+
+[1;32mTerminé.[0m
+
+real	1m2.407s
+user	0m28.950s
+sys	0m23.087s
++ '[' bureau = bureau ']'
++ bureau bureau
++ apt-get remove -yq pulseaudio
++ apt-get install -yq pipewire pipewire-pulse wireplumber pulseaudio-utils python3-numpy fonts-noto-color-emoji tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng redshift python3-grammalecte xclip xfce4-screenshooter libnotify-bin
+++ id -u anthony
++ u=1000
++ mkdir -p /run/user/1000
++ chown anthony: /run/user/1000
++ chmod 700 /run/user/1000
++ e='export XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:9 LC_ALL=fr_FR.UTF-8 PYTHONDONTWRITEBYTECODE=1'
++ su - anthony -c 'export XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:9 LC_ALL=fr_FR.UTF-8 PYTHONDONTWRITEBYTECODE=1; Xvfb :9 -screen 0 1100x900x24 >/dev/null 2>&1 & export XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:9 LC_ALL=fr_FR.UTF-8 PYTHONDONTWRITEBYTECODE=1; sleep 2; timeout 1500 dbus-run-session bash -c '\''xfwm4 >/dev/null 2>&1 & pipewire >/dev/null 2>&1 & sleep 1; wireplumber >/dev/null 2>&1 & sleep 1; pipewire-pulse >/dev/null 2>&1 & sleep 3; /opt/volt-jarvis/python/bin/python3 -B /src/volt-os/essai/bureau.py'\'''
+dbus-daemon[11287]: [session uid=1000 pid=11287 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.3' (uid=1000 pid=11289 comm="xfwm4" label="unconfined")
+dbus-daemon[11287]: [session uid=1000 pid=11287 pidfd=5] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[11300]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=1000 pid=11289 comm="xfwm4" label="unconfined")
+dbus-daemon[11287]: [session uid=1000 pid=11287 pidfd=5] Activating service name='org.xfce.Xfconf' requested by ':1.5' (uid=1000 pid=11289 comm="xfwm4" label="unconfined")
+dbus-daemon[11300]: Successfully activated service 'org.a11y.atspi.Registry'
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+dbus-daemon[11287]: [session uid=1000 pid=11287 pidfd=5] Successfully activated service 'org.xfce.Xfconf'
+[0;93m2027-01-02 12:36:32.431739650 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+/src/volt-os/essai/bureau.py:4: DeprecationWarning: The 'piper' package was renamed to 'piper_tts'; 'import piper' will stop working in piper 2.0
+  from piper import PiperVoice
+dbus-daemon[11287]: [session uid=1000 pid=11287 pidfd=5] Activating service name='ca.desrt.dconf' requested by ':1.12' (uid=1000 pid=11342 comm="mousepad" label="unconfined")
+dbus-daemon[11287]: [session uid=1000 pid=11287 pidfd=5] Successfully activated service 'ca.desrt.dconf'
+--- Dictée
+OK      la petite fenêtre s'ouvre 
+OK      elle ne prend pas la place de l'éditeur 
+OK      le presse-papiers est remis 
+    'Bonjour, Paul. Je serai en retard demain matin. Les pièces sont arrivées hier au magasin. Est-ce que tu peux prévenir le chef ?'
+OK      les trois phrases sont écrites 
+OK      « efface » retire la dernière phrase 
+    'Bonjour, Paul. Je serai en retard demain matin. Les pièces sont arrivées hier au magasin. Est-ce que tu peux prévenir le chef ? \nMerci à tous \nÀ demain.'
+OK      « à la ligne » 
+OK      « fin de la dictée » la ferme 
+    relance : 0.0 s
+OK      relance rapide 
+OK      arrêt au clavier 
+    mémoire au repos : 886880 Ko
+OK      elle se ferme vraiment 
+[0;93m2027-01-02 12:36:39.169126584 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+
+--- Texte d'une image
+    clair 100% "Le vérin n°3 ne sort plus.\nVérifier la pression d'air,\npuis le capteur de fin de course."
+OK      texte clair lu 
+    sombre 100% "Le vérin n°3 ne sort plus.\nVérifier la pression d'air,\npuis le capteur de fin de course."
+OK      texte sombre lu 
+    gris 100% "Le vérin n°3 ne sort plus.\nVérifier la pression d'air,\npuis le capteur de fin de course."
+OK      texte gris lu 
+    anglais 100% 'Warning: disconnect power\nbefore opening the cover.'
+OK      texte anglais lu 
+OK      les accents sont gardés 
+OK      la fenêtre s'ouvre 
+    "Attention : débranchez l'alimentation avant d'ouvrir le couvercle.\nThe sensor has been down since this morning." 18 s
+OK      traduction anglais → français 
+OK      traduction français → anglais 
+
+    
+OK      le modèle s'arrête après la traduction 
+--- Rythme 2x8
+OK      éteint au départ : rien ne change 
+OK      la fenêtre s'ouvre 
+OK      pas d'équipe choisie au départ 
+RATÉ    un clic choisit l'équipe du matin '{\n "voix": true,\n "appel": false,\n "internet": true,\n "ville": "",\n "prenom": "",\n "modele": "",\n "grand": true,\n "souvenirs": null,\n "equipe": "2027-01-04 apres-midi"\n}'
+
+2027-01-04 15:00 []
+2027-01-04 19:00 ['redshift -P -O 5000']
+2027-01-04 19:50 ['redshift -P -O 3400', "notify-send -i volt-rythme -t 20000 Bientôt l'heure de dormir Demain, "]
+2027-01-04 19:55 ['redshift -P -O 3400']
+2027-01-04 20:10 ['redshift -P -O 3400', 'xfconf-query -c xfce4-notifyd -p /do-not-disturb', 'xfconf-query -c xfce4-notifyd -p /do-not-disturb -n -t bool -s true']
+2027-01-05 02:00 ['redshift -P -O 3400']
+2027-01-05 04:05 ['redshift -x', 'xfconf-query -c xfce4-notifyd -p /do-not-disturb -n -t bool -s false']
+OK      l'écran chauffe, puis redevient normal 
+OK      un seul rappel 
+OK      le silence commence et finit 
+OK      à la fin, les notifications reviennent 
+FIN 1
++ exit
