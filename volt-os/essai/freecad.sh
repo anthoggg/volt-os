@@ -68,7 +68,7 @@ P
 sed 's/Gui::BlenderNavigationStyle/Gui::SolidWorksNavigationStyle/' /home/lino/changer.py > /home/lino/remettre.py
 fc() { moi "timeout -k 5 200 dbus-run-session -- flatpak run --command=FreeCADCmd org.freecad.FreeCAD /home/lino/$1 </dev/null >/tmp/fc.txt 2>&1"; grep -a LU /tmp/fc.txt || tail -5 /tmp/fc.txt; }
 L=$(fc lire.py); echo "$L"; ok "français, Part Design et souris SolidWorks" "[[ '$L' == *'LU French|PartDesignWorkbench|Gui::SolidWorksNavigationStyle'* ]]"
-ls -la /home/lino/.local/share/volt 2>/dev/null; ok "rien ne traîne dans le dossier personnel" "[ -z \"\$(ls -A /home/lino/.local/share/volt 2>/dev/null)\" ]"
+ok "rien ne traîne dans le dossier personnel" "[ -z \"\$(find /home/lino -name '*volt-freecad*' -o -name 'freecad-reglages*')\" ]"
 fc changer.py; moi "dbus-run-session -- bash /usr/local/lib/volt/apres/FreeCAD" </dev/null >/tmp/apres.txt 2>&1; cat /tmp/apres.txt; L=$(fc lire.py); echo "$L"; ok "un réglage déjà choisi n'est pas écrasé" "[[ '$L' == *'Gui::BlenderNavigationStyle'* ]]"; fc remettre.py
 
 pas "réglages lus"; echo "--- Jarvis l'ouvre"
