@@ -131,7 +131,7 @@ class Cerveau:
         self.arret = False
         if self.attente:
             (nom, valeur), self.attente = self.attente, None
-            if re.match(r"\s*(oui|ouais|ok|d'accord|vas y|je confirme|confirme|bien sur|allez)\b", actions.plat(texte)):
+            if re.match(r"\s*(oui|ouais|louis|ok|d'accord|vas y|je confirme|confirme|bien sur|allez)\b", actions.plat(texte)):
                 yield "texte", actions.executer(nom, valeur, prevenir)
                 return
             if re.match(r"\s*(non|no|nan|annule|surtout pas|laisse)\b", actions.plat(texte)):

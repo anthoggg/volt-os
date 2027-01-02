@@ -64,6 +64,7 @@ class Ecran:
         if not self.serveur:
             self.serveur = http.server.ThreadingHTTPServer(("127.0.0.1", int(os.environ.get("VOLT_PORT", "0"))), classe(self))
             self.serveur.daemon_threads = True
+            self.serveur.handle_error = lambda *_: None     # une page fermée en pleine demande n'est pas une panne
             threading.Thread(target=self.serveur.serve_forever, daemon=True).start()
         return f"http://127.0.0.1:{self.serveur.server_port}/index.html?jeton={self.jeton}"
 

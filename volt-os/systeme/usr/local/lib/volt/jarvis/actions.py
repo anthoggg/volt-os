@@ -689,6 +689,10 @@ def comprendre(texte):
     if mm := ch(r"^\s*(?:affiche|montre|fais voir|ouvre|visualise)r?\s+(?:moi )?(?:ma |mes |la |le |les |l'|une? )?(?:derniere )?pieces?\b\s*(?:3d\b)?\s*(?:de |du |d'|nommee |appelee )?(.*)$"): return ("piece", orig(mm))
     if mm := ch(r"^\s*(?:affiche|montre|fais voir|visualise)r?\s+(?:moi )?(?:ma |mon |mes |la |le |les |l'|une? )?(.+?)\s+(?:en )?(?:3d|trois d|trois dimensions)\s*$"): return ("piece", orig(mm))
     if mm := ch(r"^\s*(?:affiche|montre|fais voir)r?\s+(?:moi )?(?:la |le |l'|une? )?((?:verin|robot|pince|ventouse|tapis|perceuse|presse|laser|elevateur|convoyeur|magasin|aiguillage|butee|capteur|cellule|coffret|pupitre|balance|colonne|barriere)\b.*)$"): return ("piece", orig(mm))
+    if (mm := ch(r"^\s*(?:affiche|montre|fais voir)r?\s+(?:moi )?(?:la |le |l'|une? )([a-z]+(?: [a-z]+){0,2})\s*$")) and not ch(r"\b(memoire|notes?|rappels?|heure|meteo|date)\b"):
+        import pieces                # « vérin » mal entendu, « vrin », reste un vérin
+        noms = {" ".join(plat(n).split()) for n in pieces.CATALOGUE.values()} | set(pieces.CATALOGUE)
+        if proche := difflib.get_close_matches(" ".join(mm.group(1).split()), noms, 1, .75): return ("piece", proche[0])
     if ch(r"\b(montre|affiche|ouvre|voir)\b.*\b(ta|votre) memoire\b|\b(que|qu'est ce que) (tu|vous) (sais|savez|as retenu|avez retenu|retiens)\b.*\b(de|sur) moi\b"): return ("memoire", "")
     if mm := ch(r"^\s*(?:retiens|souviens toi|memorise|rappelle toi)\s+(?:bien )?(?:que |qu'|de |:)?\s*(.+)$"): return ("retenir", orig(mm))
     if mm := ch(r"^\s*oublie\s+(?:que |qu'|ce que (?:je t'ai|je) (?:dit|ai dit) (?:sur|de) )?(.+)$"): return ("oublier", orig(mm))
