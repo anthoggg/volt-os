@@ -1,0 +1,83 @@
+Unable to find image 'debian:trixie' locally
+trixie: Pulling from library/debian
+b0a8c25fcc4a: Pulling fs layer
+b0a8c25fcc4a: Verifying Checksum
+b0a8c25fcc4a: Download complete
+b0a8c25fcc4a: Pull complete
+Digest: sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+Status: Downloaded newer image for debian:trixie
+--- La fenêtre
+OK      une fenêtre, à son nom
+OK      rien d'ouvert vers l'extérieur
+OK      deuxième lancement : toujours une seule fenêtre
+OK      tout s'arrête avec la fenêtre
+--- Le lecteur de visage et les films
+17
+http://127.0.0.1:38923/index.html?jeton=4T8Mvgh_z1YGE8ZZs5dr9CLO4RBxypEJ
+OK      sans jeton, le serveur refuse
+prêt
+   Allumer la webcam Effet miroir Copier une vidéo de moi  Ta webcam s'allume seulement quand tu appuies. Ton ima
+OK      lecteur ajouté, empreintes vérifiées 
+   ouverture du lecteur : prêt en 1861 ms
+   vidéo : 4,false,3.004081,
+47 mesures, 
+   ['0.5', 0.01, 0, 0.07, 0.7, 0]
+   ['0.6', 0.01, 0, 0.07, 0.7, 0]
+   ['0.7', 0.01, 0, 0.07, 0.7, 0]
+   ['1.0', 0.01, 0, 0.09, 0.75, 0]
+   ['1.1', 0.01, 0, 0.09, 0.75, 0]
+   ['1.2', 0.01, 0, 0.09, 0.75, 0]
+   ['1.5', 0.01, 0, 0.08, 0.76, -0.01]
+   ['1.6', 0.01, 0, 0.08, 0.76, -0.01]
+   ['1.7', 0.01, 0, 0.08, 0.76, -0.01]
+   ['2.0', 0.01, 0, 0.09, 0.75, -0.01]
+   ['2.1', 0.01, 0, 0.09, 0.75, -0.01]
+   ['2.5', 0.04, 0, 0.09, 0.74, -0.01]
+   ['2.6', 0.04, 0, 0.09, 0.74, -0.01]
+   ['2.7', 0.04, 0, 0.09, 0.74, -0.01]
+   ['3.0', 0.53, 0, 0.08, 0.66, -0.01]
+   ['3.1', 0.53, 0, 0.08, 0.66, -0.01]
+   ['3.4', 0.57, 0, 0.07, 0.63, 0]
+   ['3.5', 0.57, 0, 0.07, 0.63, 0]
+   ['3.6', 0.57, 0, 0.07, 0.63, 0]
+   ['3.9', 0.01, 0, 0.07, 0.7, 0]
+   ['4.0', 0.01, 0, 0.07, 0.7, 0]
+   ['4.1', 0.01, 0, 0.07, 0.7, 0]
+   ['4.4', 0, 0.78, 0.1, 0.71, -0.01]
+   ['4.5', 0, 0.78, 0.1, 0.71, -0.01]
+   ['4.6', 0, 0.78, 0.1, 0.71, -0.01]
+   ['4.9', 0, 0.83, 0.11, 0.69, -0.01]
+   ['5.0', 0, 0.83, 0.11, 0.69, -0.01]
+   ['5.1', 0, 0.83, 0.11, 0.69, -0.01]
+   ['5.4', 0, 0.03, 0.12, 0.69, -0.01]
+   ['5.5', 0, 0.03, 0.12, 0.69, -0.01]
+   ['5.6', 0, 0.03, 0.12, 0.69, -0.01]
+   ['5.9', 0.01, 0, 0.61, 0.68, -0.01]
+   ['6.0', 0.01, 0, 0.61, 0.68, -0.01]
+   ['6.1', 0.01, 0, 0.61, 0.68, -0.01]
+   ['6.4', 0.01, 0, 0.7, 0.74, -0.01]
+   ['6.7', 0.01, 0, 0.14, 0.74, -0.01]
+   ['7.0', 0.01, 0, 0.11, 0.67, 0.3]
+   ['7.3', 0, 0, 0.08, 0.68, 0.41]
+   ['7.5', 0, 0, 0.08, 0.66, 0.41]
+   ['7.8', 0, 0, 0.08, 0.63, 0.41]
+   ['8.1', 0.01, 0, 0.15, 0.68, 0]
+   ['8.4', 0.02, 0, 0.11, 0.94, -0.01]
+   ['8.7', 0.02, 0, 0.1, 0.96, 0]
+   ['8.9', 0.02, 0, 0.1, 0.96, 0]
+   ['9.2', 0.02, 0, 0.1, 0.96, 0]
+   ['9.5', 0.01, 0, 0.1, 0.85, 0]
+   ['9.8', 0.01, 0, 0.1, 0.75, 0]
+OK      il voit la bouche s'ouvrir 
+OK      il voit le sourire 
+OK      il voit les yeux se fermer 
+OK      il voit les sourcils se lever 
+OK      il voit la tête tourner, du bon côté 
+Rangé dans Grimace/grimace-02-01-13-53.mp4.
+['/home/lino/Grimace/grimace-02-01-13-53.mp4']
+h264,1080,1920
+5.900000
+
+OK      film rangé en MP4 (H.264, vertical) 
+erreurs du serveur :
+FIN 0
