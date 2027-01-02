@@ -1,0 +1,150 @@
+Unable to find image 'debian:trixie' locally
+trixie: Pulling from library/debian
+b0a8c25fcc4a: Pulling fs layer
+b0a8c25fcc4a: Verifying Checksum
+b0a8c25fcc4a: Download complete
+b0a8c25fcc4a: Pull complete
+Digest: sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+Status: Downloaded newer image for debian:trixie
++ export DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8
++ DEBIAN_FRONTEND=noninteractive
++ LANG=C.UTF-8
++ apt-get update -q
++ apt-get install -yq sudo wget ca-certificates python3 python3-gi xdg-user-dirs xfconf pulseaudio dbus-x11 xvfb xdotool imagemagick wmctrl adwaita-icon-theme librsvg2-common fonts-dejavu procps util-linux xfwm4 firefox-esr mousepad locales fonts-inter libgl1-mesa-dri gir1.2-gtk-3.0
++ echo 'fr_FR.UTF-8 UTF-8'
++ locale-gen
++ . /src/volt-os/commun.sh
+++++ dirname /src/volt-os/commun.sh
++++ cd /src/volt-os
++++ pwd
+++ ICI=/src/volt-os
+++ . /src/volt-os/reglages.conf
++++ NOM='Volt OS'
++++ CODE=volt
++++ VERSION=1.0
++++ DEPOT=https://github.com/anthoggg/volt-os
++++ SESSION_ESSAI=volt
+++ mktemp -d
++ t=/tmp/tmp.DaHMxPvq03
++ preparer_systeme /tmp/tmp.DaHMxPvq03
++ python3 /src/volt-os/tuto/generer.py /src/volt-os/systeme/usr/share/volt/tuto
+tuto : 257 commandes, 68 outils Kali, 55 applications, 66 fiches pratiques
++ mkdir -p /tmp/tmp.DaHMxPvq03
++ cp -a /src/volt-os/systeme/. /tmp/tmp.DaHMxPvq03/
++ chown -R root:root /tmp/tmp.DaHMxPvq03
++ chmod -R u=rwX,go=rX /tmp/tmp.DaHMxPvq03
++ chmod 755 /tmp/tmp.DaHMxPvq03/usr/local/bin/batterie /tmp/tmp.DaHMxPvq03/usr/local/bin/bilan /tmp/tmp.DaHMxPvq03/usr/local/bin/jarvis /tmp/tmp.DaHMxPvq03/usr/local/bin/kali /tmp/tmp.DaHMxPvq03/usr/local/bin/tuto /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-atelier /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-centre /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-corriger /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-deb /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-dicter /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-grimace /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-imprimante /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-installer /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-jeu /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-kali-menu /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-lire /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-maj /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-openplc /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-packs /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-photos /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-retour /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-rythme /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-sante /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-sauvegarde /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-tuto /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-voix /tmp/tmp.DaHMxPvq03/usr/local/lib/volt/agent-polkit /tmp/tmp.DaHMxPvq03/usr/local/lib/volt/apres /tmp/tmp.DaHMxPvq03/usr/local/lib/volt/atelier /tmp/tmp.DaHMxPvq03/usr/local/lib/volt/correcteur /tmp/tmp.DaHMxPvq03/usr/local/lib/volt/dictee /tmp/tmp.DaHMxPvq03/usr/local/lib/volt/fiche-kali /tmp/tmp.DaHMxPvq03/usr/local/lib/volt/fond-ecran /tmp/tmp.DaHMxPvq03/usr/local/lib/volt/grimace /tmp/tmp.DaHMxPvq03/usr/local/lib/volt/jarvis /tmp/tmp.DaHMxPvq03/usr/local/lib/volt/kali-outil /tmp/tmp.DaHMxPvq03/usr/local/lib/volt/lire /tmp/tmp.DaHMxPvq03/usr/local/lib/volt/photos /tmp/tmp.DaHMxPvq03/usr/local/lib/volt/premiere-session /tmp/tmp.DaHMxPvq03/usr/local/lib/volt/retour /tmp/tmp.DaHMxPvq03/usr/local/lib/volt/rythme /tmp/tmp.DaHMxPvq03/usr/local/lib/volt/sante /tmp/tmp.DaHMxPvq03/usr/local/lib/volt/voix
++ nommer /tmp/tmp.DaHMxPvq03
++ grep -rlIE '@NOM@|@VERSION@|@DEPOT@' /tmp/tmp.DaHMxPvq03
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.DaHMxPvq03/usr/share/applications/volt-centre.desktop
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.DaHMxPvq03/usr/share/volt/tuto/tuto.html
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.DaHMxPvq03/usr/share/volt/tuto/tuto.json
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-centre
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.DaHMxPvq03/usr/local/bin/tuto
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.DaHMxPvq03/usr/local/bin/volt-maj
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.DaHMxPvq03/usr/local/lib/volt/fond-ecran
++ read -r f
++ sed -i -e 's/@NOM@/Volt OS/g' -e s/@VERSION@/1.0/g -e 's|@DEPOT@|https://github.com/anthoggg/volt-os|g' /tmp/tmp.DaHMxPvq03/etc/grub.d/42_volt_retour
++ read -r f
++ cp -a /tmp/tmp.DaHMxPvq03/usr/. /usr/
++ gtk-update-icon-cache -q -f /usr/share/icons/hicolor
++ useradd -m -c Anthony -s /bin/bash anthony
++ echo 'anthony ALL=(ALL) NOPASSWD:ALL'
++ chmod 777 /r
++ python3 -B /src/volt-os/essai/jarvis-journee.py
++ grep -v '^OK'
+TOUT EST BON
++ '[' voix = oreille ']'
++ '[' voix = grand ']'
++ '[' voix = voix ']'
++ sed -i '/dire "3\/5/,/^FIN$/d' /usr/local/bin/volt-installer
++ bash -n /usr/local/bin/volt-installer
++ su - anthony -c 'volt-installer jarvis'
++ grep -v %
++ tail -5
+[1;36m==> 5/5 : raccourcis[0m
+
+Jarvis est prêt : touche Windows+J, ou l'icône sur le Bureau.
+
+[1;32mTerminé.[0m
++ '[' voix = grand ']'
++ '[' voix = voix ']'
++ bureau voix
++ apt-get remove -yq pulseaudio
++ apt-get install -yq pipewire pipewire-pulse wireplumber pulseaudio-utils python3-numpy fonts-noto-color-emoji tesseract-ocr tesseract-ocr-fra tesseract-ocr-eng redshift python3-grammalecte xclip xfce4-screenshooter libnotify-bin
+++ id -u anthony
++ u=1000
++ mkdir -p /run/user/1000
++ chown anthony: /run/user/1000
++ chmod 700 /run/user/1000
++ e='export XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:9 LC_ALL=fr_FR.UTF-8 PYTHONDONTWRITEBYTECODE=1'
++ su - anthony -c 'export XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:9 LC_ALL=fr_FR.UTF-8 PYTHONDONTWRITEBYTECODE=1; Xvfb :9 -screen 0 1100x900x24 >/dev/null 2>&1 & export XDG_RUNTIME_DIR=/run/user/1000 DISPLAY=:9 LC_ALL=fr_FR.UTF-8 PYTHONDONTWRITEBYTECODE=1; sleep 2; timeout 1500 dbus-run-session bash -c '\''xfwm4 >/dev/null 2>&1 & pipewire >/dev/null 2>&1 & sleep 1; wireplumber >/dev/null 2>&1 & sleep 1; pipewire-pulse >/dev/null 2>&1 & sleep 3; /opt/volt-jarvis/python/bin/python3 -B /src/volt-os/essai/voix.py'\'''
+dbus-daemon[11109]: [session uid=1000 pid=11109 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.3' (uid=1000 pid=11111 comm="xfwm4" label="unconfined")
+dbus-daemon[11109]: [session uid=1000 pid=11109 pidfd=5] Successfully activated service 'org.a11y.Bus'
+dbus-daemon[11122]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=1000 pid=11111 comm="xfwm4" label="unconfined")
+dbus-daemon[11109]: [session uid=1000 pid=11109 pidfd=5] Activating service name='org.xfce.Xfconf' requested by ':1.5' (uid=1000 pid=11111 comm="xfwm4" label="unconfined")
+dbus-daemon[11122]: Successfully activated service 'org.a11y.atspi.Registry'
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+dbus-daemon[11109]: [session uid=1000 pid=11109 pidfd=5] Successfully activated service 'org.xfce.Xfconf'
+[0;93m2027-01-02 12:13:50.911994773 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+/src/volt-os/essai/voix.py:4: DeprecationWarning: The 'piper' package was renamed to 'piper_tts'; 'import piper' will stop working in piper 2.0
+  from piper import PiperVoice
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Server Name: PulseAudio (on PipeWire 1.4.2)
+51	casque.monitor	PipeWire	float32le 2ch 48000Hz	SUSPENDED
+58	faux.monitor	PipeWire	float32le 1ch 48000Hz	SUSPENDED
+63	faux_micro	PipeWire	float32le 1ch 48000Hz	SUSPENDED
+OK      « Micro Volt » apparaît parmi les micros 
+OK      il devient le micro habituel 
+voix d'origine : 138 Hz ; sans effet : 138 Hz, 100% des mots, niveau 0.90
+OK      sans effet, la voix passe intacte 
+soldat          98 Hz (x0.71, voulu x0.7)  mots compris 100%  crête 0.28   Bonjour à tous. Est-ce que vous m'entendez bien ce soir ?  On se retrouve demain matin dev
+OK      soldat : on comprend encore la phrase 
+mage           115 Hz (x0.83, voulu x0.8)  mots compris 100%  crête 0.43   Bonjour à tous. Est-ce que vous m'entendez bien ce soir ?  On se retrouve demain matin dev
+OK      mage : on comprend encore la phrase 
+raleur         179 Hz (x1.29, voulu x1.2)  mots compris 100%  crête 0.40   Bonjour à tous. Est-ce que vous m'entendez bien ce soir ?  On se retrouve demain matin dev
+OK      raleur : on comprend encore la phrase 
+masque          93 Hz (x0.68, voulu x0.66)  mots compris 96%  crête 0.30   Bonjour à tous, est-ce que vous m'entendez bien ce soir ? On se retrouve demain matin deva
+OK      masque : on comprend encore la phrase 
+geant           81 Hz (x0.59, voulu x0.58)  mots compris 100%  crête 0.42   Bonjour à tous. Est-ce que vous m'entendez bien ce soir ?  On se retrouve demain matin dev
+OK      geant : on comprend encore la phrase 
+souris         242 Hz (x1.75, voulu x1.75)  mots compris 100%  crête 0.53   Bonjour à tous. Est-ce que vous m'entendez bien ce soir ?  On se retrouve demain matin dev
+OK      souris : on comprend encore la phrase 
+ecureuil       291 Hz (x2.10, voulu x2.1)  mots compris 100%  crête 0.51   Bonjour à tous ! Est-ce que vous m'entendez bien ce soir ?  On se retrouve demain matin de
+OK      ecureuil : on comprend encore la phrase 
+helium         156 Hz (x1.13, voulu x1.12)  mots compris 100%  crête 0.56   Bonjour à tous. Est-ce que vous m'entendez bien ce soir ?  On se retrouve demain matin dev
+OK      helium : on comprend encore la phrase 
+robot          105 Hz (x0.76, voulu x1.0)  mots compris 100%  crête 0.45   Bonjour à tous, est-ce que vous m'entendez bien ce soir ? On se retrouve demain matin deva
+OK      robot : on comprend encore la phrase 
+demon            0 Hz (x0.00, voulu x0.62)  mots compris 96%  crête 0.24   Bonjour à tous. Est-ce que vous m'entendez bien ce soir ?  On se retrouve demain matin dev
+martien        191 Hz (x1.38, voulu x1.35)  mots compris 100%  crête 0.50   Bonjour à tous ! Est-ce que vous m'entendez bien ce soir ?  On se retrouve demain matin de
+OK      martien : on comprend encore la phrase 
+fantome          0 Hz (x0.00, voulu x1.0)  mots compris 96%  crête 0.28   Bonjour à tous. Est-ce que vous vous entendez bien ce soir ?  On se retrouve demain matin 
+radio          139 Hz (x1.01, voulu x1)  mots compris 100%  crête 0.20   Bonjour à tous. Est-ce que vous m'entendez bien ce soir ?  On se retrouve demain matin dev
+OK      radio : on comprend encore la phrase 
+talkie         139 Hz (x1.00, voulu x1)  mots compris 100%  crête 0.15   Bonjour à tous. Est-ce que vous m'entendez bien ce soir ?  On se retrouve demain matin dev
+OK      talkie : on comprend encore la phrase 
+presentateur   122 Hz (x0.88, voulu x0.88)  mots compris 100%  crête 0.23   Bonjour à tous. Est-ce que vous m'entendez bien ce soir ?  On se retrouve demain matin dev
+OK      presentateur : on comprend encore la phrase 
+salle          143 Hz (x1.03, voulu x1)  mots compris 100%  crête 0.42   Bonjour à tous. Est-ce que vous m'entendez bien ce soir ?  On se retrouve demain matin dev
+sousleau       135 Hz (x0.98, voulu x0.95)  mots compris 26%  crête 0.15   D'ici là-dessus, est-ce que vous n'avez qu'à déclarer ce qu'il y a ?  Est-ce que vous n'av
+normal retard mesuré (ms) : [15, 13, 18, 18]
+OK      normal : retard de moins de 90 ms 
+robot retard mesuré (ms) : [58, 66, 53, 58]
+OK      robot : retard de moins de 130 ms 
+processeur : 11190 anthony   20   0  476376  89108  54448 S   6,3   0,5   0:16.97 python3
+OK      arrêt : le vrai micro redevient le micro habituel 
+OK      arrêt : le micro virtuel disparaît 
+OK      fermer la fenêtre remet tout en place 
+
+FIN 0
+
+(xfconfd:11130): xfconfd-WARNING **: 12:18:10.245: Name org.xfce.Xfconf lost on the message dbus, exiting.
++ exit
