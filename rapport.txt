@@ -1,0 +1,121 @@
+Unable to find image 'debian:trixie' locally
+trixie: Pulling from library/debian
+b0a8c25fcc4a: Pulling fs layer
+b0a8c25fcc4a: Verifying Checksum
+b0a8c25fcc4a: Download complete
+b0a8c25fcc4a: Pull complete
+Digest: sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+Status: Downloaded newer image for debian:trixie
+crw-rw---- 1 root 993 10, 232 Jan  2 11:37 /dev/kvm
+OK      la machine démarre 
+disque /dev/vdb
+Found linux image: /boot/vmlinuz-6.12.123+deb13-amd64
+Found initrd image: /boot/initrd.img-6.12.123+deb13-amd64
+Adding boot menu entry for UEFI Firmware Settings ...
+done
+prêt
+OK      le disque chiffré démarre 
+NAME             FSTYPE      FSVER            LABEL  UUID                                 FSAVAIL FSUSE% MOUNTPOINTS
+sr0              iso9660     Joliet Extension cidata 2027-01-02-11-38-09-00                              
+vda                                                                                                      
+├─vda1           vfat        FAT32                   1E1D-0BAE                               295M     1% /boot/efi
+├─vda2           ext4        1.0                     75ad79ce-e57d-4c0c-8ae2-430f0894716f  841.1M     7% /boot
+└─vda3           crypto_LUKS 2                       43f9266b-878b-4324-b31e-4115e6e5996b                
+  └─disque_crypt ext4        1.0                     a90c7e83-b215-466c-b1a1-0c855f079763   25.7G     3% /
+timeshift	24.06.6-2
+Adding boot menu entry for UEFI Firmware Settings ...
+done
+menuentry 'Revenir en arrière (Volt OS)' --class debian --class gnu-linux --class gnu --class os $menuentry_id_option 'volt-retour' {
+	load_video
+	insmod gzio
+	if [ x$grub_platform = xxen ]; then insmod xzio; insmod lzopio; fi
+	insmod part_gpt
+	insmod ext2
+	search --no-floppy --fs-uuid --set=root 75ad79ce-e57d-4c0c-8ae2-430f0894716f
+	echo	'Loading Linux 6.12.123+deb13-amd64 ...'
+	linux	/vmlinuz-6.12.123+deb13-amd64 root=UUID=a90c7e83-b215-466c-b1a1-0c855f079763 ro console=tty0 console=ttyS0,115200 systemd.unit=volt-retour.target plymouth.enable=0 nomodeset modprobe.blacklist=nvidia,nvidia_drm,nvidia_modeset,nouveau loglevel=3
+	echo	'Loading initial ramdisk ...'
+	initrd	/initrd.img-6.12.123+deb13-amd64
+}
+### END /etc/grub.d/42_volt_retour ###
+OK      la ligne est dans le menu de démarrage, une seule fois 
+OK      GRUB accepte le menu 
+C'est la première copie : elle prend quelques minutes. Les suivantes iront bien plus vite.
+Copie faite. Il reste 24 Go libres.
+   première copie en 11 s
+2027-01-02_11-40-24|Volt : avant la mise à jour
+{
+  "backup_device_uuid" : "a90c7e83-b215-466c-b1a1-0c855f079763",
+  "parent_device_uuid" : "43f9266b-878b-4324-b31e-4115e6e5996b",
+  "do_first_run" : "false",
+  "btrfs_mode" : "false",
+  "include_btrfs_home_for_backup" : "false",
+  "include_btrfs_home_for_restore" : "false",
+  "stop_cron_emails" : "true",
+  "schedule_monthly" : "false",
+  "schedule_weekly" : "false",
+  "schedule_daily" : "false",
+  "schedule_hourly" : "false",
+  "schedule_boot" : "false",
+  "count_monthly" : "2",
+  "count_weekly" : "3",
+  "count_daily" : "5",
+  "count_hourly" : "6",
+  "count_boot" : "5",
+  "date_format" : "%Y-%m-%d %H:%M:%S",
+  "exclude" : [
+    "/var/lib/flatpak/***",
+    "/var/lib/containers/***",
+    "/opt/volt-jarvis/***",
+    "/opt/volt-correcteur/***",
+    "/opt/openplc*/***",
+    "/var/cache/apt/archives/***",
+    "/var/tmp/***",
+    "/home/***",
+    "/root/***",
+    "/root/**",
+    "/home/lino/**"
+  ],
+  "exclude-apps" : []
+}
+OK      la copie existe 
+Copie faite. Il reste 24 Go libres.
+   deuxième copie en 3 s
+--- retour depuis le Bureau, première copie
+OK      le PC a redémarré 
+OK      le système est revenu 
+OK      les fichiers personnels n'ont pas bougé 
+OK      les copies sont toujours là 
+--- le Bureau ne démarre plus : retour depuis le menu de démarrage
+OK      l'écran de retour s'affiche sans le Bureau 
+imer Units.
+[  OK  ] Listening on dbus.socket - D-Bus System Message Bus Socket.
+[  OK  ] Listening on sshd-unix-local.socke���temd-ssh-generator, AF_UNIX Local).
+[  OK  ] Listening on systemd-hostnamed.socket - Hostname Service Socket.
+[  OK  ] Listening on uuidd.socket - UUID daemon activation socket.
+[  OK  ] Reached target sockets.target - Socket Units.
+[  OK  ] Reached target basic.target - Basic System.
+         Starting volt-retour.service - Cho…e la copie du système à remettre...
+         Starting dbus.service - D-Bus System Message Bus...
+[!p]104[  OK  ] Started dbus.service - D-Bus System Message Bus.
+[!p]104Revenir en arrière
+Tes fichiers personnels ne changent pas : seul le système revient à la date choisie.
+
+  1) 2 janvier 2027 à 11 h 40 : deuxième
+  2) 2 janvier 2027 à 11 h 40 : avant la mise à jour
+
+  Entr��e) Ne rien changer
+
+Ton choix : 
+OK      il demande confirmation 
+OK      le PC a redémarré normalement 
+OK      le système est revenu 
+OK      mode normal 
+2027-01-02_11-53-40|Volt : essai 3
+2027-01-02_11-53-37|Volt : essai 2
+2027-01-02_11-53-33|Volt : essai 1
+OK      il garde trois copies au plus 
+[1;31mPas assez de place : il faut 10 Go libres, il en reste 5.[0m
+code 1
+OK      disque presque plein : il refuse, sans rien casser 
+FIN 0
