@@ -15,7 +15,7 @@ Blender ¦ Animation et objets en 3D ¦ apt ¦ blender
 ## Électricité et automatisme
 QElectroTech ¦ Schémas électriques : commande, puissance, borniers ¦ apt ¦ qelectrotech
 KiCad ¦ Circuits électroniques et cartes à graver ¦ apt ¦ kicad
-FreeCAD ¦ Conception mécanique en 3D ¦ apt ¦ freecad
+FreeCAD ¦ Pièces mécaniques en 3D, l'équivalent libre de SolidWorks ¦ flatpak ¦ org.freecad.FreeCAD
 LibreCAD ¦ Plans en 2D, proche d'AutoCAD ¦ apt ¦ librecad
 OpenSCAD ¦ Pièces 3D décrites par du code ¦ apt ¦ openscad
 Bambu Studio ¦ Prépare et lance les impressions 3D sur une imprimante Bambu Lab ¦ flatpak ¦ com.bambulab.BambuStudio

@@ -459,6 +459,17 @@
     ]
    },
    {
+    "t": "FreeCAD : dessiner une pièce en 3D",
+    "liste": [
+     "Installe-le : <b>Centre @NOM@</b> → « Choisir des applications » → FreeCAD. C'est l'équivalent libre de SolidWorks.",
+     "Il s'ouvre en français, dans l'atelier <b>Part Design</b>. Fais Fichier → Nouveau, crée un <b>corps</b>, puis une <b>esquisse</b> sur un plan.",
+     "Dessine le contour et mets les cotes jusqu'à ce que l'esquisse change de couleur : elle est alors complète. Ferme-la, puis donne-lui une épaisseur.",
+     "La souris marche comme dans SolidWorks : bouton du milieu maintenu pour tourner, Ctrl + milieu pour déplacer, molette pour zoomer.",
+     "Pour imprimer la pièce : Fichier → Exporter, en <b>3MF</b> ou STL, puis ouvre-la dans Bambu Studio.",
+     "FreeCAD ne lit pas les fichiers SolidWorks (.sldprt). Demande-les en <b>STEP</b>."
+    ]
+   },
+   {
     "t": "Passer à une vraie petite machine",
     "liste": [
      "<b>Dessine</b> les pièces avec FreeCAD, puis imprime-les avec Bambu Studio.",

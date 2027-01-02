@@ -1,0 +1,19 @@
+#!/bin/bash
+# Lancé par volt-packs après l'installation de FreeCAD, dans la session de l'utilisateur, sans sudo.
+# Réglages de départ : français, atelier Part Design, souris comme SolidWorks. Ce qui est déjà réglé ne change pas.
+# Le fichier passe par le dossier personnel : FreeCAD, isolé par Flatpak, ne voit ni /tmp ni /usr/local.
+d=$HOME/.local/share/volt; mkdir -p "$d"; f=$d/freecad-reglages.py; trap 'rm -f "$f"' EXIT
+cp "${0%/*}/freecad-reglages.py" "$f"
+timeout 180 flatpak run --env=PYTHONDONTWRITEBYTECODE=1 --command=FreeCADCmd org.freecad.FreeCAD "$f" </dev/null >"$d/freecad-reglages.log" 2>&1 \
+  && grep -q "volt : réglages faits" "$d/freecad-reglages.log" || { echo "FreeCAD est installé, mais ses réglages n'ont pas pu être faits."; exit 1; }
+rm -f "$d/freecad-reglages.log"; echo "FreeCAD : français, atelier Part Design et souris comme SolidWorks."
+
+# L'ancien FreeCAD de Debian : deux versions, c'est une de trop dans le menu
+mapfile -t vieux < <(dpkg-query -W -f '${db:Status-Abbrev}\t${Package}\n' 'freecad*' 'libfreecad*' 2>/dev/null | awk -F'\t' '$1 ~ /^ii/ {print $2}')
+if [ ${#vieux[@]} -gt 0 ]; then
+  if [ -t 0 ]; then
+    echo; echo "L'ancien FreeCAD de Debian est encore là. Tes pièces et tes fichiers ne seront pas touchés."
+    read -rp "L'enlever, pour n'en garder qu'un dans le menu ? [O/n] " r
+    [[ $r == [nN]* ]] || sudo apt-get remove -y "${vieux[@]}"
+  else echo "L'ancien FreeCAD de Debian est encore là. Pour l'enlever : sudo apt remove ${vieux[*]}"; fi
+fi

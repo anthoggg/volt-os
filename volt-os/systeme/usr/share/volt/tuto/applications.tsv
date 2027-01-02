@@ -11,7 +11,7 @@ Création (images, vidéo, son)	LMMS	Compose de la musique, dans l'esprit de FL 
 Création (images, vidéo, son)	Blender	Animation et objets en 3D	apt	blender
 Électricité et automatisme	QElectroTech	Schémas électriques : commande, puissance, borniers	apt	qelectrotech
 Électricité et automatisme	KiCad	Circuits électroniques et cartes à graver	apt	kicad
-Électricité et automatisme	FreeCAD	Conception mécanique en 3D	apt	freecad
+Électricité et automatisme	FreeCAD	Pièces mécaniques en 3D, l'équivalent libre de SolidWorks	flatpak	org.freecad.FreeCAD
 Électricité et automatisme	LibreCAD	Plans en 2D, proche d'AutoCAD	apt	librecad
 Électricité et automatisme	OpenSCAD	Pièces 3D décrites par du code	apt	openscad
 Électricité et automatisme	Bambu Studio	Prépare et lance les impressions 3D sur une imprimante Bambu Lab	flatpak	com.bambulab.BambuStudio
