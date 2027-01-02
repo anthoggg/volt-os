@@ -247,7 +247,7 @@ case $quoi in
   jarvis) assistant_jarvis ;;
   jarvis-retirer)
     read -rp "Supprimer Jarvis et ses réglages ? Tes notes restent. [o/N] " r; [[ $r == [oOyY]* ]] || exit 1
-    sudo rm -rf /opt/volt-jarvis; rm -rf "$HOME/.local/share/jarvis" "$HOME/.config/jarvis"; rm -f "$(xdg-user-dir DESKTOP)/volt-jarvis.desktop" ;;
+    sudo rm -rf /opt/volt-jarvis; rm -rf "$HOME/.local/share/jarvis" "$HOME/.local/share/volt/jarvis-fenetre" "$HOME/.config/jarvis"; rm -f "$(xdg-user-dir DESKTOP)/volt-jarvis.desktop" ;;
   atelier) atelier_openplc ;;
   atelier-retirer) atelier_retirer ;;
   vpn)

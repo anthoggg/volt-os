@@ -8,7 +8,7 @@ MAXIMUM = 4000
 verrou = threading.RLock()
 THEMES = {"PC": "etat sante son luminosite batterie wifi maj veille eteindre redemarrer verrouiller capture protege ranger deranger commande sauvegarde",
           "Atelier": "machine imprimante piece demonter remonter", "Journée": "heure date meteo brief minuteur objectif objectif_fait equipe rappels",
-          "Musique": "video musique", "Applis": "ouvrir ecran", "Notes": "note lire_notes retenir oublier", "Recherches": "chercher"}
+          "Musique": "video musique", "Applis": "ouvrir ecran", "Notes": "note lire_notes retenir oublier memoire", "Recherches": "chercher"}
 
 
 def lire(nom, defaut):

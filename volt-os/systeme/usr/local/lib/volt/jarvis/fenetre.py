@@ -90,7 +90,7 @@ class Jarvis(Gtk.Application):
             c.connect("toggled", self._reglage, cle)
             self.menus[cle] = c
             m.append(c)
-        for nom, f in (("Grand écran", lambda *_: self.grand()), ("Tout oublier et effacer l'écran", self._oublier), ("Que sais-tu faire ?", lambda *_: self.demandes.put(("texte", "aide"))), ("Quitter", lambda *_: self.quitter())):
+        for nom, f in (("Grand écran", lambda *_: self.grand()), ("Effacer la conversation", self._oublier), ("Voir ou effacer ma mémoire", lambda *_: actions.memoire()), ("Que sais-tu faire ?", lambda *_: self.demandes.put(("texte", "aide"))), ("Quitter", lambda *_: self.quitter())):
             i = Gtk.MenuItem(label=nom)
             i.connect("activate", f)
             m.append(i)
