@@ -1,0 +1,40 @@
+
+  python3-tk python3-ufolib2 python3-unicodedata2 python3-yaml python3-zopfli
+
+  python3.13-tk shiboken2 tk8.6-blt2.5 unicode-data
+
+Veuillez utiliser « sudo apt autoremove » pour les supprimer.
+
+Les paquets suivants seront ENLEVÉS :
+
+  freecad freecad-common freecad-python3 libfreecad-python3
+
+0 mis à jour, 0 nouvellement installés, 4 à enlever et 0 non mis à jour.
+
+Après cette opération, 285 MB d'espace disque seront libérés.
+
+(Lecture de la base de données... 
+(Lecture de la base de données... 39140 fichiers et répertoires déjà installés.)
+
+Suppression de freecad (1.0.0+dfsg-8+deb13u3) ...
+
+Suppression de freecad-python3 (1.0.0+dfsg-8+deb13u3) ...
+
+Suppression de freecad-common (1.0.0+dfsg-8+deb13u3) ...
+
+Suppression de libfreecad-python3 (1.0.0+dfsg-8+deb13u3) ...
+
+Traitement des actions différées (« triggers ») pour hicolor-icon-theme (0.18-2) ...
+
+Traitement des actions différées (« triggers ») pour shared-mime-info (2.4-5+b2) ...
+
+Traitement des actions différées (« triggers ») pour desktop-file-utils (0.28-1) ...
+
+
+
+Tout est installé.
+
+Ferme ta session puis rouvre-la pour voir les nouvelles applications dans le menu.
+
+dbus-daemon[10864]: Reloaded configuration
+

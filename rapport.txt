@@ -1,0 +1,87 @@
+Unable to find image 'debian:trixie' locally
+trixie: Pulling from library/debian
+b0a8c25fcc4a: Pulling fs layer
+b0a8c25fcc4a: Verifying Checksum
+b0a8c25fcc4a: Download complete
+b0a8c25fcc4a: Pull complete
+Digest: sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+Status: Downloaded newer image for debian:trixie
+--- L'ancien FreeCAD de Debian, comme sur un PC qui l'a déjà
+ii 	freecad 1.0.0+dfsg-8+deb13u3
+ii 	freecad-common 1.0.0+dfsg-8+deb13u3
+ii 	freecad-python3 1.0.0+dfsg-8+deb13u3
+ii 	libfreecad-python3 1.0.0+dfsg-8+deb13u3
+--- volt-packs FreeCAD, d'abord en gardant l'ancien (réponse n)
+[1 min 25 s] début
+  [  0.0 s] Entrée comprise : True, lignes : True, écho : True   après «  »
+  [  0.5 s] Entrée comprise : False, lignes : False, écho : False   après «  »
+  [ 59.9 s] Entrée comprise : True, lignes : True, écho : True   après «  »
+fini 0 s après la réponse
+FreeCAD : français, atelier Part Design et souris comme SolidWorks.
+L'ancien FreeCAD de Debian est encore là. Tes pièces et tes fichiers ne seront pas touchés.
+L'enlever, pour n'en garder qu'un dans le menu ? [O/n] n
+Tout est installé.
+Ferme ta session puis rouvre-la pour voir les nouvelles applications dans le menu.
+durée 60 s, place prise 3713 Mo
+OK      FreeCAD installé en Flatpak
+     Version: 26.3.0
+Installation: system
+   Installed: 1,1 Go
+     Runtime: org.kde.Platform/x86_64/6.11
+OK      volt-packs va jusqu'au bout
+OK      « n » garde l'ancien
+[2 min 25 s] première installation finie
+--- puis en l'enlevant (réponse o)
+  [  0.0 s] Entrée comprise : True, lignes : True, écho : True   après «  »
+  [  0.1 s] Entrée comprise : False, lignes : False, écho : False   après «  »
+  [  0.2 s] Entrée comprise : True, lignes : True, écho : True   après «  »
+  [  0.9 s] Entrée comprise : False, lignes : False, écho : False   après « Lecture des listes de paquets… 0% »
+  [  3.3 s] Entrée comprise : True, lignes : True, écho : True   après «  »
+fini 2 s après la réponse
+FreeCAD : français, atelier Part Design et souris comme SolidWorks.
+L'ancien FreeCAD de Debian est encore là. Tes pièces et tes fichiers ne seront pas touchés.
+L'enlever, pour n'en garder qu'un dans le menu ? [O/n] o
+0 mis à jour, 0 nouvellement installés, 4 à enlever et 0 non mis à jour.
+Tout est installé.
+Ferme ta session puis rouvre-la pour voir les nouvelles applications dans le menu.
+OK      l'ancien FreeCAD est parti
+OK      le nouveau est toujours là
+OK      un seul FreeCAD dans le menu
+/var/lib/flatpak/exports/share/applications/org.freecad.FreeCAD.desktop
+OK      les pièces de l'utilisateur sont intactes
+LU French|PartDesignWorkbench|Gui::SolidWorksNavigationStyle 26.3.0
+OK      français, Part Design et souris SolidWorks
+OK      rien ne traîne dans le dossier personnel
+dbus-daemon[11001]: [session uid=1000 pid=11001 pidfd=5] Successfully activated service 'org.a11y.Bus'
+FreeCAD 26.3.0, Libs: 26.3.0R49480 (Git)
+(C) 2001-2011 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+dbus-daemon[11057]: [session uid=1000 pid=11057 pidfd=5] Activating service name='org.freedesktop.Flatpak' requested by ':1.0' (uid=1000 pid=11063 comm="flatpak run --command=FreeCADCmd org.freecad.FreeC" label="flatpak (unconfined)")
+dbus-daemon[11057]: [session uid=1000 pid=11057 pidfd=5] Successfully activated service 'org.freedesktop.Flatpak'
+dbus-daemon[11057]: [session uid=1000 pid=11057 pidfd=5] Activating service name='org.freedesktop.portal.Documents' requested by ':1.0' (uid=1000 pid=11063 comm="flatpak run --command=FreeCADCmd org.freecad.FreeC" label="flatpak (unconfined)")
+dbus-daemon[11057]: [session uid=1000 pid=11057 pidfd=5] Activating service name='org.freedesktop.impl.portal.PermissionStore' requested by ':1.2' (uid=1000 pid=11076 comm="/usr/libexec/xdg-document-portal" label="unconfined")
+dbus-daemon[11057]: [session uid=1000 pid=11057 pidfd=5] Successfully activated service 'org.freedesktop.impl.portal.PermissionStore'
+dbus-daemon[11057]: [session uid=1000 pid=11057 pidfd=5] Successfully activated service 'org.freedesktop.portal.Documents'
+dbus-daemon[11057]: [session uid=1000 pid=11057 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.0' (uid=1000 pid=11063 comm="flatpak run --command=FreeCADCmd org.freecad.FreeC" label="flatpak (unconfined)")
+dbus-daemon[11057]: [session uid=1000 pid=11057 pidfd=5] Successfully activated service 'org.a11y.Bus'
+FreeCAD : français, atelier Part Design et souris comme SolidWorks.
+LU French|PartDesignWorkbench|Gui::BlenderNavigationStyle 26.3.0
+OK      un réglage déjà choisi n'est pas écrasé
+dbus-daemon[11182]: [session uid=1000 pid=11182 pidfd=5] Successfully activated service 'org.a11y.Bus'
+FreeCAD 26.3.0, Libs: 26.3.0R49480 (Git)
+(C) 2001-2011 FreeCAD contributors
+FreeCAD is free and open-source software licensed under the terms of LGPL2+ license.
+
+[2 min 30 s] réglages lus
+--- Jarvis l'ouvre
+fenêtre après 2 s
+fenêtres : FreeCAD 26.3.0|
+JARVIS FreeCAD [('gtk-launch', 'org.freecad.FreeCAD.desktop')]
+JARVIS free cad [('gtk-launch', 'org.freecad.FreeCAD.desktop')]
+JARVIS SolidWorks [('gtk-launch', 'org.freecad.FreeCAD.desktop')]
+JARVIS solid works [('gtk-launch', 'org.freecad.FreeCAD.desktop')]
+C'est ouvert.
+OK      « lance SolidWorks » ouvre FreeCAD
+OK      les 4 façons de le demander trouvent FreeCAD
+FIN 0
