@@ -1,0 +1,30 @@
+Unable to find image 'debian:trixie' locally
+trixie: Pulling from library/debian
+b0a8c25fcc4a: Pulling fs layer
+b0a8c25fcc4a: Verifying Checksum
+b0a8c25fcc4a: Download complete
+b0a8c25fcc4a: Pull complete
+Digest: sha256:db311a288aef4e4e0a3c2c1de9a948150774c7a16ac449fc117c899faff8902c
+Status: Downloaded newer image for debian:trixie
+Avant :
+  text/html : Default application for “text/html”: firefox-esr.desktop
+  text/plain : Default application for “text/plain”: com.google.AndroidStudio.desktop
+  inode/directory : Default application for “inode/directory”: com.google.AndroidStudio.desktop
+firefox-esr.desktop
+org.xfce.mousepad-settings.desktop
+org.xfce.mousepad.desktop
+thunar.desktop
+Après :
+  text/html : Default application for “text/html”: firefox-esr.desktop
+  text/plain : Default application for “text/plain”: org.xfce.mousepad.desktop
+  inode/directory : Default application for “inode/directory”: thunar.desktop
+dbus-daemon[12368]: [session uid=1000 pid=12368 pidfd=5] Activating service name='org.gtk.vfs.Daemon' requested by ':1.0' (uid=1000 pid=12379 comm="gio set -t string /home/lino/Desktop/volt-tuto.des" label="docker-default (enforce)")
+dbus-daemon[12368]: [session uid=1000 pid=12368 pidfd=5] Successfully activated service 'org.gtk.vfs.Daemon'
+dbus-daemon[12368]: [session uid=1000 pid=12368 pidfd=5] Activating service name='org.gtk.vfs.Metadata' requested by ':1.0' (uid=1000 pid=12379 comm="gio set -t string /home/lino/Desktop/volt-tuto.des" label="docker-default (enforce)")
+dbus-daemon[12368]: [session uid=1000 pid=12368 pidfd=5] Successfully activated service 'org.gtk.vfs.Metadata'
+total 8
+-rw-rw-r-- 1 lino lino  16 Jan  2 00:31 autre.desktop
+-rwxr-xr-x 1 lino lino 204 Jan  2 00:31 volt-tuto.desktop
+A connection to the bus can't be made
+        0x600016 "tuto @NOM@ — Mozilla Firefox": ("Navigator" "firefox-esr")  1200x800+0+0  +0+0
+     0x600001 "Firefox": ("firefox-esr" "Firefox-esr")  10x10+10+10  +10+10
